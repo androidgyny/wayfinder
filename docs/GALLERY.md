@@ -200,12 +200,12 @@ These 38 layouts show the same collection in different ways. Open **Settings →
 
 ![Searching Racing for “super” finds two games.](screenshots/beta26/search.webp)
 
-**Apps** — Five sections group everyday apps above a dock of pinned shortcuts.
+**Apps** — Five sections group everyday apps above a dock of pinned shortcuts. Wayfinder uses [Phosphor Icons](https://phosphoricons.com/) for the section headings. This example also uses custom circular versions of those icons for individual apps.
 
 ![Five sections group everyday apps above a dock of pinned shortcuts.](screenshots/beta26/apps.webp)
 
 [Back to top](#wayfinder-screenshot-gallery)
 
-Captured at 1680 × 945 from the Beta 26 interface running in a browser with a curated library, sample play history and demo apps. The Apps screen uses sample icons and [Phosphor Icons](https://phosphoricons.com/). Game artwork belongs to its respective owners.
+Captured at 1680 × 945 from the Beta 26 interface running in a browser with a curated library, sample play history and demo apps. Game artwork belongs to its respective owners.
 
 [Design and artwork credits](../README.md#credits) · [Back to the README](../README.md)
