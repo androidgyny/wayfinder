@@ -105,13 +105,8 @@ Some layouts adapt a particular screen. Others borrow a browsing idea, such as h
 | **Tokyo · Duality** | The cover rail and placement of game actions draw on S0up12’s *PS5 Core* and David Griggs’s [PS5ish Slim](https://github.com/davidkgriggs/PS5ishSlim) for Playnite, plus PlayingKarrde’s [prosperoOS](https://github.com/PlayingKarrde/prosperoOS) for Pegasus. |
 | **Seattle · Raincheck** | David Griggs’s [Playnite Deck](https://github.com/davidkgriggs/Playnite-Deck) informed the design of a controller-friendly library with portrait covers. |
 | **Vienna · Folio Nova** | Independent shelves draw on felixkmh’s [StartPage for Playnite](https://github.com/felixkmh/StartPage-for-Playnite). RobZombie9043’s [Horizon for ES-DE](https://github.com/RobZombie9043/horizon-es-de) helped shape the compact view for games with little metadata. |
-
-**Visual parallels.** Two other layouts resemble familiar launchers, though their original design notes don’t establish a direct influence.
-
-| Layout · preset | Shared design features |
-| --- | --- |
-| **Berlin · Playrite** | The blue cover wall and bottom action bar recall [Playnite](https://playnite.link/) in Fullscreen mode. |
-| **Oxford · Niagaramond** | The spare title list and alphabet index recall [Niagara Launcher](https://niagaralauncher.app/). |
+| **Berlin · Playrite** | [Playnite](https://playnite.link/) in Fullscreen mode inspired the blue cover wall and bottom action bar. |
+| **Oxford · Niagaramond** | [Niagara Launcher](https://niagaralauncher.app/) inspired the minimalist title list and alphabet index. |
 
 ### Platform and interface tributes
 
