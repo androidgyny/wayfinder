@@ -88,6 +88,10 @@ Wayfinder is beta software, tested on a Pimax Portal running Android 10. If some
 
 ## Credits
 
+### Frontend themes and design inspirations
+
+Some layouts adapt a particular screen. Others borrow a browsing idea, such as how a shelf holds its place or how a selected cover comes forward.
+
 | Layout · preset | Design credit |
 | --- | --- |
 | **Taipei · Dawn** | The game-selection grid adapts **Daijishō’s game-grid layout** for portrait covers, carrying over its category heading, item count, compact footer, and controller hints. The centered category title, arrows, and line art draw on *TFT Black Next*, adapted for Daijishō by Jamesinorbit from Anthony Caccese’s EmulationStation theme. [Daijishō](https://github.com/TapiocaFox/Daijishou) · [TFT Black Next](https://daijishou.github.io/Gallery/wallpapers_pack#tft-black-next) |
@@ -95,8 +99,37 @@ Wayfinder is beta software, tested on a Pimax Portal running Android 10. If some
 | **Hong Kong · Cognate** | Anthony Caccese’s [Analogue OS Menu for ES-DE](https://github.com/anthonycaccese/analogue-os-menu-es-de). |
 | **Bath · Field Notes** | Zoidburg’s original design, adapted for ES-DE by ant (Anthony Caccese). [Notepad Pocket](https://github.com/anthonycaccese/notepad-pocket-es-de) |
 | **Milan · Homage** | Weestuarty’s [Homage for ES-DE](https://github.com/Weestuarty-es-de/homage-es-de). |
+| **Sendai · Crossfade** | Anthony Caccese’s [XMB Menu for ES-DE](https://github.com/anthonycaccese/xmb-menu-es-de) inspired the crossing rows of categories and games. [RetroArch’s XMB](https://docs.libretro.com/guides/xmb/) influenced the color choices and animated backgrounds. |
+| **Ulm · Minuet** | Shaun Inman’s [MinUI](https://github.com/shauninman/MinUI) inspired the compact title list, simple selection highlight and restrained controls. |
+| **Alexandria · Launchbiz** | [LaunchBox](https://www.launchbox-app.com/) inspired the category sidebar and cover library. The sidebar counts and cover captions draw on raviol’s [LB Galaxy](https://forums.launchbox-app.com/files/file/3126-lb-galaxy/), and the selection controls draw on faeran’s [Big Details](https://forums.launchbox-app.com/files/file/3367-big-details/). |
+| **Tokyo · Duality** | The cover rail and placement of game actions draw on S0up12’s *PS5 Core* and David Griggs’s [PS5ish Slim](https://github.com/davidkgriggs/PS5ishSlim) for Playnite, plus PlayingKarrde’s [prosperoOS](https://github.com/PlayingKarrde/prosperoOS) for Pegasus. |
+| **Seattle · Raincheck** | David Griggs’s [Playnite Deck](https://github.com/davidkgriggs/Playnite-Deck) informed the design of a controller-friendly library with portrait covers. |
+| **Vienna · Folio Nova** | Independent shelves draw on felixkmh’s [StartPage for Playnite](https://github.com/felixkmh/StartPage-for-Playnite). RobZombie9043’s [Horizon for ES-DE](https://github.com/RobZombie9043/horizon-es-de) helped shape the compact view for games with little metadata. |
 
-These are independent adaptations. The linked projects credit the original creators. Attribution does not imply affiliation or endorsement.
+### Platform and interface tributes
+
+| Layout · preset | Interface reference |
+| --- | --- |
+| **Durango · Boxer** | Microsoft’s modern Xbox dashboard. |
+| **Bellevue · Blades** | The original Xbox 360 dashboard with sliding blades. |
+| **Sendai · Crossfade** | Sony’s PSP XrossMediaBar. |
+| **Tokyo · Duality** | The PlayStation 5 home screen. |
+| **Monterey · Indigo** | The rotating cube in Nintendo’s GameCube menu. |
+| **Osaka · Channel Surf** | The Wii Menu’s wall of channels. |
+| **Kyoto · Smitchish** | The Nintendo Switch HOME Menu. |
+| **Seattle · Raincheck** | Valve’s [Steam Deck Gaming Mode](https://www.steamdeck.com/en/software), especially its recent games and collections. |
+| **Palo Alto · Hyperstack** | Apple’s HyperCard stacks and classic Macintosh menus. |
+| **Atlantis · Droplet** | Apple’s Mac OS X Aqua interface. |
+| **Redmond · Experience** | Windows Explorer in Microsoft Windows XP. |
+| **Cambridge · Title Commander** | The two-pane file browsers and keyboard shortcuts of Norton Commander and Total Commander. |
+| **Tacoma · Mixtape** | Microsoft’s Zune music browser and the typography of Metro. |
+| **Ithaca · Scroll Wheel** | Apple’s iPod click wheel and list menus. |
+| **Cupertino · iTomes** | Cover Flow in Apple’s iTunes. |
+| **Sedona · Amped Up** | Winamp’s classic player, transport buttons and playlist. |
+
+Wayfinder is an independent project. These acknowledgments do not imply affiliation or endorsement.
+
+### Artwork, audio and fonts
 
 <details>
 <summary><strong>Illustrations, icons &amp; interface art</strong></summary>
