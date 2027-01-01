@@ -200,7 +200,7 @@ These 38 layouts show the same collection in different ways. Open **Settings →
 
 ![Searching Racing for “super” finds two games.](screenshots/beta26/search.webp)
 
-**Apps** — Five sections group everyday apps above a dock of pinned shortcuts. Wayfinder uses [Phosphor Icons](https://phosphoricons.com/) for the section headings. This example also uses custom circular versions of those icons for individual apps.
+**Apps** — Five sections group everyday apps above a dock of pinned shortcuts. The circular app icons shown here come from [Australis – Icon Pack by UNVOID](https://play.google.com/store/apps/details?id=com.unvoid.australis), available separately on Google Play. Wayfinder uses [Phosphor Icons](https://phosphoricons.com/) for the section headings.
 
 ![Five sections group everyday apps above a dock of pinned shortcuts.](screenshots/beta26/apps.webp)
 
