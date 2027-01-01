@@ -47,7 +47,7 @@ body[data-presentation=redmond] #redmond-preview{grid-column:3;grid-row:1/3;disp
 #redmond-cover{flex:none;object-fit:contain;border-radius:var(--art-radius,0px);background:var(--panel)}
 body[data-presentation=redmond][data-art-fit=cover] #redmond-cover{object-fit:cover}
 body[data-presentation=redmond][data-cover-border=hairline] #redmond-cover{border:1px solid var(--line)}
-body[data-presentation=redmond][data-cover-border=matte] #redmond-cover{border:6px solid var(--panel)}
+body[data-presentation=redmond][data-cover-border=matte] #redmond-cover{border:6px solid var(--panel);border-inline-width:4px}
 #redmond-game-title{font:var(--game-title-weight,500) 25px/1.15 var(--display-font);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:0}
 #redmond-preview dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;margin:0;font:13px var(--display-font)}
 #redmond-preview dt{font-weight:600}#redmond-preview dd{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -90,5 +90,72 @@ body[data-presentation=redmond] :is(.topbar,#main) button{-webkit-tap-highlight-
 
 body[data-presentation=redmond] #soft-gradient{display:none}
 
+@media(max-width:600px){
+ body[data-presentation=redmond] #redmond-sidebar{padding:6px 4px}
+ #redmond-sidebar h2{font-size:13px;padding:7px 6px}
+ #redmond-categories{padding:4px 2px}
+ body[data-presentation=redmond] #redmond-preview{padding:6px;gap:4px}
+ body[data-presentation=redmond] #redmond-game-title{font-size:16px}
+ body[data-presentation=redmond] #redmond-actions{gap:3px}
+ body[data-presentation=redmond] .search input{font-size:12px}
+ body[data-presentation=redmond] .topbar .search{gap:4px;padding-inline:4px}
+}
+@media(max-height:360px){
+ body[data-presentation=redmond] #redmond-preview dl{display:none}
+}
 /* Keep the settings control reachable on compact handheld displays. */
-@media(max-width:600px){body[data-presentation=redmond] #redmond-toolbar button{font-size:0;gap:0;padding:5px}body[data-presentation=redmond] #redmond-toolbar .redmond-icon{font-size:22px}body[data-presentation=redmond] .search{flex:1;min-width:70px}}
+@media(max-width:740px){body[data-presentation=redmond] #redmond-toolbar button{font-size:0;gap:0;padding:5px}body[data-presentation=redmond] #redmond-toolbar .redmond-icon{font-size:22px}body[data-presentation=redmond] .search{flex:1;min-width:70px}}
+
+/* My Games special folder */
+body[data-presentation=redmond]:not(.input-compact) #redmond-titlebar{background:linear-gradient(#ffffff68,transparent 18%,#0001 82%,#0003),var(--accent);text-shadow:1px 1px #0006}
+body[data-presentation=redmond]:not(.input-compact) #redmond-toolbar{gap:4px}
+body[data-presentation=redmond]:not(.input-compact) #redmond-toolbar button{font-size:clamp(12px,1.4vw,16px);height:34px}
+body[data-presentation=redmond]:not(.input-compact) #redmond-toolbar :is(#redmond-undo,#redmond-redo){border:1px solid #367533;border-radius:50%;background:linear-gradient(#9bd972,#319024);color:white;font-size:19px;width:32px;height:32px;justify-content:center}
+#redmond-undo{transform:scaleX(-1)}
+#redmond-toolbar button:disabled{filter:grayscale(.8);opacity:.55}
+body[data-presentation=redmond]:not(.input-compact) :is(#redmond-toolbar,#redmond-actions) button:active{box-shadow:inset 1px 1px 3px #0005}
+body[data-presentation=redmond]:not(.input-compact) #redmond-sidebar{min-height:0;gap:2vh;padding:1.5vh 1vw;background:linear-gradient(150deg,var(--accent-soft),color-mix(in srgb,var(--accent) 70%,var(--panel)))}
+body[data-presentation=redmond]:not(.input-compact) #redmond-sidebar h2{font-size:clamp(12px,2.6vh,18px);padding:1vh .8vw}
+body[data-presentation=redmond]:not(.input-compact) #redmond-actions{background:var(--field);display:flex;flex-direction:column;gap:0;padding:.7vh;border-radius:0 0 5px 5px}
+body[data-presentation=redmond]:not(.input-compact) #redmond-actions button{border:0;justify-content:start;padding:.5vh .8vw;background:none;color:var(--accent);font-size:clamp(12px,2.3vh,17px);flex:none}
+body[data-presentation=redmond]:not(.input-compact) #redmond-actions .redmond-icon{height:1em;font-size:inherit}
+body[data-presentation=redmond]:not(.input-compact) #redmond-options:before{content:"•••";width:24px;text-align:center}
+body[data-presentation=redmond]:not(.input-compact) #redmond-actions button:hover{text-decoration:underline}
+body[data-presentation=redmond]:not(.input-compact) #redmond-categories{flex:1}
+body[data-presentation=redmond]:not(.input-compact) #redmond-preview dl,body[data-presentation=redmond]:not(.input-compact) #redmond-film,body.input-compact :is(#redmond-film,.xp-tasks){display:none}
+#redmond-summary{color:var(--muted);font-size:clamp(11px,2.1vh,16px);text-align:center;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#redmond-columns button:after,#atlantis-columns button:after{content:attr(data-arrow);font-size:.65em;padding-left:4px}
+body[data-presentation=redmond]:not(.input-compact) #redmond-sidebar.active-pane .current{outline:1px dotted;outline-offset:-3px}
+body[data-presentation=redmond]:not(.input-compact) #redmond-sidebar:not(.active-pane) .current{background:var(--hover)}
+body[data-presentation=redmond]:not(.input-compact) #grid .redmond-row.presentation-selected{outline:1px dotted;outline-offset:-3px}
+body[data-presentation=redmond]:not(.input-compact)[data-film] #redmond-preview{grid-area:1/2/3/4;display:grid;grid-template:1fr 1fr / 53% minmax(0,1fr);padding-bottom:24vh;align-items:stretch}
+body[data-presentation=redmond]:not(.input-compact)[data-film] #redmond-art{grid-row:1/3;min-height:0}
+body[data-presentation=redmond]:not(.input-compact)[data-film] #redmond-game-title{align-self:end;font-size:clamp(18px,4.8vh,40px);text-align:left;white-space:normal;overflow-wrap:anywhere}
+body[data-presentation=redmond]:not(.input-compact)[data-film] #redmond-summary{text-align:left}
+body[data-presentation=redmond]:not(.input-compact)[data-film] :is(#grid,#redmond-columns){visibility:hidden}
+body[data-presentation=redmond]:not(.input-compact)[data-film] #redmond-film{display:flex;position:relative;grid-area:1/2/3/4;align-self:end;overflow:hidden;touch-action:none;gap:12px;padding:1.2vh 2vw;height:23vh;background:var(--field);border-top:1px solid var(--line)}
+.redmond-frame{flex:none;aspect-ratio:2/3;height:100%;background:var(--panel);padding:3px;border:1px solid var(--line);border-radius:0}
+.redmond-frame.current{outline:3px solid var(--accent)}
+.redmond-frame img{width:100%;height:100%;object-fit:contain}
+body[data-art-fit=cover] .redmond-frame img{object-fit:cover}
+@media(max-width:850px){
+ body[data-presentation=redmond]:not(.input-compact) #redmond-actions button:before,body[data-presentation=redmond]:not(.input-compact) #redmond-folders{display:none}
+ body[data-presentation=redmond]:not(.input-compact) #redmond-toolbar button{padding-inline:3px}
+ body[data-presentation=redmond]:not(.input-compact) .search{min-width:70px}
+}
+@media(max-height:420px){
+ body[data-presentation=redmond]:not(.input-compact) #redmond-actions{display:grid;grid-template-columns:1fr 1fr}
+ body[data-presentation=redmond]:not(.input-compact) #redmond-actions button{padding:.7vh 1px;justify-content:center;font-size:11px}
+ body[data-presentation=redmond]:not(.input-compact) #redmond-actions .redmond-icon,body[data-presentation=redmond]:not(.input-compact) #redmond-actions button:before{display:none}
+}
+
+/* Shared Explorer and Finder navigation hints. */
+.desktop-view-icon,.desktop-view-icon svg{display:block;flex:none}
+#redmond-toolbar #redmond-view{display:flex;align-items:center;gap:5px}
+#redmond-footer .desktop-view-hint[hidden],#atlantis-footer .desktop-view-hint[hidden]{display:none}
+.desktop-view-hint>span:first-child{font:700 17px/1 sans-serif}
+.desktop-view-hint{white-space:nowrap}
+@media(max-width:740px){
+ #redmond-toolbar #redmond-view{font-size:12px;gap:3px}
+ #redmond-view .desktop-view-icon svg{width:21px}
+}

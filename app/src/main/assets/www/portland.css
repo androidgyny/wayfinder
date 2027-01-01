@@ -147,3 +147,44 @@ body[data-presentation=portland] .portland-caption{
 body[data-presentation=portland] #grid .game{background:var(--chicago-shadow);border-color:var(--chicago-shadow)}
 body[data-presentation=portland] #grid .game.presentation-selected{border-color:var(--chicago-focus);box-shadow:0 0 0 2px var(--chicago-light)}
 body[data-presentation=portland] #portland-options [aria-pressed=true]{outline-color:var(--chicago-focus)}
+
+/* Fresh Ink — numbered prints and a separate two-line caption well. */
+body[data-presentation=portland] #grid .portland-postcard{border-radius:2px;box-shadow:0 2px 3px #29150640;border:4px solid #fff4d4}
+body[data-presentation=portland] #grid .portland-postcard.presentation-selected{outline-offset:0;box-shadow:0 4px 0 var(--chicago-focus)}
+body[data-presentation=portland] .portland-caption{background:#163a35;padding:10px 10px 12px;border-top:2px solid #fff4d4}
+body[data-presentation=portland] .presentation-selected .portland-caption{background:var(--accent);color:var(--accent-ink)}
+body[data-presentation=portland] .portland-caption strong{font-size:clamp(16px,2vw,25px);line-height:1.15;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+body[data-presentation=portland] #grid .portland-postcard::before{content:attr(data-print);background:#fff4d4;position:absolute;z-index:2;top:0;right:0;font:700 14px monospace;color:#183c35;padding:3px 6px;letter-spacing:.07em}
+body[data-presentation=portland] #grid .game{border-radius:2px}
+body[data-presentation=portland] #grid .game .game-title{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:17px;font-size:14px;height:40px;text-align:left}
+body[data-presentation=portland] #grid .game.presentation-selected .game-title{background:var(--accent);color:var(--accent-ink)}
+body[data-presentation=portland] #grid .game .cover{border-radius:0}
+body[data-presentation=portland] #portland-heading{line-height:1.24;font-size:clamp(17px,2.65vw,31px);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body[data-presentation=portland] #portland-bar{margin-inline:1.5%;border-top:2px solid var(--text);padding-top:5px}
+body[data-presentation=portland] #portland-bar button{border-radius:3px;font-weight:800}
+body[data-presentation=portland] #portland-bar::before{content:"";background:linear-gradient(90deg,var(--text) 33%,#c35132 33% 66%,#e89c32 66%);width:39px;height:13px}
+body[data-presentation=portland] #portland-position{font:700 14px monospace;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--text)}
+body[data-presentation=portland] .portland-postcard>.portland-art{bottom:24px;height:calc(100% - 24px)}
+body[data-presentation=portland] #grid .portland-postcard.presentation-selected .portland-caption{box-shadow:0 -1px #2224}
+@media(max-width:840px){
+body[data-presentation=portland] .topbar .brand>span:not(.mark),body[data-presentation=portland] #portland-bar::before{display:none}
+body[data-presentation=portland] #portland-bar button{padding:6px;font-size:12px}
+body[data-presentation=portland] #portland-position{font-size:12px}
+}
+@media(max-height:430px){
+body[data-presentation=portland] .portland-caption{padding:5px 7px}
+body[data-presentation=portland] .portland-caption strong{font-size:15px;-webkit-line-clamp:3}
+body[data-presentation=portland] #main{gap:4px;padding-block:4px}
+}
+body[data-presentation=portland] .topbar .brand{flex-shrink:0}
+body[data-presentation=portland] .topbar .search{min-width:0;flex:1}
+body[data-presentation=portland] #grid .portland-art.portland-collage{display:flex;align-items:center;justify-content:center;background:radial-gradient(#183c3530 1px,transparent 1.5px) 0 0/5px 5px,linear-gradient(160deg,#f7c251 0 32%,#d75b2c 32% 65%,#215447 65%);padding-bottom:18%}
+body[data-presentation=portland] #grid .portland-collage img{flex:none;position:absolute;width:64%;height:auto;max-height:61%;aspect-ratio:2/3;object-fit:cover;border:3px solid #fff4d4;box-shadow:1px 2px 4px #2b14084d;transform:rotate(-7deg)}
+body[data-presentation=portland] #grid .portland-collage img:first-child:not(:last-child){transform:translate(-16%,-12%) rotate(-12deg)}
+body[data-presentation=portland] #grid .portland-collage img:nth-child(2){transform:translate(14%,6%) rotate(12deg)}
+body[data-presentation=portland] #grid .portland-collage img:nth-child(3){transform:translate(-3%,10%) rotate(-5deg)}
+body[data-presentation=portland] #grid .portland-postcard::before{pointer-events:none}
+@media(max-width:600px){body[data-presentation=portland] .topbar{gap:6px;padding-inline:8px}body[data-presentation=portland] .topbar .brand{display:none}}
+
+body[data-presentation=portland] #grid .portland-postcard:nth-child(3n) .portland-collage{background-color:#efcc80;background-blend-mode:normal,luminosity}
+body[data-presentation=portland] #grid .portland-postcard:nth-child(3n+2) .portland-collage{background-color:#297970;background-blend-mode:normal,luminosity}

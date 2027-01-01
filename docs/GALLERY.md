@@ -1,199 +1,211 @@
 # Wayfinder screenshot gallery
 
-[Back to the README](../README.md)
+[Back to the README](../README.md) · [Download Beta 26](https://github.com/androidgyny/wayfinder/releases/tag/v0.9.258-beta.26)
 
-## Start with the game list
+These 38 layouts show the same collection in different ways. Open **Settings → Appearance** to try a preset. Your categories, favorites and covers follow you.
 
-**Hyperstack · Palo Alto.** A fresh installation opens in this layout. Pick a category tab, scan the title index, and use the cover to identify the selected game.
+[Start with a title](#start-with-a-title) · [Choose a category](#choose-a-category) · [Browse by cover](#browse-by-cover) · [Explore desktops](#explore-desktops) · [Pick something unexpected](#pick-something-unexpected) · [Search and Apps](#search-and-apps)
 
-![Hyperstack shows a monochrome card catalogue with 9MM selected and a star beside the favorited BioShock entry.](screenshots/beta25/hyperstack.webp)
+## Start with a title
 
-**Field Notes · Bath.** The same collection becomes a handwritten list. Colored tabs separate the categories and a yellow highlight marks your place.
+**Mixtape · Tacoma** — A coral marker picks out Night in the Woods beside its cover.
 
-![An open spiral notebook with a list on the left and the selected cover taped to the right page.](screenshots/beta25/field-notes.webp)
+![A coral marker picks out Night in the Woods beside its cover.](screenshots/beta26/tacoma.webp)
 
-## Browse categories, then covers
+**Minuet · Ulm** — Thumper sits in a short music list with a white selection pill.
 
-**Fresh Ink · Chicago.** Move between the illustrated category posters. The selected Survival horror poster shows how many games it contains.
+![Thumper sits in a short music list with a white selection pill.](screenshots/beta26/ulm.webp)
 
-![Chicago category posters for shooters, flight games, run and gun games, and survival horror.](screenshots/beta25/chicago.webp)
+**Field Notes · Bath** — A strip of tape holds Tengami opposite a handwritten notebook entry.
 
-**Dawn · Taipei.** An amber line drawing sits beneath the category name. The arrows move between categories. You can choose the illustration, palette, and backdrop in Taipei’s settings.
+![A strip of tape holds Tengami opposite a handwritten notebook entry.](screenshots/beta26/bath.webp)
 
-![Dawn shows Flight & space combat above a spaceship illustration against an amber mountain backdrop.](screenshots/beta25/dawn.webp)
+**Hyperstack · Palo Alto** — A monochrome card catalog puts Night in the Woods beside a two-column index.
 
-**Taipei game grid.** Opening a category brings up its games. Here, *First & third person shooters* contains 60 titles, with Battlefield selected. Taipei adapts Daijishō’s game-grid layout for portrait covers. [Daijishō project](https://github.com/TapiocaFox/Daijishou)
+![A monochrome card catalog puts Night in the Woods beside a two-column index.](screenshots/beta26/paloalto.webp)
 
-![Battlefield selected in a dark grid of portrait covers on the Pimax Portal.](screenshots/beta25/taipei-grid.webp)
+**After Hours · Oxford** — An alphabet strip tracks Grim Fandango in a dark blue catalog.
 
-## Browse the poster cases
+![An alphabet strip tracks Grim Fandango in a dark blue catalog.](screenshots/beta26/oxford.webp)
 
-**Now Playing · Cannes.** The marquee names the current category. The lit case and plaque identify the game you’ll launch.
+**Niagaramond · Oxford** — The same Oxford index opens like a cream book with a red ribbon marking T.
 
-![BioShock selected under the All Games marquee between Battlefield and Borderlands 2.](screenshots/beta25/cannes.webp)
+![The same Oxford index opens like a cream book with a red ribbon marking T.](screenshots/beta26/niagaramond.webp)
 
-These six screenshots show **Wayfinder 0.9.257 Beta 25**. The Taipei game grid was captured on a Pimax Portal. The other five were captured in a desktop browser running the same release interface with a small example library.
+**Homage · Milan** — Three racing stripes frame a numbered list of platformers.
 
-## More layouts and the Apps screen
+![Three racing stripes frame a numbered list of platformers.](screenshots/beta26/milan.webp)
 
-The following 24 screenshots were captured on a Pimax Portal running **Wayfinder 0.9.236 Beta 23**. They show more layouts and the separate Apps screen, including an installed icon pack. The pictured games and covers come from a personal collection.
+**Extra! Extra! · Manhattan** — Beat Cop makes the front page beside a column of other stories.
 
-[Indexes and desktops](#indexes-and-desktops) · [Light, paper, and color](#light-paper-and-color) · [Shelves and cover walls](#shelves-and-cover-walls) · [Playful interfaces](#playful-interfaces) · [Everyday apps](#beyond-the-game-library)
+![Beat Cop makes the front page beside a column of other stories.](screenshots/beta26/manhattan.webp)
 
-## Indexes and desktops
+[Back to top](#wayfinder-screenshot-gallery)
 
-### Manhattan
+## Choose a category
 
-**Extra! Extra!** — A newspaper index with serif headlines, a central illustration, and more titles from the same section.
+**Fresh Ink · Chicago** — A row of illustrated prints leads into Story adventures.
 
-![Manhattan — Extra! Extra!.](screenshots/beta23/21-manhattan.png)
+![A row of illustrated prints leads into Story adventures.](screenshots/beta26/portland.webp)
 
-### Redmond
+**Dawn · Taipei** — Strategy & tactics opens against a mountain skyline.
 
-**Experience** — Colorful folders and a sortable title list, with artwork and launch information in a preview pane.
+![Strategy & tactics opens against a mountain skyline.](screenshots/beta26/taipei.webp)
 
-![Redmond — Experience.](screenshots/beta23/16-redmond.png)
+**Dawn · Taipei** — The [Daijishō](https://github.com/TapiocaFox/Daijishou)-inspired grid puts Dead Space among two rows of shooters.
 
-### Atlantis
+![The Daijishō-inspired grid puts Dead Space among two rows of shooters.](screenshots/beta26/taipei-grid.webp)
 
-**Droplet** — Cool blue desktop styling and glossy controls around a spacious artwork preview.
+**Channel Surf · Osaka** — Each channel represents a category. The selected channel gives a peek at the games inside.
 
-![Atlantis — Droplet.](screenshots/beta23/05-atlantis.png)
+![Each channel represents a category.](screenshots/beta26/osaka.webp)
 
-### Prague
+**Crossfade · Sendai** — The puzzle platformers icon lines up with Braid and its reflected cover.
 
-**Cross Reference** — Deep green category columns for browsing several parts of a collection at once.
+![The puzzle platformers icon lines up with Braid and its reflected cover.](screenshots/beta26/sendai.webp)
 
-![Prague — Cross Reference.](screenshots/beta23/13-prague.png)
+**Blades · Bellevue** — Halo sits on a green blade between neighboring categories.
 
-### Oxford
+![Halo sits on a green blade between neighboring categories.](screenshots/beta26/bellevue.webp)
 
-**After Hours** — A restrained dark title list beside a large cover, with room to scan a substantial collection.
+**Cross Reference · Prague** — Fixed columns let you compare several categories without losing your place.
 
-![Oxford — After Hours.](screenshots/beta23/20-oxford.png)
+![Fixed columns let you compare several categories without losing your place.](screenshots/beta26/prague.webp)
 
-## Light, paper, and color
+**Folio Nova · Vienna** — Broken Age takes the middle shelf between Sports and Strategy & tactics.
 
-### Florence
+![Broken Age takes the middle shelf between Sports and Strategy & tactics.](screenshots/beta26/vienna.webp)
 
-**Private Collection** — Portrait artwork in softly shadowed gallery frames against a warm plaster wall.
+[Back to top](#wayfinder-screenshot-gallery)
 
-![Florence — Private Collection.](screenshots/beta23/23-florence.png)
+## Browse by cover
 
-### Rochester
+**Duality · Tokyo** — Hades expands below a horizontal strip of games.
 
-**Exposure** — Ivory slide mounts, illuminated glass, and an amber selection rim turn the covers into a light-table collection.
+![Hades expands below a horizontal strip of games.](screenshots/beta26/tokyo.webp)
 
-![Rochester — Exposure.](screenshots/beta23/25-rochester.png)
+**Smitchish · Kyoto** — Captain Claw sits above a dock of round shortcuts.
 
-### Brussels
+![Captain Claw sits above a dock of round shortcuts.](screenshots/beta26/kyoto.webp)
 
-**Graphic Content** — Bold lettering, slanted controls, and subdued comic scenery surround a portrait cover and a title index.
+**Boxer · Durango** — A green frame marks Trine 2 in a two-row library.
 
-![Brussels — Graphic Content.](screenshots/beta23/24-brussels.png)
+![A green frame marks Trine 2 in a two-row library.](screenshots/beta26/dashboard.webp)
 
-### Milan
+**Raincheck · Seattle** — Mario Kart Tour shares a bright racing grid with its neighbors.
 
-**Homage** — Orange graphics, oversized lettering, and a numbered title index give the artwork a packaging-inspired presentation.
+![Mario Kart Tour shares a bright racing grid with its neighbors.](screenshots/beta26/seattle.webp)
 
-![Milan — Homage.](screenshots/beta23/04-milan.png)
+**Cognate · Hong Kong** — A light list puts Super Indie Karts beside a large portrait.
 
-## Shelves and cover walls
+![A light list puts Super Indie Karts beside a large portrait.](screenshots/beta26/hongkong.webp)
 
-### Tacoma
+**Cognate · Hong Kong** — The dark grid fits two rows of platformers around Captain Claw.
 
-**Mixtape** — A minimal shelf of favorites with large portrait covers. Move between favorites, recent games, and the category directory.
+![The dark grid fits two rows of platformers around Captain Claw.](screenshots/beta26/hongkong-grid.webp)
 
-![Tacoma — Mixtape.](screenshots/beta23/15-tacoma.png)
+**Cognate · Hong Kong** — The carousel brings Hades II forward and dims the adjacent games.
 
-### Kyoto
+![The carousel brings Hades II forward and dims the adjacent games.](screenshots/beta26/hongkong-covers.webp)
 
-**Smitchish** — A bright cover shelf, cyan selection glow, and a floating dock of colorful controller hints.
+**iTomes · Cupertino** — Red’s Kingdom faces forward in a curved, reflective shelf.
 
-![Kyoto — Smitchish.](screenshots/beta23/09-kyoto.png)
+![Red’s Kingdom faces forward in a curved, reflective shelf.](screenshots/beta26/cupertino.webp)
 
-### Bend
+**Fan Favorite · Venice** — A fan of overlapping covers opens around Warhammer Quest.
 
-**Be Kind, Rewind** — Warm signs, softly lit wooden shelves, and portrait cases evoke a video rental shop.
+![A fan of overlapping covers opens around Warhammer Quest.](screenshots/beta26/venice.webp)
 
-![Bend — Be Kind, Rewind.](screenshots/beta23/22-bend.png)
+**Be Kind, Rewind · Bend** — Numbered cases line two video store shelves with Broken Age on the upper right.
 
-### Durango
+![Numbered cases line two video store shelves with Broken Age on the upper right.](screenshots/beta26/bend.webp)
 
-**Boxer** — A cover dashboard with a recent-games sidebar for returning to something you played earlier.
+**Private Collection · Florence** — Braid hangs in a gold frame on a green gallery wall.
 
-![Durango — Boxer.](screenshots/beta23/19-dashboard.png)
+![Braid hangs in a gold frame on a green gallery wall.](screenshots/beta26/florence.webp)
 
-### Cupertino
+**Now Playing · Cannes** — Lights around the marquee frame a row of movie posters for Story adventures.
 
-**Midnight favorites · custom variation** — Angled covers, reflections, and artwork glow against a dark backdrop.
+![Lights around the marquee frame a row of movie posters for Story adventures.](screenshots/beta26/cannes.webp)
 
-![Cupertino — Midnight favorites · custom variation.](screenshots/beta23/12-cupertino.png)
+**Exposure · Rochester** — A contact sheet presents Burly Men at Sea as a mounted print.
 
-### Hong Kong: grid
+![A contact sheet presents Burly Men at Sea as a mounted print.](screenshots/beta26/rochester.webp)
 
-**Dark grid · custom Cognate variation** — A dense wall of portrait artwork beneath selectable categories.
+[Back to top](#wayfinder-screenshot-gallery)
 
-![Hong Kong: grid — Dark grid · custom Cognate variation.](screenshots/beta23/17-hongkong-grid.png)
+## Explore desktops
 
-### Hong Kong: carousel
+**Launchbiz · Alexandria** — A sidebar keeps the collection and its counts visible beside a wall of covers.
 
-**Dark carousel · custom Cognate variation** — Equal-sized covers with a fixed selection position and concise play-history information.
+![A sidebar keeps the collection and its counts visible beside a wall of covers.](screenshots/beta26/library.webp)
 
-![Hong Kong: carousel — Dark carousel · custom Cognate variation.](screenshots/beta23/08-hongkong-carousel.png)
+**Title Commander · Cambridge** — Blue directory panes place Warcraft II beside its Quick View artwork.
 
-## Playful interfaces
+![Blue directory panes place Warcraft II beside its Quick View artwork.](screenshots/beta26/cambridge.webp)
 
-### Ithaca
+**MyNameIsMUD · aBBotSford** — A block skyline tops a terminal directory with Wayward Souls highlighted.
 
-**Scroll Wheel** — An inset LCD-style title list, a raised touch wheel, and a framed cover. Trace the wheel or use a controller.
+![A block skyline tops a terminal directory with Wayward Souls highlighted.](screenshots/beta26/abbotsford.webp)
 
-![Ithaca — Scroll Wheel.](screenshots/beta23/18-ithaca.png)
+**Experience · Redmond** — A blue task pane and yellow folders flank Space Cadet Pinball.
 
-### Copenhagen
+![A blue task pane and yellow folders flank Space Cadet Pinball.](screenshots/beta26/redmond.webp)
 
-**Full House** — Twelve covers on a green card table: keep a pick, replace it, or shuffle to rediscover something.
+**Droplet · Atlantis** — A glass toolbar sits above the game list and the cover for FRAMED.
 
-![Copenhagen — Full House.](screenshots/beta23/10-copenhagen.png)
+![A glass toolbar sits above the game list and the cover for FRAMED.](screenshots/beta26/atlantis.webp)
 
-### aBBotSford
+**Playrite · Berlin** — A blue selection frame picks out Marble Blast Ultra in a dense grid.
 
-**MyNameIsMUD** — ANSI colors, IBM VGA lettering, and character-drawn windows. Open a title’s details to see its cover.
+![A blue selection frame picks out Marble Blast Ultra in a dense grid.](screenshots/beta26/berlin.webp)
 
-![aBBotSford — MyNameIsMUD.](screenshots/beta23/11-abbotsford.png)
+[Back to top](#wayfinder-screenshot-gallery)
 
-### Hong Kong: list
+## Pick something unexpected
 
-**Cognate** — A quiet light palette, capsule selection, and pixel lettering beside a portrait cover.
+**Full House · Copenhagen** — Twelve games form a hand on green felt. Keep a few and shuffle the rest.
 
-![Hong Kong: list — Cognate.](screenshots/beta23/06-hongkong-list.png)
+![Twelve games form a hand on green felt.](screenshots/beta26/copenhagen.webp)
 
-### Bellevue
+**Indigo · Monterey** — Hades occupies the front face of a cube of recent games.
 
-**Blades** — Curved metallic category panels frame a compact title list and large artwork.
+![Hades occupies the front face of a cube of recent games.](screenshots/beta26/monterey.webp)
 
-![Bellevue — Blades.](screenshots/beta23/03-bellevue.png)
+**Stargazer · Flagstaff** — A gold star locates Skulls of the Shogun in a constellation of strategy games.
 
-### San Francisco
+![A gold star locates Skulls of the Shogun in a constellation of strategy games.](screenshots/beta26/flagstaff.webp)
 
-**Final Frontier** — Peach, lavender, and gold control panels give a sci-fi collection a distinctive setting.
+**Graphic Content · Brussels** — Blackmoor fills a comic panel beside a yellow selection strip.
 
-![San Francisco — Final Frontier.](screenshots/beta23/07-sanfrancisco.png)
+![Blackmoor fills a comic panel beside a yellow selection strip.](screenshots/beta26/brussels.webp)
 
-### Sedona
+**Scroll Wheel · Ithaca** — A white click wheel sits beside a pocket player showing Crypt of the NecroDancer.
 
-**Amped Up** — Dark metallic panels, green dot-matrix lettering, and tactile player controls.
+![A white click wheel sits beside a pocket player showing Crypt of the NecroDancer.](screenshots/beta26/ithaca.webp)
 
-![Sedona — Amped Up.](screenshots/beta23/14-sedona.png)
+**Amped Up · Sedona** — A green track display shows Supercharged World Cup above a playlist.
 
-## Beyond the game library
+![A green track display shows Supercharged World Cup above a playlist.](screenshots/beta26/sedona.webp)
 
-The Apps screen has its own visual style. News, Media, Social, Tools, and System sit above a dock for up to eight favorites. Apps left out of sections remain available in All apps.
+**Final Frontier · San Francisco** — Pastel controls wrap around a black list of puzzle platformers.
 
-![Apps: illustrated sections, pinned favorites, and colorful controller hints.](screenshots/beta23/26-apps.png)
+![Pastel controls wrap around a black list of puzzle platformers.](screenshots/beta26/sanfrancisco.webp)
 
-App icons shown use [Australis – Icon Pack by UNVOID](https://play.google.com/store/apps/details?id=com.unvoid.australis), available separately on Google Play. Section illustrations use [Phosphor Icons](https://phosphoricons.com/).
+[Back to top](#wayfinder-screenshot-gallery)
 
-See the [README credits](../README.md#credits) for design inspirations, fonts, and bundled artwork.
+## Search and Apps
 
-[← Back to the README](../README.md)
+**Search · Mixtape** — Searching Racing for “super” finds two games. The All games button widens the same search to the entire library.
+
+![Searching Racing for “super” finds two games.](screenshots/beta26/search.webp)
+
+**Apps** — Five sections group everyday apps above a dock of pinned shortcuts.
+
+![Five sections group everyday apps above a dock of pinned shortcuts.](screenshots/beta26/apps.webp)
+
+[Back to top](#wayfinder-screenshot-gallery)
+
+Captured at 1680 × 945 from the Beta 26 interface running in a browser with a curated library, sample play history and demo apps. The Apps screen uses sample icons and [Phosphor Icons](https://phosphoricons.com/). Game artwork belongs to its respective owners.
+
+[Design and artwork credits](../README.md#credits) · [Back to the README](../README.md)

@@ -12,6 +12,64 @@ const fixture=Array.from({length:1200},(_,i)=>({id:'g'+i,title:i===0?'Monument V
  await page.addInitScript(g=>{window.auditGames=g;window.Portal={view:()=>localStorage.getItem('view')||'{}',saveView:v=>localStorage.setItem('view',v),library:()=>JSON.stringify(auditGames),sound:()=>{},hideKeyboard:()=>window.keyboardDismissals=(window.keyboardDismissals||0)+1,setThemeColor:c=>window.themeColor=c,appsPreferences:()=>'[]',launch:id=>window.launched=id,favorite:(id,on)=>{auditGames.find(g=>g.id===id).favorite=on;return '{"ok":true}'}}},fixture);
  await page.goto('http://127.0.0.1:'+server.address().port);await page.waitForFunction(()=>typeof restoring!=='undefined'&&!restoring);
  await page.evaluate(()=>{applyAppearanceValues(builtinAppearancePresets.find(p=>p.name==='Full House').values);query='';genre='';update()});
+ // Table changes are reversible, including through temporary views and controller moves.
+ const hand=()=>page.evaluate(()=>({ids:copenhagenIds.slice(),kept:copenhagenKept.slice(),id:presentationId}));
+ const press=(...actions)=>page.evaluate(actions=>actions.forEach(a=>controller(a)),actions);
+ await page.evaluate(()=>{presentationId=copenhagenIds[2];renderCopenhagen();controllerFocus($('#grid .presentation-selected'))});
+ const opening=await hand();
+ await press('up');assert.deepEqual(await hand(),opening);
+ await press('genrePrev','down','genrePrev','right');
+ const pinned=await hand();
+ assert.deepEqual(pinned.kept,[opening.ids[2],opening.ids[8]]);
+ await press('pageDown');
+ const shuffled=await hand();
+ assert.equal(new Set(shuffled.ids).size,12);
+ assert.deepEqual(shuffled.ids.filter(id=>opening.ids.includes(id)),pinned.kept);
+ assert.equal(shuffled.ids[8],pinned.ids[8]);
+ const deal=await page.evaluate(()=>Array.from(copenhagenFlights,([card,animation])=>[card.dataset.id,animation.effect.getComputedTiming().endTime]));
+ assert.deepEqual(deal.map(([id])=>id),shuffled.ids.filter(id=>!pinned.kept.includes(id)));
+ assert.ok(deal.at(-1)[1]>1200&&deal.at(-1)[1]<1800);
+ await press('genreNext');assert.deepEqual(await hand(),pinned);
+ assert.equal(await page.locator('.copenhagen-flight').count(),0);
+ await press('pageUp');
+ const replaced=await hand();
+ assert.equal(replaced.ids.filter((id,i)=>id!==pinned.ids[i]).length,1);
+ await page.tap('#copenhagen-count');
+ assert.deepEqual((await hand()).ids,pinned.kept);
+ await press('pageDown');const pick=(await hand()).id;
+ assert.equal(await page.evaluate(()=>window.launched),undefined);
+ await press('back');assert.deepEqual(await hand(),{...replaced,id:pick});
+ await press('genreNext');assert.deepEqual(await hand(),pinned);
+ await page.evaluate(()=>{query='Monument Valley';update()});
+ assert.equal((await hand()).ids.length,1);assert.equal(await page.isDisabled('#copenhagen-shuffle'),true);
+ await page.evaluate(()=>{query='';update()});assert.deepEqual(await hand(),pinned);
+ await page.evaluate(()=>sendaiOptionsPanel('game'));
+ await page.locator('#sendai-actions button').filter({hasText:'Move card'}).click();
+ await press('left','activate');assert.equal((await hand()).ids[8],pinned.id);
+ await press('genreNext');assert.deepEqual(await hand(),pinned);
+ await page.evaluate(()=>{copenhagenReview();persist()});
+ assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.view).copenhagenIds),pinned.ids);
+ await press('back');
+ await page.evaluate(()=>{copenhagenKept=[];cph.history=[];cph.recent=[];renderCopenhagen()});
+ // Save/restore through the real view path, then exercise uneven and exhausted pools.
+ await page.evaluate(()=>{setPalette('ink');persist()});
+ const savedHand=await hand();
+ await page.reload();await page.waitForFunction(()=>typeof restoring!=='undefined'&&!restoring);
+ assert.equal(await page.evaluate(()=>palette),'ink');
+ assert.deepEqual(await hand(),savedHand);
+ await page.tap('#copenhagen-source');
+ await page.locator('#sd-categories button').filter({hasText:'Puzzles'}).first().click();
+ assert.equal(await page.locator('#copenhagen-source span').innerText(),'Puzzles');
+ assert.equal(await page.evaluate(()=>filtered.length===300&&filtered.every(g=>g.genre==='Puzzles')),true);
+ await page.tap('#copenhagen-source');
+ await page.locator('#sd-categories button').first().click();
+ await page.evaluate(()=>{window.originalGames=games;games=games.slice(0,13);copenhagenKept=[];copenhagenIds=[];update()});
+ const small=await hand();
+ await press('pageDown');
+ assert.equal((await hand()).ids.filter((id,i)=>id!==small.ids[i]).length,1);
+ await page.evaluate(()=>{games=games.slice(0,5);update()});
+ assert.equal(await page.isDisabled('#copenhagen-shuffle'),true);
+ await page.evaluate(()=>{games=originalGames;copenhagenIds=[];copenhagenKept=[];setPalette('felt');update()});
  const check=()=>page.evaluate(()=>{const bounds=$('#grid').getBoundingClientRect();return [...document.querySelectorAll('#grid .game')].map(n=>{const r=n.getBoundingClientRect();return {id:n.dataset.id,inside:r.left>=bounds.left-1&&r.right<=bounds.right+1&&r.top>=bounds.top-1&&r.bottom<=bounds.bottom+1}})});
  for(const size of [{width:1097,height:592},{width:800,height:450},{width:1024,height:768}]){
   await page.setViewportSize(size);await page.waitForTimeout(200);
@@ -26,18 +84,42 @@ const fixture=Array.from({length:1200},(_,i)=>({id:'g'+i,title:i===0?'Monument V
  const a=await page.locator('#grid .game').nth(0).boundingBox(),b=await page.locator('#grid .game').nth(1).boundingBox();
  await page.mouse.move(a.x+a.width/2,a.y+a.height/2);await page.mouse.down();await page.mouse.move(b.x+b.width/2,b.y+b.height/2,{steps:5});await page.mouse.up();await page.waitForTimeout(250);
  assert.deepEqual(await page.evaluate(()=>copenhagenIds.slice(0,2)),[before[1],before[0]],'drag swaps the two slots');
- await page.evaluate(()=>{copenhagenShuffle();controller('right');copenhagenShuffle();controller('left')});await page.waitForTimeout(250);assert.equal(await page.locator('#grid').evaluate(n=>n.getAnimations({subtree:true}).length),0,'deal animations settle');
+ await page.evaluate(()=>{copenhagenShuffle();controller('right');copenhagenShuffle();controller('left')});
+ // A navigation input immediately settles a deal.
+ await page.waitForTimeout(220);assert.equal(await page.locator('#grid').evaluate(n=>n.getAnimations({subtree:true}).length),0,'deal animations settle');
  await page.emulateMedia({reducedMotion:'reduce'});await page.waitForTimeout(30);
  assert.ok(await page.locator('#grid .game').evaluateAll(ns=>ns.every(n=>getComputedStyle(n).transform==='none')),'reduced motion disables lift/tilt');
- await page.evaluate(()=>{setPresentation('bellevue');showcaseOpen(2)});assert.equal(await page.locator('#blade-glint').evaluate(n=>n.getAnimations().length),0,'reduced motion disables glint');
+ await page.evaluate(()=>{setPresentation('bellevue');showcaseOpen(2)});
+ assert.equal(await page.locator('.blade-overlay').count(),0,'no blade overlay under reduced motion');
  await page.emulateMedia({reducedMotion:'no-preference'});
- await page.evaluate(()=>showcaseOpen(3));assert.equal(await page.locator('#blade-glint').evaluate(n=>n.getAnimations().length),1,'category switch plays glint');
- await page.evaluate(()=>{showcaseSelect(1);showcaseSelect(2)});assert.equal(await page.locator('#blade-glint').evaluate(n=>n.getAnimations().length),1,'game navigation does not stack glints');
- await page.evaluate(()=>{showcaseOpen(2);showcaseOpen(3);showcaseOpen(2)});assert.equal(await page.locator('#blade-glint').evaluate(n=>n.getAnimations().length),1);
- await page.waitForFunction(()=>$('#blade-glint').getAnimations().length===0,{},{timeout:2000});
- await page.evaluate(()=>{showcaseOpen(3);showDialog('#settings-dialog')});assert.equal(await page.locator('#blade-glint').evaluate(n=>n.getAnimations().length),0,'dialog cancels glint');await page.evaluate(()=>hideDialog('#settings-dialog'));
- await page.evaluate(()=>{showcaseOpen(2);window.auditGlint=$('#blade-glint').getAnimations()[0]});await page.emulateMedia({reducedMotion:'reduce'});await page.waitForFunction(()=>auditGlint.playState==='idle',{},{timeout:1500});
+ await page.waitForFunction(()=>!matchMedia('(prefers-reduced-motion:reduce)').matches);
+ const sweep=()=>page.evaluate(()=>{
+  showcaseOpen(sectionIndex()===3?2:3);
+  const rib=$('.blade-rib'),old=$('.blade-out');
+  window.auditSweep=rib?.getAnimations()[0];
+  return [!!old?.inert,!!rib?.inert,rib?.getAnimations().length];
+ });
+ // A normal switch uses one moving blade. Repeat inputs within 140ms use a short fade.
+ assert.deepEqual(await sweep(),[true,true,1],'category switch plays one blade sweep');
+ await page.evaluate(()=>{showcaseSelect(1);showcaseSelect(2)});
+ assert.ok(await page.locator('.blade-rib').count()<=1,'game navigation does not stack blades');
+ await page.waitForFunction(()=>!$('.blade-overlay'),null,{timeout:2000});
+ assert.ok(await page.evaluate(()=>{
+  showcaseOpen(2);showcaseOpen(3);showcaseOpen(2);
+  return document.querySelectorAll('.blade-rib').length+$('#grid').getAnimations().filter(a=>a.effect.getTiming().duration===80).length===1;
+ }),'rapid switching leaves just the current transition');
+ await page.waitForFunction(()=>!$('.blade-overlay')&&!$('#grid').getAnimations().length,null,{timeout:2000});
+ for(const interruption of ['dialog','pause','reduce']){
+  await page.waitForTimeout(160); // outside the fast repeat window
+  assert.deepEqual(await sweep(),[true,true,1],interruption);
+  if(interruption==='dialog')await page.evaluate(()=>showDialog('#settings-dialog'));
+  if(interruption==='pause')await page.evaluate(()=>onNativePause());
+  if(interruption==='reduce')await page.emulateMedia({reducedMotion:'reduce'});
+  await page.waitForFunction(()=>auditSweep.playState==='idle'&&!$('.blade-overlay'),null,{timeout:1500});
+  if(interruption==='dialog')await page.evaluate(()=>hideDialog('#settings-dialog'));
+  if(interruption==='pause')await page.evaluate(()=>onNativeResume());
+ }
  await page.emulateMedia({reducedMotion:'no-preference'});await page.evaluate(()=>{setPresentation('copenhagen');copenhagenShuffle();onNativePause()});assert.equal(await page.locator('#grid').evaluate(n=>n.getAnimations({subtree:true}).length),0,'backgrounding cancels card movement');await page.evaluate(()=>onNativeResume());
- assert.deepEqual(errors,[]);console.log('PASS table/blades motion: in-flight bounds, dragging, rapid deal/navigation, reduced motion, single glint and cleanup');
+ assert.deepEqual(errors,[]);console.log('PASS table/blades motion: in-flight bounds, dragging, rapid deal/navigation, reduced motion, single blade sweep and cleanup');
  }finally{await browser.close();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e);process.exitCode=1});

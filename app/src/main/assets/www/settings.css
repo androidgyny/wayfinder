@@ -1,3 +1,4 @@
+#picker-jump:not(:empty){position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);z-index:2;padding:.35em .72em;border-radius:.3em;background:#18232dee;color:white;font:bold clamp(24px,7vh,52px)/1.15 system-ui;pointer-events:none}
 #settings-dialog{width:1040px;max-width:calc(100vw - 32px);height:min(850px,92vh);max-height:calc(var(--input-height,100vh) - 24px);padding:26px 28px;overflow:hidden}
 #settings-dialog[open]{display:flex;flex-direction:column}
 #settings-dialog::backdrop{background:var(--bg);backdrop-filter:none}
@@ -50,9 +51,10 @@
 @media(max-width:850px){
  #settings-dialog{padding:20px}#settings-shell{grid-template-columns:132px minmax(0,1fr);gap:16px}
  .settings-appearance-body{grid-template-columns:minmax(0,1fr)}
- #settings-appearance #appearance-preview{position:static;grid-row:1;max-width:100%;margin-bottom:14px}
- #settings-appearance #appearance-preview .appearance-sample-space{height:110px}
- #settings-appearance #appearance-preview .appearance-sample{transform:scale(.7);transform-origin:center}
+ #settings-appearance #appearance-preview{position:relative;top:auto;grid-row:1;max-width:100%;margin-bottom:14px}
+ /* Scale the entire preview, including its case. The artwork already has
+    an inline transform to match the live cover's proportions. */
+ #settings-appearance #appearance-preview .appearance-sample-space{transform:scale(.7);transform-origin:top center;margin-bottom:-43px}
 }
 @media(max-width:600px){
  #settings-dialog{padding:18px 14px;max-width:calc(100vw - 16px)}
@@ -69,3 +71,107 @@ body.input-compact #settings-appearance #appearance-preview{display:none}
 
 /* Size soundtrack names intrinsically while respecting the settings pane. */
 #settings-dialog #ambient-source{width:auto;min-width:min(180px,100%);max-width:100%;flex-shrink:1}
+
+/* Labels can be a span, label or a description block. Anchor the trailing
+   control to the same edge even if the label does not grow. */
+:is(#settings-dialog,.settings-submenu) .settings-row > :is(select,button,input,.sound-toggle,.density-control,.background-dimmer,.background-actions):last-child:not(:first-child){
+ margin-inline-start:auto;margin-inline-end:0;
+}
+#settings-dialog #settings-content .settings-row > select:not(#appearance-presets){
+ width:min(240px,100%);min-width:0;max-width:100%;flex:0 0 auto;
+}
+#settings-dialog #settings-content :is(#brussels-options,#taipei-options) .settings-row > select,
+#settings-dialog #settings-content .settings-row > #ambient-source{
+ width:min(280px,100%);max-width:100%;min-width:0;
+}
+#settings-dialog #settings-content .settings-row > :is(.density-control,.background-dimmer,input[type=range]){
+ width:min(240px,54%);max-width:100%;flex:0 0 auto;
+}
+#settings-dialog .settings-row > :is(.density-control,.background-dimmer) input{
+ width:100%;min-width:0;margin-inline:0;
+}
+#settings-dialog .settings-row > .background-dimmer input{flex:1}
+#settings-dialog .settings-row > :first-child:not(button,select,input){min-width:0;overflow-wrap:anywhere}
+#settings-dialog .settings-row > button:last-child{max-width:100%;white-space:normal}
+@media(max-width:450px){
+ #settings-dialog #settings-content .settings-row > :is(select:not(#appearance-presets),.density-control,.background-dimmer,input[type=range]),
+ #settings-dialog #settings-content :is(#brussels-options,#taipei-options) .settings-row > select,
+ #settings-dialog #settings-content .settings-row > #ambient-source{width:100%}
+ #settings-dialog #settings-content #brussels-options .settings-row>label{flex-basis:auto}
+}
+@media(min-width:451px){
+ #settings-dialog .settings-row > :is(span,label,p):first-child:not(:only-child){flex:1 1 0}
+}
+
+
+/* Leave enough room to see the entire current setting in short landscape windows. */
+@media(max-height:420px){
+ #settings-dialog{padding:12px 16px}
+ #settings-dialog>.eyebrow{display:none}
+ #settings-dialog>h2{font-size:22px;line-height:1.4;margin-bottom:8px}
+ #settings-dialog>.close{top:8px;right:12px}
+ #settings-dialog .settings-row{padding-block:9px;row-gap:6px}
+ #settings-navigation-hint{margin-top:5px}
+}
+@media(max-height:420px) and (max-width:600px){
+ #settings-shell{gap:5px}
+ #settings-navigation button{padding:6px 7px}
+}
+
+#controller-choice-options .choice-group{display:flex;flex-direction:column;flex:none;gap:4px}
+#controller-choice-options .choice-heading{
+ position:sticky;top:0;z-index:1;background:var(--panel);color:var(--muted);
+ padding:8px 12px;font:600 12px/16px var(--font,system-ui);letter-spacing:.12em
+}
+#controller-choice-options .choice-group .choice-option{scroll-margin-top:36px}
+
+/* Settings navigation and section index */
+#settings-dialog #settings-jump{position:absolute;right:76px;top:22px;min-height:38px;padding:6px 14px;font-size:14px}
+#settings-index-dialog[open]{display:flex;flex-direction:column;overflow:hidden}
+#settings-index-dialog-title{flex:none;margin:0 32px 14px 0;font-size:clamp(18px,3vw,24px)}
+#settings-index-list{display:grid;gap:4px;overflow-y:auto;min-height:0;padding:3px;scroll-padding:3px;overscroll-behavior:contain}
+@media(max-height:450px){
+ #settings-index-dialog{padding:16px}
+ #settings-index-dialog>.close{top:8px;right:10px}
+}
+#settings-index-list button{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:42px;text-align:left;font-size:15px;padding:9px 12px;background:transparent;color:var(--text);border:1px solid transparent}
+#settings-index-list button[aria-current=true]{background:var(--hover)}
+#settings-index-list button:focus{border-color:var(--accent);outline:none;background:var(--hover)}
+#settings-index-list small{max-width:48%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--accent);font-size:13px}
+#settings-index-list span{min-width:0;overflow-wrap:anywhere}
+#settings-dialog #settings-navigation button[aria-current=true]{box-shadow:inset 3px 0 var(--accent)}
+#settings-content{scroll-padding:6px}
+#settings-dialog #settings-navigation-hint{word-spacing:2px;line-height:1.3}
+@media(max-height:510px),(max-width:740px){
+ #settings-dialog #settings-jump{top:9px;right:62px;padding:4px 10px;min-height:30px;font-size:13px}
+ #settings-dialog #settings-navigation-hint{font-size:11px}
+ #settings-dialog #settings-navigation button{padding-block:6px}
+}
+@media(max-width:850px){
+ #settings-dialog .preview-rail{align-items:center;gap:10px}
+}
+
+/* Full-screen browsing uses the real library behind one compact control strip. */
+#preset-audition[open]{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;column-gap:10px;row-gap:5px;width:min(560px,calc(100vw - 24px));padding:10px 14px}
+#preset-audition[open]>div{display:flex;flex-direction:column;align-items:start;min-width:0;margin:0}
+#preset-audition :is(#audition-prev,#audition-next){font:24px/1 system-ui;width:40px;height:44px;padding:0}
+#preset-audition #audition-group{color:var(--accent);font:700 11px/1.4 WayfinderClean,sans-serif;text-align:left;background:transparent;letter-spacing:.07em;padding:4px 0;border:0}
+#preset-audition #audition-name,#audition-layout{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#audition-layout,#audition-hint{font:12px/1.3 WayfinderClean,sans-serif;color:var(--muted)}
+#audition-hint{grid-column:1/-1;text-align:center;border-top:1px solid var(--line);padding-top:5px}
+#preset-options #preset-browse{color:var(--accent);border-color:var(--accent)}
+@media(max-height:455px),(max-width:550px){
+ #preset-audition[open]{bottom:5px;padding:6px 9px;column-gap:5px}
+ #preset-audition :is(#audition-revert,#audition-keep){padding:9px 7px;font-size:13px}
+ #preset-audition #audition-layout{display:none}
+}
+
+#preset-audition[open].preview-above{inset:8px 12px auto}
+#preset-audition #audition-hint{padding:5px 0 0;background:none;border:0;border-top:1px solid var(--line);border-radius:0;font-size:12px;min-height:24px}
+#preset-audition #audition-group:focus,#preset-audition #audition-hint:focus{outline-offset:1px}
+@media(max-width:450px){
+ #preset-audition[open]{width:calc(100vw - 10px);max-width:none;inset-inline:5px;column-gap:3px}
+ #preset-audition :is(#audition-prev,#audition-next){width:30px}
+ #preset-audition #audition-group{font-size:10px;letter-spacing:0}
+ #preset-audition #audition-hint{font-size:10px}
+}

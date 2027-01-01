@@ -1,0 +1,202 @@
+/* Seattle owns its viewport. Dialogs and the separate Apps drawer retain their own theme. */
+#rain-quick,#seattle-home{display:none}
+body[data-presentation=seattle]{overflow:hidden}
+body[data-presentation=seattle] :is(#seattle-header,#seattle-categories,#seattle-apps,#active-filter,#main>.toolbar,#main>.section-heading,.topbar .app-actions,.topbar #menu,.topbar .brand>span:not(.mark)){display:none!important}
+body[data-presentation=seattle] .shell,body[data-presentation=seattle] #main{padding:0;margin:0;max-width:none;height:100dvh;width:100%;overflow:hidden;background:none;min-height:0}
+body[data-presentation=seattle] #main #grid{position:fixed;inset:0;z-index:3;padding:0;margin:0;border:none;display:block;background:#121e2e;width:100vw;height:100dvh;overflow:hidden;touch-action:none;max-width:none}
+body[data-presentation=seattle] #grid .rc{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(var(--zoom));transform-origin:center;width:1280px;height:720px;isolation:isolate;color:#eef5fc;--rc-sky:#6ad5ff;--focus:#f4fbff;--ink:#eef5fc;--muted:#b0bfd1;--steel:#344254;font:400 19px/1.25 var(--font,sans-serif);background:radial-gradient(ellipse at 24% 4%,#34526a,#182b40 58%,#0e1722)}
+body[data-presentation=seattle] #grid .rc-body{position:absolute;inset:0;overflow:hidden}
+body[data-presentation=seattle] #grid .rc-back,body[data-presentation=seattle] #grid .veil{position:absolute;inset:0;overflow:hidden;z-index:-1;pointer-events:none}
+body[data-presentation=seattle] #grid .rc-back{inset:0 0 25%;mask-image:linear-gradient(black 49%,transparent);transition:opacity var(--rc-time)}
+body[data-presentation=seattle] #grid .rc-back img{position:absolute;top:-10%;left:-6%;height:130%;width:112%;object-fit:cover;object-position:50% 35%;filter:blur(55px) saturate(1.35)}
+body[data-presentation=seattle] #grid .rc button{all:unset;cursor:pointer;box-sizing:border-box;position:relative;display:block;color:inherit;min-width:0;line-height:inherit;font:inherit;touch-action:none}
+body[data-presentation=seattle] #grid .rc button:before,body[data-presentation=seattle] #grid .rc button:after{content:none}
+body[data-presentation=seattle] #grid .rc button:focus-visible:not(.on){outline:2px solid white!important;outline-offset:2px}
+body[data-presentation=seattle] #grid .rc img{pointer-events:none}
+/* The canvas scales down to the handheld. Keep the empty-state action touchable. */
+body[data-presentation=seattle] #grid .rc .rc-empty .mini{
+ min-height:clamp(40px,calc(36px / var(--zoom)),108px);
+ font-size:clamp(19px,calc(14px / var(--zoom)),40px);
+ padding-inline:clamp(16px,calc(16px / var(--zoom)),45px);
+}
+body[data-presentation=seattle] #grid .rc .rc-empty h2{font-size:clamp(30px,calc(18px / var(--zoom)),48px)}
+body[data-presentation=seattle] #grid .rc .rc-empty{justify-content:center;position:absolute;inset:210px 120px 100px;display:grid;justify-items:center;align-content:center;gap:32px}
+
+body[data-presentation=seattle] #grid .rc .veil{z-index:-1;background:linear-gradient(#08142088,#10192525 34%,#131e2eed 65%,#0f1723 100%)}
+body[data-presentation=seattle] #grid .rc button,body[data-presentation=seattle] #grid .rc input{font:inherit;color:inherit;background:none;border:none;text-align:left;padding:0;outline:none}
+body[data-presentation=seattle] #grid .rc button{cursor:pointer;touch-action:manipulation}
+body[data-presentation=seattle] #grid .rc button:hover{filter:brightness(1.13)}
+body[data-presentation=seattle] #grid .rc svg{width:25px;height:25px;display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+body[data-presentation=seattle] #grid .rc h1,body[data-presentation=seattle] #grid .rc h2,body[data-presentation=seattle] #grid .rc p{margin:0;font-weight:400}
+body[data-presentation=seattle] #grid .rc footer,body[data-presentation=seattle] #grid .rc .flex,body[data-presentation=seattle] #grid .rc .hint,body[data-presentation=seattle] #grid .rc .hdr,body[data-presentation=seattle] #grid .rc .tabs,body[data-presentation=seattle] #grid .rc .rc-actions,body[data-presentation=seattle] #grid .rc .labels,body[data-presentation=seattle] #grid .rc .tray button,body[data-presentation=seattle] #grid .rc .tag,body[data-presentation=seattle] #grid .rc .rail,body[data-presentation=seattle] #grid .rc .bottom,body[data-presentation=seattle] #grid .rc .fan,body[data-presentation=seattle] #grid .rc .status,body[data-presentation=seattle] #grid .rc .smallrow{display:flex;align-items:center}
+body[data-presentation=seattle] #grid .rc .spacer{flex:1}
+body[data-presentation=seattle] #grid .rc footer{position:absolute;left:0;right:0;padding:0 45px;z-index:4}
+body[data-presentation=seattle] #grid .rc footer button:hover,body[data-presentation=seattle] #grid .rc .mini:hover,body[data-presentation=seattle] #grid .rc .tabs button:hover{background:#e2efff20}
+body[data-presentation=seattle] #grid .rc .mini{display:flex;gap:9px;align-items:center;font-size:19px;font-weight:500;padding:7px 10px;border-radius:3px}
+body[data-presentation=seattle] #grid .rc .mini svg{width:22px}
+body[data-presentation=seattle] #grid .rc footer{bottom:0;height:54px;background:#0a101af5;gap:23px;font-size:18px;font-weight:500}
+body[data-presentation=seattle] #grid .rc .hint{gap:8px;min-height:38px}
+body[data-presentation=seattle] #grid .rc kbd{display:inline-grid;place-items:center;height:25px;min-width:25px;border-radius:20px;font:700 16px/1 "Segoe UI",sans-serif;background:#e9f1f9;color:#152130;padding:0 5px}
+body[data-presentation=seattle] #grid .rc kbd.wide{padding:0 9px;height:24px;border-radius:5px;font-size:14px}
+body[data-presentation=seattle] #grid .rc kbd.menu{font-size:15px;font-weight:800;letter-spacing:.5px;background:none;color:inherit;border:2px solid;height:26px;padding:0 10px}
+body[data-presentation=seattle] #grid .rc kbd svg{width:20px;height:20px}
+body[data-presentation=seattle] #grid .rc .hdr{justify-content:space-between;position:absolute;left:60px;right:50px;top:78px}
+body[data-presentation=seattle] #grid .rc .hdr h2,body[data-presentation=seattle] #grid .rc .section{font-size:23px;font-weight:500;letter-spacing:.1px}
+body[data-presentation=seattle] #grid .rc .hdr .mini{color:#d0dfed;font-size:18px}
+body[data-presentation=seattle] #grid .rc .rail{position:absolute;top:133px;left:60px;align-items:flex-start;gap:14px}
+body[data-presentation=seattle] #grid .rc .rc-art{flex:none;display:block;border-radius:3px;position:relative;box-shadow:0 6px 15px #0207115e;aspect-ratio:2/3;background:#263549}
+body[data-presentation=seattle] #grid .rc .rc-art img,body[data-presentation=seattle] #grid .rc .poster{object-fit:cover;display:block;width:100%;height:100%;border-radius:inherit}
+body[data-presentation=seattle] #grid .rc .rail .rc-art{width:160px;filter:brightness(.89)}
+body[data-presentation=seattle] #grid .rc .rail .lead{width:208px;margin-right:6px;filter:none}
+body[data-presentation=seattle] #grid .rc .rail .prior{position:absolute;right:calc(100% + 20px)}
+body[data-presentation=seattle] #grid .rc .on,body[data-presentation=seattle] #grid .rc .rc-art.on,body[data-presentation=seattle] #grid .rc .rail .on{outline:3px solid var(--focus);outline-offset:3px;box-shadow:0 0 0 4px #0e1a27,0 0 0 7px #6fcfff78,0 0 25px #59b8ff6e,0 8px 22px #05091480;z-index:2;filter:none}
+body[data-presentation=seattle] #grid .rc .rc-art:hover{filter:brightness(1.1)}
+body[data-presentation=seattle] #grid .rc .byline{position:absolute;left:288px;top:384px;right:60px;text-shadow:0 1px 4px #0a152A6e}
+body[data-presentation=seattle] #grid .rc .byline h1{font-weight:500;font-size:30px;line-height:1.24;letter-spacing:-.4px}
+body[data-presentation=seattle] #grid .rc .one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-presentation=seattle] #grid .rc .byline p{font-size:18px;color:#bccbdc;margin-top:3px}
+body[data-presentation=seattle] #grid .rc .sep{margin:0 10px;opacity:.7}
+body[data-presentation=seattle] #grid .rc .tabs{gap:2px;position:absolute;left:0;right:0;justify-content:center;top:465px;height:48px;background:#0a121c66}
+body[data-presentation=seattle] #grid .rc .tabs button{height:100%;padding:0 26px;color:#b5c4d4;font-weight:500;position:relative}
+body[data-presentation=seattle] #grid .rc .tabs button.active{color:#f5faff;background:#93cdff12}
+body[data-presentation=seattle] #grid .rc .tabs button.active:after{position:absolute;bottom:0;left:0;right:0;content:"";height:3px;background:#67d3ff}
+body[data-presentation=seattle] #grid .rc .bottom{position:absolute;left:60px;top:532px;gap:17px}
+body[data-presentation=seattle] #grid .rc .collection{width:278px;height:116px;flex:none;position:relative;display:block;border-radius:4px;background:var(--tone,#27445c);box-shadow:0 5px 9px #03070e46}
+body[data-presentation=seattle] #grid .rc .fan{position:absolute;inset:0;overflow:hidden;border-radius:inherit;justify-content:flex-end}
+body[data-presentation=seattle] #grid .rc .fan img{width:81px;height:121.5px;box-shadow:-5px 0 12px #0006;transform:rotate(10deg) translate(9px,1px);margin-left:-23px;object-fit:cover}
+body[data-presentation=seattle] #grid .rc .fan:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--tone) 10%,transparent 90%),linear-gradient(0deg,#070f1c88,transparent)}
+body[data-presentation=seattle] #grid .rc .collection .text{position:absolute;left:18px;bottom:15px;max-width:80%;text-shadow:0 2px 8px #0c1324,0 1px 4px #07131eb8}
+body[data-presentation=seattle] #grid .rc .collection b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.12;font-size:23px;font-weight:600}
+body[data-presentation=seattle] #grid .rc .collection small{display:block;font-size:16px;color:#e1edf9;margin-top:5px}
+body[data-presentation=seattle] #grid .rc .bottom .rc-art{width:105px}
+body[data-presentation=seattle] #grid .rc .end{display:grid;align-content:center;justify-items:center;gap:12px;height:240px;font-size:20px}
+body[data-presentation=seattle] #grid .rc .end svg{width:44px;height:44px}
+body[data-presentation=seattle] #grid .rc.library{background:radial-gradient(ellipse at 29% -30%,#344e68,#1a2c41 54%,#131d2b 88%)}
+body[data-presentation=seattle] #grid .rc.library .veil{background:linear-gradient(#101e2b45,#0b131e40)}
+body[data-presentation=seattle] #grid .rc.library .tabs{top:76px;background:#0f182692;height:54px;gap:2px}
+body[data-presentation=seattle] #grid .rc .tabs button{white-space:nowrap}
+body[data-presentation=seattle] #grid .rc .tabs small{color:#a7c2db;margin-left:9px;font-size:16px}
+body[data-presentation=seattle] #grid .rc .tabs .active small{color:var(--rc-sky)}
+body[data-presentation=seattle] #grid .rc .shoulder{margin:0 14px;padding:0!important}
+body[data-presentation=seattle] #grid .rc .shoulder kbd{background:#cdd9e4;color:#152638}
+body[data-presentation=seattle] #grid .rc.library .hdr{top:141px;justify-content:flex-start;height:49px}
+body[data-presentation=seattle] #grid .rc.library .hdr h2{font-size:26px;max-width:700px}
+body[data-presentation=seattle] #grid .rc .num{color:#9db3c8;font-size:18px;margin-left:12px;font-weight:400}
+body[data-presentation=seattle] #grid .rc.library .hdr button{background:#a6c8ee15;padding:8px 15px;margin-left:12px;font-size:18px;color:#e2eef8}
+body[data-presentation=seattle] #grid .rc .rc-catalog{position:absolute;left:60px;right:60px;top:202px;display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:14px 16px;align-items:start}
+body[data-presentation=seattle] #grid .rc .rc-catalog .rc-art{width:100%}
+body[data-presentation=seattle] #grid .rc .rc-catalog .collection{width:100%;height:125px}
+body[data-presentation=seattle] #grid .rc .rc-catalog .fan img{width:89px;height:133.5px}
+body[data-presentation=seattle] #grid .rc .rc-catalog .fav{position:absolute;top:3px;right:3px;border-radius:2px;background:#0b1323d9;width:25px;height:25px;display:grid;place-items:center}
+body[data-presentation=seattle] #grid .rc .fav svg{fill:#fff;width:15px;height:15px}
+body[data-presentation=seattle] #grid .rc .pos{position:absolute;bottom:65px;left:60px;right:60px;display:flex;align-items:center;gap:12px;font-size:19px;color:#b7cce0;justify-content:space-between}
+body[data-presentation=seattle] #grid .rc .pos b{font-weight:500;color:#f3f7fd;font-size:21px;max-width:980px}
+body[data-presentation=seattle] #grid .rc .progress{position:absolute;top:201px;height:416px;right:26px;width:5px;border-radius:2px;background:#e2f1ff1c}
+body[data-presentation=seattle] #grid .rc .progress div{position:absolute;width:100%;height:30%;background:#92b6cc;border-radius:2px}
+body[data-presentation=seattle] #grid .rc.detail .rc-back{inset:0;mask-image:linear-gradient(#000 62%,transparent);opacity:1}
+body[data-presentation=seattle] #grid .rc.detail .rc-back img{opacity:.86;filter:blur(58px) saturate(1.25)}
+body[data-presentation=seattle] #grid .rc.detail .veil{background:linear-gradient(90deg,#101d30d6,transparent 90%),linear-gradient(#10182e75,transparent 40%,#142235 71%,#0f1824)}
+body[data-presentation=seattle] #grid .rc.detail .maininfo{position:absolute;left:60px;top:98px;width:796px;height:343px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:18px}
+body[data-presentation=seattle] #grid .rc.detail h1{font-weight:650;letter-spacing:-1.6px;font-size:64px;line-height:1.05;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 4px 23px #0004}
+body[data-presentation=seattle] #grid .rc.detail .genre{font-weight:500;color:#d6eafc;font-size:22px;display:flex;align-items:center;gap:8px}
+body[data-presentation=seattle] #grid .rc .feature{position:absolute;width:242px;height:363px;right:137px;top:87px;box-shadow:0 14px 32px #0007,0 0 0 1px #d1ebff30;border-radius:4px}
+body[data-presentation=seattle] #grid .rc .rc-actions{gap:14px;margin-top:14px}
+body[data-presentation=seattle] #grid .rc .rc-actions button{display:flex;justify-content:center;align-items:center;background:#a5c0e430;width:58px;height:56px;border-radius:3px}
+body[data-presentation=seattle] #grid .rc .rc-actions button:first-child{font-size:24px;font-weight:600;gap:14px;background:linear-gradient(100deg,#659c14,#498915);width:222px;color:white}
+body[data-presentation=seattle] #grid .rc .rc-actions .faved svg{fill:white}
+body[data-presentation=seattle] #grid .rc .last{font-size:18px;color:#d4e2ed;margin-left:13px;gap:8px}
+body[data-presentation=seattle] #grid .rc .last svg{width:21px}
+body[data-presentation=seattle] #grid .rc .related{position:absolute;top:478px;left:60px}
+body[data-presentation=seattle] #grid .rc .related .section{width:1160px;font-size:21px}
+body[data-presentation=seattle] #grid .rc .smallrow{position:absolute;top:41px;gap:14px}
+body[data-presentation=seattle] #grid .rc .smallrow .rc-art{width:88px}
+body[data-presentation=seattle] #grid .rc .rc-catalog .rc-art{align-self:start}
+body[data-presentation=seattle] #grid .rc .rc-catalog .rc-art:hover,body[data-presentation=seattle] #grid .rc .rail .rc-art:hover{filter:brightness(1.13)}
+body[data-presentation=seattle] #grid .rc .rail .rc-art:hover{transform:translateY(-2px)}
+body[data-presentation=seattle] #grid .rc .hdr .mini.on{color:white}
+body[data-presentation=seattle] #grid .rc .rc-catalog .collection .text{max-width:86%}
+body[data-presentation=seattle] #grid .rc .hint{white-space:nowrap}
+body[data-presentation=seattle] #grid .rc .tray h2{font-size:27px}
+body[data-presentation=seattle] #grid .rc .bottom.posters{gap:17px;top:531px}
+body[data-presentation=seattle] #grid .rc .bottom.posters .rc-art{width:78px}
+body[data-presentation=seattle] #grid .rc .shuffle.mini{position:absolute;right:46px;font-size:17px;display:flex;gap:12px}
+body[data-presentation=seattle] #grid .rc .rc-catalog.small{display:flex;justify-content:center;top:221px;gap:22px}
+body[data-presentation=seattle] #grid .rc .rc-catalog.small .rc-art{width:210px;height:315px}
+body[data-presentation=seattle] #grid .rc .rc-catalog.small~.pos{bottom:111px;left:90px;right:90px;justify-content:center}
+body[data-presentation=seattle] #grid .rc .rc-catalog.small~.pos b{font-size:26px}
+body[data-presentation=seattle] #grid .rc .rc-catalog.small~.pos span{display:none}
+body[data-presentation=seattle] #grid .rc.library:has(.rc-catalog.small) .veil{background:linear-gradient(#111e2bbd,transparent 33%,#0d1624de)}
+body[data-presentation=seattle] #grid .rc.library:has(.rc-catalog.small) .rc-back{opacity:.62;inset:0 0 6%}
+body[data-presentation=seattle] #grid .rc.library:has(.rc-catalog.small) .rc-back .rc-photo{filter:blur(64px)}
+body[data-presentation=seattle] #grid .rc.home .byline{right:46px}
+body[data-presentation=seattle] #grid .rc.home .byline p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-presentation=seattle] #grid .rc .hdr .mini:first-child{margin:0 14px 0 0}
+body[data-presentation=seattle] #grid .rc .subname{position:absolute;left:60px;width:335px;font-weight:500;color:var(--rc-sky);font-size:18px}
+body[data-presentation=seattle] #grid .rc .on{outline:3px solid #f7fcff!important;outline-offset:3px!important;filter:none}
+body[data-presentation=seattle] #grid .rc[data-fit=contain] .rc-art img,body[data-presentation=seattle] #grid .rc[data-fit=contain] .poster{object-fit:contain}
+body[data-presentation=seattle] #grid .rc .rc-art{padding:0;overflow:hidden;height:auto;min-height:0;aspect-ratio:2/3;font-size:18px;text-align:center}
+body[data-presentation=seattle] #grid .rc .rc-art.end{height:240px;display:grid}
+body[data-presentation=seattle] #grid .rc .rail .prior{position:absolute}
+body[data-presentation=seattle] #grid .rc .tabs .shuffle{position:absolute}
+body[data-presentation=seattle] #grid .rc .feature{overflow:hidden}
+body[data-presentation=seattle] #grid .rc .collection b{overflow-wrap:anywhere}
+body[data-presentation=seattle] #grid .rc .byline p{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+body[data-presentation=seattle] .topbar{position:fixed;inset:0 0 auto;z-index:5;height:9dvh;padding:0 3.65vw;gap:1.65vw;display:flex;align-items:center;background:transparent;border:0;box-shadow:none;color:#e7f0fe}
+body[data-presentation=seattle] .topbar .search{order:0;width:27vw;min-width:0;max-width:none;flex:0 1 27vw;background:#d7edff19;color:#f5faff;height:5.8dvh;border-radius:3px;border:none;margin:0 auto 0 0}
+body[data-presentation=seattle] .topbar :is(input,.search svg){color:#eef6ff;background:none;font-size:clamp(11px,1.42vw,21px)}
+body[data-presentation=seattle] .topbar input::placeholder{color:#c6d3e0}
+body[data-presentation=seattle] .topbar .brand{order:5;flex:0 0 auto;width:auto;display:flex;height:auto}
+body[data-presentation=seattle] .topbar .mark{display:grid;place-items:center;width:5.2dvh;height:5.2dvh;min-width:0;border-radius:4px;background:linear-gradient(135deg,#a1e5ff,#38a9ee);color:#0d2338;font-size:3.4dvh}
+body[data-presentation=seattle] .topbar :is(#seattle-home,#rain-quick){order:2;display:flex;align-items:center;justify-content:center;font-size:clamp(11px,1.45vw,22px);background:none;color:inherit;border:0;padding:0;min-width:0;min-height:0;height:5.6dvh}
+body[data-presentation=seattle] .topbar #rain-quick{width:5.6dvh}
+#rain-quick svg{fill:none;stroke:currentColor;stroke-width:2px;width:3.6dvh}
+body[data-presentation=seattle][data-rc-home=true] #seattle-home{display:none}
+body[data-presentation=seattle][data-rc-full=on] .topbar #sendai-status{order:4;display:flex;align-items:center;gap:1vw;white-space:nowrap;color:inherit;font-size:clamp(11px,1.4vw,22px)}
+body[data-presentation=seattle] #kyoto-index[data-rain]{max-height:100dvh;height:100dvh;margin:0 0 0 auto;width:min(435px,43vw);max-width:none;background:linear-gradient(154deg,#263d54,#142131);border:0;border-radius:0;color:#f7fcff;padding:4vh 2vw}
+body[data-presentation=seattle] #kyoto-index[data-rain=left]{margin:0 auto 0 0}
+body[data-presentation=seattle] #kyoto-index[data-rain][open]{display:flex;flex-direction:column;overflow:hidden}
+body[data-presentation=seattle] #kyoto-index[data-rain] header{flex:none}
+body[data-presentation=seattle] #kyoto-index[data-rain] header button{min-width:40px;min-height:40px}
+body[data-presentation=seattle] #kyoto-index[data-rain] div{
+ overflow-y:auto;min-height:0;overscroll-behavior:contain;
+ background:linear-gradient(#1b3045,transparent) top/100% 24px local no-repeat,
+ linear-gradient(transparent,#1b3045) bottom/100% 24px local no-repeat,
+ linear-gradient(#080f1d99,transparent) top/100% 10px scroll no-repeat,
+ linear-gradient(transparent,#080f1d99) bottom/100% 10px scroll no-repeat;
+}
+body[data-presentation=seattle] #kyoto-index[data-rain] div button.secondary{min-height:max(40px,7vh)}
+body[data-presentation=seattle] #kyoto-index[data-rain] div button{background:none;color:#edf5ff;border:0;text-align:left;min-height:7vh;border-radius:2px;padding:1.4vh 1.2vw;white-space:normal}
+body[data-presentation=seattle] #kyoto-index[data-rain] div button:focus{background:linear-gradient(90deg,#0b96da,#2267b4);color:white}
+
+body[data-presentation=seattle] .topbar{backdrop-filter:none!important}
+body[data-presentation=seattle] .topbar .brand{min-width:0!important;width:auto!important}
+body[data-presentation=seattle] #grid .rc .rc-back,body[data-presentation=seattle] #grid .rc .veil{left:calc(-1 * var(--margin));right:calc(-1 * var(--margin))}
+body[data-presentation=seattle] #grid .rc .rc-body{left:calc(-1 * var(--margin));right:calc(-1 * var(--margin))}
+body[data-presentation=seattle] #grid .rc .rc-catalog{left:calc(60px + var(--margin));right:calc(60px + var(--margin))}
+body[data-presentation=seattle] #grid .rc .progress{right:calc(26px + var(--margin))}
+body[data-presentation=seattle] #grid .rc .pos{left:calc(60px + var(--margin));right:calc(60px + var(--margin))}
+body[data-presentation=seattle] #grid .rc .rail .lead{margin-right:13px}
+body[data-presentation=seattle] #grid .rc .byline{left:295px}
+body[data-presentation=seattle][data-art-fit=contain] #grid .rc .rc-art img,body[data-presentation=seattle][data-art-fit=contain] #grid .rc .poster{object-fit:contain}
+body[data-presentation=seattle][data-art-fit=cover] #grid .rc .rc-art img,body[data-presentation=seattle][data-art-fit=cover] #grid .rc .poster{object-fit:cover}
+
+
+/* Keep the magnifier, text and clear affordance in a single focus frame. */
+body[data-presentation=seattle] .topbar .search{
+ height:max(30px,6dvh);padding:0 1vw;gap:.75vw;box-sizing:border-box;
+ background:#0d1d30a6;box-shadow:inset 0 0 0 1px #d5eafe42
+}
+body[data-presentation=seattle] .topbar .search:focus-within{
+ background:#10273f;box-shadow:inset 0 0 0 2px #88d7ff
+}
+body[data-presentation=seattle] .topbar .search #search{
+ outline:none!important;border:none!important;box-shadow:none!important;
+ padding:0;margin:0;height:100%;min-height:0;background:transparent;color-scheme:dark
+}
+body[data-presentation=seattle] .topbar .search svg{width:1.7vw;min-width:14px;flex:none}
+@media(min-aspect-ratio: 23/10){
+ body[data-presentation=seattle][data-rc-home] .topbar{position:fixed;height:14dvh;min-height:36px;padding:0 3.65vw}
+ body[data-presentation=seattle] #grid .rc.library .tabs{top:103px;height:42px}
+ body[data-presentation=seattle] #grid .rc.library .hdr{top:148px}
+ body[data-presentation=seattle] .topbar .search{flex-basis:38vw}
+}

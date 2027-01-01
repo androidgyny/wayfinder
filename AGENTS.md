@@ -10,6 +10,7 @@ Wayfinder is an Android launcher for organizing large game collections and givin
 - Portrait artwork frames should be exactly **2:3**, without stretching. Preserve Fill/Fit behavior and make the appearance preview match the actual layout.
 - Categories are user-defined. Do not assume fixed names, short labels, or category-specific icons.
 - Preserve each layout's visual identity. When following an approved mockup, typography, gradients, lighting, shadows, spacing, and controller hints matter.
+- Treat the Hold X options menu and Hold LB/RB category selector as a pair in every layout. Share panel geometry, palette, typography, focus, spacing, motion, and hints. Keep the selected artwork visible where possible. Check both menus with long labels and compact screens.
 - The Apps interface is a separate visual world. Game-layout fonts, palettes, and effects must not leak into Apps or its editors.
 - Everything should be accessible with a gamepad as well as touch. Preserve focus, selection, category, and reading position across search, favorite changes, dialogs, edits, keyboard transitions, and returning from a game.
 - Avoid idle animation or repeated expensive work. Keep large libraries responsive; test with the existing 1,200-game synthetic fixtures. Respect reduced motion and pause effects when hidden or covered by dialogs.

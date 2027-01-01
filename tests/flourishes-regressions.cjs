@@ -22,14 +22,14 @@ const fixture=Array.from({length:1200},(_,i)=>({id:'g'+i,title:i===0?'Monument V
   }
   if(layout==='abbotsford'){
    await page.evaluate(()=>{abbotsfordPane='games';abbotsfordFocus()});
-   assert.equal(await page.locator('#grid .presentation-selected .bbs-cursor').evaluate(n=>getComputedStyle(n).animationName),'terminal-cursor');
+   assert.equal(await page.locator('#grid .presentation-selected .bbs-cursor').evaluate(n=>getComputedStyle(n).animationName),'none');
    await page.evaluate(()=>showDialog('#settings-dialog'));await page.waitForTimeout(30);
    assert.equal(await page.locator('#grid .presentation-selected .bbs-cursor').evaluate(n=>getComputedStyle(n).animationPlayState),'paused');
    await page.evaluate(()=>hideDialog('#settings-dialog'));
   }
   if(layout==='kyoto'){
    await page.evaluate(()=>{document.body.dataset.selectionStyle='outline'});
-   assert.equal(await page.locator('#grid .presentation-selected .cover').evaluate(n=>getComputedStyle(n,'::before').animationName),'kyoto-arrive');
+   assert.equal(await page.locator('#grid .presentation-selected .cover').evaluate(n=>getComputedStyle(n,'::before').animationName),'none');
   }
   if(layout==='bath'){
    const angles=await page.evaluate(()=>games.slice(0,100).map(g=>parseFloat(bathTapeAngle(g.id))));assert.ok(angles.every(a=>a>=-12&&a<=12));assert.ok(new Set(angles).size>20);
@@ -64,9 +64,8 @@ const fixture=Array.from({length:1200},(_,i)=>({id:'g'+i,title:i===0?'Monument V
  await page.evaluate(()=>{copenhagenShuffle();copenhagenKeep();copenhagenReplace()});
  await page.setViewportSize({width:1097,height:592});await page.screenshot({path:path.resolve(__dirname,'../output/flourish-full-house.png')});
  await page.evaluate(()=>{setPresentation('bellevue');showcaseOpen(2)});await page.waitForTimeout(20);
- assert.ok(await page.locator('#blade-glint').count());
- assert.equal(await page.locator('#blade-glint').evaluate(n=>n.getAttribute('clip-path')),'url(#blade-clip-active)');
- await page.waitForTimeout(500);assert.equal(await page.locator('#blade-glint').evaluate(n=>n.getAnimations().length),0);
+ assert.equal(await page.locator('#blade-clip-active').count(),1);
+ await page.waitForFunction(()=>!document.querySelector('.blade-overlay'),null,{timeout:2000});
  await page.emulateMedia({reducedMotion:'reduce'});
  for(const layout of ['abbotsford','hongkong','kyoto']){
   await page.evaluate(l=>setPresentation(l),layout);

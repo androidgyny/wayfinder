@@ -1,0 +1,41 @@
+/* Persistent material details. These affect paint only. Never draw over a title or image. */
+body.interaction-feedback[data-presentation=sedona] #sedona-favorite[aria-pressed=true] b{text-shadow:0 0 6px #ffbc4c77}
+body.interaction-feedback[data-presentation=sedona] #grid .presentation-selected .sedona-number{text-shadow:0 0 5px currentColor}
+body.interaction-feedback[data-presentation=bath] #grid .bath-row.presentation-selected .game-title{text-shadow:.3px 0 currentColor}
+body.interaction-feedback[data-presentation=taipei] #main #grid .game.presentation-selected .game-title{text-shadow:0 1px 1px #0008}
+
+/* Indexes and paper. Keep the category rule and comic pointer in place. */
+body.interaction-feedback[data-presentation=manhattan] #manhattan-category{box-shadow:inset 0 -2px #8a3932}
+body.interaction-feedback[data-presentation=brussels] #grid .brussels-row.presentation-selected::before{text-shadow:1px 1px #111}
+body.interaction-feedback[data-presentation=paloalto] #grid .presentation-selected{box-shadow:inset 0 1px #0003,inset 0 -1px #fff4}
+body.interaction-feedback[data-presentation=abbotsford] #grid .presentation-selected .bbs-cursor{animation:none;box-shadow:0 0 3px currentColor}
+body.interaction-feedback[data-presentation=cambridge] #grid .presentation-selected .cambridge-cursor{text-shadow:1px 0 currentColor}
+body.interaction-feedback[data-presentation=ulm] #grid .presentation-selected .game-title{text-shadow:.4px 0 currentColor}
+body.interaction-feedback[data-presentation=oxford] #grid .presentation-selected .game-title{text-decoration:underline;text-underline-offset:.14em;text-decoration-thickness:1px}
+
+/* Desktop highlights and device keys. */
+body.interaction-feedback[data-presentation=atlantis] #grid .presentation-selected .atlantis-name{text-shadow:0 1px 1px #061e344d}
+body.interaction-feedback[data-presentation=redmond] #grid .presentation-selected .redmond-name{text-shadow:1px 1px #1234}
+body.interaction-feedback[data-presentation=sanfrancisco] .sf-category.current::after{animation:none;opacity:.55}
+body.interaction-feedback[data-presentation=sanfrancisco] .presentation-selected .sf-chevron{text-shadow:0 1px 1px #0005}
+body.interaction-feedback[data-presentation=ithaca] #grid .ithaca-row.presentation-selected{box-shadow:inset 0 1px #fff6,inset 0 -1px #0003}
+body.interaction-feedback[data-presentation=tacoma][data-tacoma-mode=titles] .presentation-selected .tc-label{text-shadow:0 0 4px #fff3}
+body.interaction-feedback[data-presentation=hongkong][data-hongkong-view=list] #grid .presentation-selected::before{animation:none}
+body.interaction-feedback[data-presentation=bellevue] #grid .presentation-selected .game-title{text-shadow:0 1px 2px #0006}
+
+/* Preserve the built-in sleeve, spotlight, frame and cover reflections. */
+body.interaction-feedback[data-presentation=kyoto][data-selection-style=outline] #grid .presentation-selected .cover::before{animation:none;opacity:.32}
+body.interaction-feedback[data-presentation=bend] #grid .presentation-selected .bend-label{text-shadow:0 1px #fff4}
+body.interaction-feedback[data-presentation=cannes] #grid .presentation-selected .cannes-plate{text-shadow:0 1px 2px #0007}
+body.interaction-feedback[data-presentation=florence] #grid .presentation-selected .florence-label{text-shadow:0 1px #fff8}
+body.interaction-feedback[data-presentation=rochester] #grid .presentation-selected .rochester-label{text-shadow:0 0 4px #ffebac55}
+body.interaction-feedback[data-presentation=library] #grid .game:is(:focus,.controller-selected) .game-title{text-shadow:.35px 0 currentColor}
+body.interaction-feedback[data-presentation=dashboard][data-dashboard-pane=games] #grid .presentation-selected .game-title{text-shadow:0 1px 1px #0002}
+body.interaction-feedback[data-presentation=portland] #grid .presentation-selected .game-title{text-shadow:.45px 0 currentColor}
+body.interaction-feedback[data-presentation=seattle] #grid .presentation-selected .game-title{text-shadow:0 1px 2px #0004}
+body.interaction-feedback[data-presentation=berlin] #grid .presentation-selected .game-title{text-underline-offset:.17em;text-decoration:underline;text-decoration-thickness:1px}
+body.interaction-feedback[data-presentation=cupertino] #grid .presentation-selected .game-title{text-shadow:0 1px 2px #0006}
+body.interaction-feedback[data-presentation=venice] #grid .presentation-selected .game-title{text-shadow:0 1px 2px #0005}
+body.interaction-feedback[data-presentation=copenhagen] #grid .presentation-selected .game-title{text-shadow:.35px .35px currentColor}
+body.interaction-feedback[data-presentation=vienna] .expanded>.vienna-heading::before{filter:drop-shadow(0 1px 1px #0003)}
+body.interaction-feedback[data-presentation=prague] .expanded>.prague-heading small::after{box-shadow:0 1px #fff3}

@@ -29,8 +29,8 @@ const fixture=Array.from({length:60},(_,i)=>({id:'g'+i,title:i===0?'Monument Val
  assert.equal(await page.locator('.current').filter({has:page.locator('.bellevue-category-text')}).evaluate(n=>n.classList.contains('bellevue-marquee')),true);
  await page.evaluate(()=>showDialog('#settings-dialog'));await page.waitForTimeout(60);assert.equal(await page.locator('.bellevue-category-text').evaluate(n=>getComputedStyle(n).animationPlayState),'paused');await page.evaluate(()=>nativeBack());
  await page.emulateMedia({reducedMotion:'reduce'});assert.equal(await page.locator('.bellevue-category-text').evaluate(n=>getComputedStyle(n).animationName),'none');await page.emulateMedia({reducedMotion:'no-preference'});
- await page.evaluate(()=>{genre='Puzzles';update()});await page.waitForTimeout(100);assert.equal(await page.locator('.bellevue-marquee').count(),0);
- await page.evaluate(()=>{setPresentation('milan');update()});await page.waitForTimeout(100);assert.equal(await page.locator('.bellevue-category-text').count(),0);
+ await page.evaluate(()=>{genre='Puzzles';update()});await page.waitForFunction(()=>!document.querySelector('.bellevue-marquee'),null,{timeout:1500});assert.equal(await page.locator('.bellevue-marquee').count(),0);
+ await page.evaluate(()=>{setPresentation('milan');update()});await page.waitForFunction(()=>!document.querySelector('.bellevue-category-text'),null,{timeout:1500});assert.equal(await page.locator('.bellevue-category-text').count(),0);
  assert.deepEqual(errors,[]);console.log('PASS Bellevue six sizes, overflow only, inactive blades, dialog pause, reduced motion, layout switching');
  }finally{await browser.close();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e);process.exitCode=1});

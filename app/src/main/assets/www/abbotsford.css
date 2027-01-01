@@ -1,6 +1,6 @@
 /* aBBotSford is a fixed ANSI terminal treatment; other layouts retain saved appearance choices. */
 body[data-presentation=abbotsford]{--bbs-banner:#171338;--bbs-category-active:#53336d;--bbs-list:#101f3c;--bbs-selection-ink:#1c1230;--bbs-inactive:#263354;--bbs-status:#3c2459;--bbs-coral:#ff9a80}
-#abbotsford-banner,#abbotsford-directory,#abbotsford-list-frame,#abbotsford-status,#abbotsford-footer,#abbotsford-detail-frame{display:none}
+#abbotsford-banner,#abbotsford-directory,#abbotsford-list-frame,#abbotsford-status,#abbotsford-footer{display:none}
 body[data-presentation=abbotsford]{--bg:#0c0b28;--panel:#18133c;--field:#18133c;--text:#eeebff;--muted:#a09ec7;--accent:#69e8ee;--accent-ink:#101222;--accent-soft:#30254c;--line:#46517c;--hover:#30254c;--bbs-gold:#ffe073;--bbs-pink:#f582d0;display:flex;flex-direction:column;height:100dvh;overflow:hidden;background:var(--bg);color-scheme:dark}
 
 body[data-presentation=abbotsford] .topbar{flex:none;min-height:64px;height:64px;padding:0 26px;gap:20px;font-family:WayfinderComputer,monospace;border:0;backdrop-filter:none}
@@ -17,9 +17,6 @@ body[data-presentation=abbotsford] #main{height:100%;padding:0 26px 12px;display
 body[data-presentation=abbotsford] #main>:not(#abbotsford-banner):not(#abbotsford-directory):not(#abbotsford-list-frame):not(#abbotsford-status):not(#abbotsford-footer):not(#grid){display:none!important}
 body[data-presentation=abbotsford] #abbotsford-banner{display:flex;grid-column:1/-1;grid-row:1;flex-direction:column;align-items:center;justify-content:center;background:var(--bbs-banner);min-width:0;overflow:hidden}
 #abbotsford-banner pre{font:14px/1.12 WayfinderComputer,monospace;white-space:pre;margin:0;text-align:center}
-#abbotsford-banner .bbs-cell{display:inline-block;width:1ch;text-align:center}
-#abbotsford-banner .bbs-gold{color:var(--bbs-gold)}#abbotsford-banner .bbs-coral{color:var(--bbs-coral)}#abbotsford-banner .bbs-pink{color:var(--bbs-pink)}
-#abbotsford-banner p{color:var(--accent);font:13px/1.2 WayfinderComputer,monospace;letter-spacing:1px;margin:10px 0 0}
 .bbs-small-logo{display:none}
 body[data-presentation=abbotsford] #abbotsford-directory{display:block;grid-column:1;grid-row:2;position:relative;min-height:0;min-width:0;background:var(--panel);padding:26px 16px 24px}
 body[data-presentation=abbotsford] #abbotsford-categories{overflow:auto;height:100%;touch-action:pan-y;scrollbar-width:thin;overscroll-behavior:contain}
@@ -27,8 +24,8 @@ body[data-presentation=abbotsford] #abbotsford-categories{overflow:auto;height:1
 .bbs-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bbs-category small{font:12px WayfinderComputer,monospace}.bbs-cursor{visibility:hidden;flex:none}
 .bbs-category.current{background:var(--hover);color:var(--bbs-gold)}.bbs-category.current .bbs-cursor{visibility:visible}
 body[data-abbotsford-pane=categories] .bbs-category.current{background:var(--bbs-category-active)}
-body[data-presentation=abbotsford] #grid{display:block;grid-column:2;grid-row:2;position:relative;inset:auto;margin:26px 18px 25px 16px;padding:0;width:auto;height:auto;min-height:0;overflow:auto;overscroll-behavior:contain;perspective:none;transform:none;touch-action:pan-y;scrollbar-width:thin;contain:layout paint;z-index:1;background:var(--bbs-list)}
-body[data-presentation=abbotsford] #grid .bbs-row{display:flex!important;position:relative!important;inset:auto!important;align-items:center;width:100%;gap:10px;min-height:38px;margin:0;padding:7px 10px;background:transparent!important;color:var(--text)!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:none!important;transform:none!important;opacity:1!important;text-align:left;transition:none!important;touch-action:pan-y}
+body[data-presentation=abbotsford] #grid{--text-row-height:38px;display:block;grid-column:2;grid-row:2;position:relative;inset:auto;margin:26px 18px 25px 16px;padding:0;width:auto;height:auto;min-height:0;overflow:auto;overscroll-behavior:contain;perspective:none;transform:none;touch-action:pan-y;scrollbar-width:thin;contain:layout paint;z-index:1;background:var(--bbs-list)}
+body[data-presentation=abbotsford] #grid .bbs-row{height:var(--text-row-height);display:flex!important;position:relative!important;inset:auto!important;align-items:center;width:100%;gap:10px;min-height:38px;margin:0;padding:7px 10px;background:transparent!important;color:var(--text)!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:none!important;transform:none!important;opacity:1!important;text-align:left;transition:none!important;touch-action:pan-y}
 body[data-presentation=abbotsford] #grid .bbs-row::before,body[data-presentation=abbotsford] #grid .bbs-row::after{display:none!important}
 body[data-presentation=abbotsford] #grid .game-title{display:block;position:static;min-width:0;flex:1;margin:0;font:16px/1.4 WayfinderComputer,monospace;font-weight:var(--game-title-weight,400)!important;color:inherit!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:none}
 body[data-presentation=abbotsford] #grid .presentation-selected{background:var(--bbs-gold)!important;color:var(--bbs-selection-ink)!important}
@@ -41,18 +38,7 @@ body[data-presentation=abbotsford] #abbotsford-list-frame{display:block;grid-col
 body[data-presentation=abbotsford] #abbotsford-status{display:block;grid-column:1/-1;grid-row:3;padding:5px 12px;background:var(--bbs-status);color:var(--bbs-gold);font:14px/22px WayfinderComputer,monospace;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 body[data-presentation=abbotsford] #abbotsford-footer{display:flex;align-items:center;grid-row:4;grid-column:1/-1;gap:12px;background:var(--bbs-banner);font:14px WayfinderComputer,monospace;padding:0 6px;min-width:0}
 #abbotsford-footer button{font:inherit;white-space:nowrap;padding:10px 4px;background:transparent;border-radius:0;min-height:40px}#abbotsford-footer button:disabled{opacity:.4}.bbs-key-details{color:#9bd38e}.bbs-key-back{color:#f19291}.bbs-key-edit{color:#8bbcef}.bbs-key-search,.bbs-key-favorite{color:var(--bbs-gold)}.bbs-page-hints{margin-left:auto;color:var(--muted);font-size:12px}.bbs-empty{padding:12px;color:var(--muted)}
-body[data-presentation=abbotsford] #detail{border:0;border-radius:0;background:var(--panel);padding:32px 24px;font-family:WayfinderComputer,monospace;overflow:hidden}
-body[data-presentation=abbotsford] #detail .detail-layout{max-height:calc(90dvh - 64px);overflow:auto;overscroll-behavior:contain;scroll-padding-block:12px}
-body[data-presentation=abbotsford] #abbotsford-detail-frame{display:block;position:absolute}
-body[data-presentation=abbotsford] #detail .detail-art{min-height:0;background:transparent;padding:16px}
-body[data-presentation=abbotsford] #detail .detail-art img{border-radius:0;aspect-ratio:2/3;max-height:60dvh;object-fit:contain}
-body[data-presentation=abbotsford] #detail .detail-info{padding:30px 20px 20px}
-body[data-presentation=abbotsford] #detail .detail-nav{flex-shrink:0;padding-bottom:8px}
-body[data-presentation=abbotsford] #detail h2{font:28px/1.2 WayfinderComputer,monospace;color:var(--bbs-gold);letter-spacing:0}
-body[data-presentation=abbotsford] #detail button{border-radius:0;font-family:WayfinderComputer,monospace}
-body[data-presentation=abbotsford] #detail .close{top:28px;right:28px}
-body[data-presentation=abbotsford] #detail::backdrop{background:var(--bg);backdrop-filter:none}
-@media(max-height:560px){body[data-presentation=abbotsford] #main{grid-template-rows:62px minmax(0,1fr) 28px 38px;gap:4px 14px}#abbotsford-banner pre{font-size:10px}#abbotsford-banner p{margin-top:5px}body[data-presentation=abbotsford] .topbar{height:54px;min-height:54px}.bbs-category,body[data-presentation=abbotsford] #grid .bbs-row{min-height:32px;padding-block:4px}.bbs-page-hints{display:none}}
+@media(max-height:560px){body[data-presentation=abbotsford] #grid{--text-row-height:32px}body[data-presentation=abbotsford] #main{grid-template-rows:62px minmax(0,1fr) 28px 38px;gap:4px 14px}#abbotsford-banner pre{font-size:10px}#abbotsford-banner p{margin-top:5px}body[data-presentation=abbotsford] .topbar{height:54px;min-height:54px}.bbs-category,body[data-presentation=abbotsford] #grid .bbs-row{min-height:32px;padding-block:4px}.bbs-page-hints{display:none}}
 @media(max-width:750px){body[data-presentation=abbotsford] #main{padding-inline:12px;column-gap:8px;grid-template-columns:170px minmax(0,1fr)}body[data-presentation=abbotsford] .topbar{padding-inline:12px;gap:8px}#abbotsford-banner pre{font-size:11px}.bbs-page-hints{display:none}#abbotsford-footer{gap:5px!important}}
 @media(max-width:520px){body[data-presentation=abbotsford] #main{grid-template-columns:1fr;grid-template-rows:40px 92px minmax(0,1fr) 30px 44px}#abbotsford-banner pre{display:none}.bbs-small-logo{display:block;color:var(--bbs-gold);font:20px WayfinderComputer,monospace}#abbotsford-banner p{font-size:11px;letter-spacing:0}body[data-presentation=abbotsford] #abbotsford-directory{grid-column:1;grid-row:2;padding:22px 12px}body[data-presentation=abbotsford] #abbotsford-categories{display:flex;align-items:center;gap:6px;overflow-x:auto}.bbs-category{width:auto;flex-shrink:0;max-width:220px}body[data-presentation=abbotsford] :is(#grid,#abbotsford-list-frame){grid-column:1;grid-row:3}body[data-presentation=abbotsford] #abbotsford-status{grid-row:4}body[data-presentation=abbotsford] #abbotsford-footer{grid-row:5;font-size:12px}body[data-presentation=abbotsford] .topbar .app-actions{gap:4px}body[data-presentation=abbotsford] .topbar button{font-size:12px;padding-inline:4px}body[data-presentation=abbotsford] .search::before{display:none}}
 body.input-compact[data-presentation=abbotsford]{height:var(--input-height)}
@@ -61,8 +47,14 @@ body.input-compact[data-presentation=abbotsford] :is(#abbotsford-banner,#abbotsf
 body.input-compact[data-presentation=abbotsford] :is(#abbotsford-directory,#grid,#abbotsford-list-frame){grid-row:1}
 @media(max-width:520px){body.input-compact[data-presentation=abbotsford] #main{grid-template-rows:68px minmax(0,1fr)}body.input-compact[data-presentation=abbotsford] :is(#grid,#abbotsford-list-frame){grid-row:2}}
 @media(max-width:520px){body[data-presentation=abbotsford]:not(.input-compact) #main{grid-template-rows:40px 92px minmax(0,1fr) 30px auto}body[data-presentation=abbotsford] #abbotsford-footer{flex-wrap:wrap;gap:0 8px!important}}
+@media(max-width:520px) and (max-height:400px){
+ body[data-presentation=abbotsford]:not(.input-compact) #main{grid-template-rows:26px 62px minmax(0,1fr) 24px auto;padding-bottom:4px;row-gap:2px}
+ body[data-presentation=abbotsford]:not(.input-compact) #abbotsford-directory{padding:16px 10px 9px}
+ body[data-presentation=abbotsford]:not(.input-compact) #grid{margin:19px 12px 12px}
+ body[data-presentation=abbotsford] .bbs-category{min-height:32px;padding:4px}
+}
 
-body[data-presentation=abbotsford] #grid .game-title,body[data-presentation=abbotsford] .bbs-name,body[data-presentation=abbotsford] #detail h2{font-family:var(--display-font)}
+body[data-presentation=abbotsford] #grid .game-title,body[data-presentation=abbotsford] .bbs-name{font-family:var(--display-font)}
 body[data-presentation=abbotsford][data-cover-brightness=dimmed] #grid .bbs-row:not(.presentation-selected) .game-title{opacity:.65}
 /* Terminal palettes are scoped to this layout; the general library palette is untouched. */
 body[data-presentation=abbotsford][data-terminal-palette=green]{--bg:#060d09;--panel:#0c1911;--field:#0c1911;--text:#c5f6d0;--muted:#8ab69a;--accent:#79e59a;--accent-ink:#06110a;--accent-soft:#203e2b;--line:#39634a;--hover:#203e2b;--bbs-gold:#9bf7ad;--bbs-pink:#6fca8b;--bbs-coral:#bdf7cb;--bbs-banner:#0a160f;--bbs-category-active:#244a32;--bbs-list:#0a1710;--bbs-selection-ink:#06110a;--bbs-inactive:#244331;--bbs-status:#183223}
@@ -77,4 +69,96 @@ body[data-presentation=abbotsford][data-terminal-palette=paper] :is(.bbs-key-sea
 body[data-presentation=abbotsford][data-terminal-palette=grayscale]{--bg:#101010;--panel:#202020;--field:#202020;--text:#eeeeee;--muted:#b0b0b0;--accent:#d0d0d0;--accent-ink:#141414;--accent-soft:#363636;--line:#6c6c6c;--hover:#363636;--bbs-gold:#eeeeee;--bbs-pink:#a8a8a8;--bbs-coral:#cdcdcd;--bbs-banner:#1b1b1b;--bbs-category-active:#454545;--bbs-list:#181818;--bbs-selection-ink:#141414;--bbs-inactive:#3a3a3a;--bbs-status:#303030}
 body[data-presentation=abbotsford][data-terminal-palette=grayscale] #abbotsford-footer .bbs-key{color:var(--accent)}
 body[data-presentation=abbotsford][data-typography=ibmvga] #grid .game-title,body[data-presentation=abbotsford][data-typography=ibmvga] .bbs-name{font-size:18px}
-body[data-presentation=abbotsford][data-art-fit=cover] #detail .detail-art img{object-fit:cover}
+
+#abbotsford-banner{--sky-ink:var(--line);--sky-ridge:var(--muted);--sky-star:var(--text)}
+[data-terminal-palette=ansi] #abbotsford-banner{--sky-ink:#443080;--sky-ridge:#9751ae;--sky-star:#959af9}
+#abbotsford-banner .ansi-art{font:16px/16px IBMVGA,monospace;display:block;white-space:pre;letter-spacing:0;font-synthesis:none;flex:none;width:1056px;height:96px;text-align:left;transform-origin:center;user-select:none;font-kerning:none}
+
+body[data-presentation=abbotsford]{--bbs-bar:48px;--terminal-font:WayfinderComputer,monospace}
+body[data-presentation=abbotsford][data-typography=ibmvga]{--terminal-font:IBMVGA,monospace}
+body[data-presentation=abbotsford] .topbar{min-height:var(--bbs-bar);height:var(--bbs-bar);padding-inline:16px;gap:16px}
+body[data-presentation=abbotsford] .search{border:none;gap:8px}
+body[data-presentation=abbotsford] .search::before{content:"[FIND] >";font:17px var(--terminal-font)}
+body[data-presentation=abbotsford] .topbar :is(input,button){font:17px var(--terminal-font);min-height:36px}
+body[data-presentation=abbotsford] #open-apps{border:none}
+body[data-presentation=abbotsford] #abbotsford-banner{flex:none;height:clamp(44px,13.8vh,94px);margin:6px 16px 0}
+
+body[data-presentation=abbotsford]:not(.input-compact) #main{padding:0 16px 6px;grid-template-rows:0 minmax(0,1fr) 34px 42px;row-gap:3px}
+body[data-presentation=abbotsford] #grid{--text-row-height:34px;margin:22px 16px}
+body[data-presentation=abbotsford] #abbotsford-directory{padding:22px 16px}
+body[data-presentation=abbotsford] #grid .bbs-row,.bbs-category{min-height:34px;padding-block:4px}
+body[data-presentation=abbotsford] #grid .bbs-row .num{font:16px var(--terminal-font);color:var(--accent)}
+body[data-presentation=abbotsford] #grid .bbs-row.presentation-selected .num{color:inherit}
+body[data-presentation=abbotsford] .bbs-category small{font:16px var(--terminal-font);color:inherit}
+body[data-presentation=abbotsford] #abbotsford-status{display:flex;gap:16px;font:17px/24px var(--terminal-font)}
+#abbotsford-status small{margin-left:auto;color:var(--text);font:inherit}
+body[data-presentation=abbotsford] #abbotsford-footer{font:17px var(--terminal-font)}
+#abbotsford-footer .bbs-page-hints{font:15px var(--terminal-font)}
+body[data-abbotsford-pane=games] #abbotsford-list-frame,body[data-abbotsford-pane=categories] #abbotsford-directory .bbs-frame{color:var(--bbs-gold)}
+@media(min-width:521px){
+ body[data-presentation=abbotsford]:not(.input-compact) #main{grid-template-columns:minmax(185px,30%) minmax(0,1fr);column-gap:10px}
+}
+@media(max-height:480px){
+ body[data-presentation=abbotsford]{--bbs-bar:39px}
+ body[data-presentation=abbotsford] #grid{--text-row-height:30px;margin:21px 13px 20px}
+ body[data-presentation=abbotsford] #grid .bbs-row,.bbs-category{min-height:30px;padding-block:2px}
+ body[data-presentation=abbotsford]:not(.input-compact) #main{grid-template-rows:0 minmax(0,1fr) 27px 36px;padding-inline:9px}
+ body[data-presentation=abbotsford] #abbotsford-status{padding:2px 8px}
+ body[data-presentation=abbotsford] #abbotsford-banner{margin-inline:9px}
+}
+@media(max-width:740px){
+ body[data-presentation=abbotsford] #grid .bbs-row .num{display:none}
+ body[data-presentation=abbotsford] #abbotsford-footer{font-size:15px}
+}
+
+body[data-presentation=abbotsford] #grid .bbs-row .bbs-genre{font:16px var(--terminal-font);color:var(--muted);min-width:0;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body[data-presentation=abbotsford] #grid .bbs-row.presentation-selected .bbs-genre{color:inherit}
+@media(max-width:770px){.bbs-genre{display:none}}
+body[data-presentation=abbotsford] #grid .bbs-row{padding-inline:5px;gap:6px}
+body[data-presentation=abbotsford] .bbs-category{padding-inline:2px;gap:4px}
+
+.bbs-probe{visibility:hidden}
+.bbs-summary{overflow:hidden;text-overflow:ellipsis}
+#abbotsford-status small{flex:none}
+#abbotsford-banner .ansi-art:empty{display:none}
+#abbotsford-banner .ansi-art:empty+.bbs-small-logo{display:block;color:var(--bbs-gold);font:20px var(--terminal-font)}
+@media(max-width:930px){.bbs-page-hints{display:none}}
+@media(max-width:620px){
+ #abbotsford-status small{display:none}
+ body[data-presentation=abbotsford] #abbotsford-footer{font-size:13px;gap:2px!important}
+ #abbotsford-footer button{min-height:34px;padding:4px 2px}
+}
+@media(max-width:520px){
+ #abbotsford-banner .ansi-art{display:none}
+ body[data-presentation=abbotsford] #abbotsford-banner{height:32px}
+ body[data-presentation=abbotsford]:not(.input-compact) #main{grid-template-rows:0 76px minmax(0,1fr) 26px auto}
+ body[data-presentation=abbotsford] #abbotsford-categories{touch-action:pan-x}
+ body[data-presentation=abbotsford] #abbotsford-status{padding:1px 6px}
+ body[data-presentation=abbotsford] .topbar button{font-size:13px}
+ body[data-presentation=abbotsford] #abbotsford-footer{justify-content:space-evenly}
+}
+/* Leave the box-drawing cells clear and show complete rows at rest. */
+body[data-presentation=abbotsford] #grid{
+ align-self:center;margin-block:0;height:calc(100% - 48px);
+ height:round(down,calc(100% - 48px),var(--text-row-height))
+}
+@media(min-width:521px){
+ body[data-presentation=abbotsford] #abbotsford-directory{display:flex;align-items:center;padding-block:0}
+ body[data-presentation=abbotsford] #abbotsford-categories{width:100%;min-width:0;height:calc(100% - 48px);height:round(down,calc(100% - 48px),34px)}
+}
+@media(min-width:521px) and (max-height:480px){
+ body[data-presentation=abbotsford] #abbotsford-categories{height:round(down,calc(100% - 48px),30px)}
+}
+@media(max-width:520px) and (max-height:400px){
+ body[data-presentation=abbotsford]:not(.input-compact) #grid{margin-block:0}
+ body[data-presentation=abbotsford]:not(.input-compact) #abbotsford-directory{padding-block:22px}
+}
+@media(max-width:520px){
+ body[data-presentation=abbotsford] #abbotsford-footer{font-size:12px;flex-wrap:nowrap}
+ #abbotsford-footer button{padding-inline:1px}
+ #abbotsford-footer .bbs-key{display:block}
+}
+@media(max-width:520px) and (max-height:350px){
+ body[data-presentation=abbotsford] #abbotsford-banner{display:none}
+ body[data-presentation=abbotsford]:not(.input-compact) #main{grid-template-rows:0 68px minmax(0,1fr) 26px 38px}
+}

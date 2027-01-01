@@ -1,0 +1,83 @@
+/* The same input stays mounted above the shelf through Android IME resizes. */
+body.ks-active[data-presentation] header.ks-open:is(.topbar,#ulm-header){
+ --ks-bg:var(--bg,#131820);--ks-ink:var(--text,#f7f9fd);--ks-accent:var(--accent,#7ad6ff);
+ --ks-pad:clamp(14px,3.6vw,60px);--ks-bar:clamp(34px,calc(var(--visible-height)*.135),46px);
+ --ks-top:clamp(7px,calc(var(--visible-height)*.035),18px);
+ position:fixed!important;inset:0 0 auto!important;z-index:100000!important;
+ display:block!important;visibility:visible!important;width:100vw!important;max-width:none!important;
+ height:var(--visible-height)!important;min-height:0!important;max-height:none!important;
+ padding:0!important;margin:0!important;overflow:hidden!important;box-sizing:border-box;
+ background:var(--ks-bg)!important;color:var(--ks-ink)!important;opacity:1!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important;
+ translate:none!important;filter:none!important;backdrop-filter:none!important;
+ pointer-events:auto!important;transition:none!important;animation:none!important;
+ font:400 clamp(14px,1.4vw,19px)/1.25 var(--display-font,system-ui);text-transform:none;letter-spacing:normal
+}
+body.ks-active[data-presentation=seattle] header.ks-open:is(.topbar,#ulm-header){
+ --ks-bg:linear-gradient(118deg,#1c3a52,#162a40 43%,#101b2b);
+ --ks-accent:#78d6ff;--ks-ink:#f3f8ff
+}
+body.ks-active[data-presentation=tacoma] header.ks-open:is(.topbar,#ulm-header){--ks-bg:var(--tc-bg);--ks-accent:var(--tc-accent);--ks-ink:var(--tc-text)}
+body.ks-active[data-presentation] header.ks-open:is(.topbar,#ulm-header)>:not(.search,#ulm-search,#keyboard-shelf),
+body.ks-active[data-presentation] header.ks-open::before,body.ks-active[data-presentation] header.ks-open::after{display:none!important}
+body.ks-active[data-presentation] header.ks-open:is(.topbar,#ulm-header)>:is(.search,#ulm-search){
+ position:absolute!important;inset:var(--ks-top) auto auto var(--ks-pad)!important;
+ width:calc(100vw - 2 * var(--ks-pad) - 88px)!important;max-width:none!important;
+ min-width:0!important;height:var(--ks-bar)!important;min-height:0!important;
+ display:flex!important;align-items:center;box-sizing:border-box;
+ color:var(--ks-ink)!important;background:color-mix(in srgb,var(--ks-ink) 7%,transparent)!important;
+ box-shadow:inset 0 0 0 2px var(--ks-accent)!important;outline:0!important;
+ border:0!important;border-radius:5px!important;padding:0 13px!important;margin:0!important;
+ gap:10px;opacity:1!important;visibility:visible!important;transform:none!important;
+ font:inherit!important;pointer-events:auto!important
+}
+body.ks-active[data-presentation] header.ks-open.topbar .search #search{
+ width:100%!important;min-width:0!important;max-width:none!important;min-height:0!important;
+ display:block!important;background:transparent!important;outline:none!important;box-shadow:none!important;
+ height:100%!important;opacity:1!important;border:0!important;color:inherit!important;caret-color:currentColor;
+ font:inherit!important;padding:0!important;margin:0!important;text-align:left!important
+}
+body.ks-active[data-presentation] header.ks-open input::placeholder{color:currentColor!important;opacity:.75}
+body.ks-active[data-presentation] header.ks-open.topbar .search svg{flex:none;width:17px;height:17px;position:static;transform:none;color:inherit}
+body.ks-active header.ks-open:is(.topbar,#ulm-header) #keyboard-shelf{position:absolute;inset:0;pointer-events:none;display:block!important;font:inherit;letter-spacing:normal;text-transform:none;color:inherit}
+body.ks-active #keyboard-shelf button{pointer-events:auto;font:inherit;color:inherit;background:none;border:none;border-radius:0;min-width:0;min-height:0;box-shadow:none;text-transform:none;letter-spacing:normal;padding:0;margin:0}
+body.ks-active #keyboard-shelf .ks-done{position:absolute;right:var(--ks-pad);top:var(--ks-top);height:var(--ks-bar);width:74px;text-align:center;border-radius:5px;background:color-mix(in srgb,currentColor 11%,transparent);font-weight:600}
+body.ks-active #keyboard-shelf .ks-summary{position:absolute;left:var(--ks-pad);right:var(--ks-pad);top:calc(var(--ks-top) + var(--ks-bar));height:36px;display:flex;align-items:center;gap:12px}
+#keyboard-shelf .ks-summary strong{font-weight:600}
+#keyboard-shelf .ks-summary span{font-size:.88em;opacity:.78}
+body:not(.ks-active)[data-presentation] header #search-all-games:not([hidden]){
+ display:inline-flex;align-items:center;justify-content:center;flex:none;white-space:nowrap;
+ pointer-events:auto;cursor:pointer;min-width:0;min-height:0;height:30px;padding:0 10px;
+ margin:0 0 0 auto;background:none;
+ color:inherit;border:1px solid var(--accent,currentColor);border-radius:4px;
+ font:inherit;font-size:13px;letter-spacing:normal;text-transform:none;box-shadow:none
+}
+body.ks-active #keyboard-shelf #search-all-games{margin-left:auto;padding:0 12px;height:30px;min-height:0;white-space:nowrap;cursor:pointer}
+body.ks-active #keyboard-shelf #search-all-games.ks-picked{background:var(--ks-ink);color:var(--ks-bg)}
+body[data-presentation] header #search-all-games[hidden],
+body[data-presentation] #ulm-header:has(#ulm-search[hidden]) #search-all-games{display:none!important}
+body:not(.ks-active) .topbar .search:has(#search-all-games:not([hidden])) #search{min-width:0!important;flex:1 1 0!important}
+body[data-presentation=seattle]:not(.ks-active) .topbar .search:has(#search-all-games:not([hidden])){min-width:200px}
+@media(max-width:740px){
+ body:not(.ks-active)[data-presentation] header #search-all-games:not([hidden]){padding:0 6px;font-size:12px;height:26px}
+ body:is([data-presentation=redmond],[data-presentation=atlantis],[data-presentation=rochester]):not(.ks-active) .search:has(#search-all-games:not([hidden]))>svg{display:none}
+ body[data-presentation=redmond]:not(.ks-active) .topbar:has(#search-all-games:not([hidden])) #redmond-view{font-size:0;gap:0}
+ body[data-presentation=rochester]:not(.ks-active) .topbar:has(#search-all-games:not([hidden])) .brand{display:none}
+}
+@media(max-width:490px){
+ #keyboard-shelf .ks-summary:has(#search-all-games:not([hidden])) strong{display:none}
+}
+#keyboard-shelf .ks-strip,#keyboard-shelf .ks-empty{position:absolute;inset:calc(var(--ks-top) + var(--ks-bar) + 36px) 0 6px;pointer-events:auto;overflow:auto hidden;overscroll-behavior:contain;scrollbar-width:none;padding:0 var(--ks-pad);touch-action:pan-x}
+#keyboard-shelf [hidden]{display:none!important}
+#keyboard-shelf .ks-track{position:relative;height:100%}
+body.ks-active #keyboard-shelf .ks-tile{display:block;position:absolute;top:0;width:var(--ks-width);text-align:left;cursor:pointer;transition:opacity 90ms}
+body.ks-active #keyboard-shelf .ks-picked .ks-cover{outline:4px solid var(--ks-accent);outline-offset:-4px}
+body.ks-active #keyboard-shelf .ks-picked .ks-name{font-weight:700;background:var(--ks-ink);color:var(--ks-bg);padding:0 4px}
+body.ks-active #keyboard-shelf .ks-tile:active{opacity:.7}
+#keyboard-shelf .ks-cover{display:grid;place-items:center;aspect-ratio:2/3;width:100%;height:calc(var(--ks-width) * 1.5);grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr);background:color-mix(in srgb,currentColor 10%,transparent);overflow:hidden;border-radius:var(--art-radius,3px)}
+#keyboard-shelf .ks-cover img{width:100%;height:100%;object-fit:cover;min-height:0;min-width:0;display:block}
+body[data-art-fit=contain] #keyboard-shelf .ks-cover img{object-fit:contain}
+#keyboard-shelf .ks-name{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:clamp(12px,1.22vw,17px);line-height:24px}
+#keyboard-shelf .ks-fallback{font-size:.9em;overflow-wrap:anywhere;padding:6px}
+#keyboard-shelf .ks-empty{display:flex;align-items:center;justify-content:center;gap:20px}
+body.ks-active #keyboard-shelf button.ks-expand{padding:10px 14px;border:1px solid var(--ks-accent);border-radius:4px}

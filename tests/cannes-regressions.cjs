@@ -104,6 +104,14 @@ const cover=n=>`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900"
   }
   await page.setViewportSize({width:1097,height:592});await settle();
 
+  // Index jumps must not mount the whole library between the endpoints.
+  for(const end of [false,true,false]){
+   await page.evaluate(end=>{genre='';favoritesOnly=false;update();cannesSelect(end?filtered.length-1:0)},end);
+   const state=await audit();
+   assert.equal(state.index,end?state.total-1:0);
+   assert.ok(state.mounted>0&&state.mounted<=40,'cases mounted after index jump: '+state.mounted);
+   visibleIn(state,'index jump');
+  }
   // Navigation: steps, held repeats, reversal, paging and both boundaries.
   await page.evaluate(()=>{genre='';favoritesOnly=false;update();cannesSelect(0)});
   await page.evaluate(()=>{for(let i=0;i<30;i++)controller('right')});await settle();
@@ -132,6 +140,8 @@ const cover=n=>`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900"
   await page.evaluate(()=>controller('favorite'));await settle();
   const after=await page.evaluate(()=>({id:presentationId,offset:cannesOffset,badge:!!$('#grid .presentation-selected .favorite-badge'),ticket:$('#cannes-shown').textContent}));
   assert.equal(after.id,before.id);assert.equal(after.offset,before.offset,'favorite toggle keeps the row still');assert.ok(after.badge&&after.ticket.startsWith('★'),'favorite medallion and ticket');
+  // The stamp briefly scales and rotates the badge independently of the strip.
+  await page.waitForFunction(()=>!document.querySelector('#grid .presentation-selected .favorite-badge')?.getAnimations().some(a=>a.id==='favorite-stamp'));
   assert.ok(await page.evaluate(()=>{const card=$('#grid .presentation-selected'),r=card.getBoundingClientRect(),b=card.querySelector('.favorite-badge').getBoundingClientRect();return Math.abs(b.right-r.right-6)<1&&b.width===22}), 'favorite medallion stays on the outer right corner');
   assert.match(await page.evaluate(()=>{cannesSelect(filtered.findIndex(g=>!g.lastPlayed));return $('#cannes-shown').textContent}),/Not yet screened/);
 

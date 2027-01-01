@@ -1,0 +1,67 @@
+body[data-palette=commander]{--bg:#060843;--panel:#101c8b;--accent:#54f5ee;--accent-ink:#031737;--field:#080e5e;--text:#ffffff;--muted:#bcc7ff;--line:#819de6;--hover:#293aab;--accent-soft:#2131a1;--glow:#54f5ee;color-scheme:dark}
+body[data-presentation=cambridge][data-palette=commander]{--key:#ffed71;--panel-top:#c4c8d9;--cmd-body:#0b1888;--cmd-ink:#101339}
+body[data-presentation=cambridge]{--cmd-body:var(--panel);--panel-top:var(--accent-soft);--key:var(--accent);--cmd-height:34px;--cmd-font:15px;}
+body[data-presentation=cambridge] .topbar{height:44px;min-height:44px;color:var(--cmd-ink,var(--text));background:var(--panel-top);padding:0 12px;gap:10px;border:0;font:var(--cmd-font) var(--display-font)}
+body[data-presentation=cambridge] .topbar :is(button,.search,input){font:inherit;border-radius:0;color:inherit;border:0;background:transparent;min-height:32px;height:34px;white-space:nowrap}
+body[data-presentation=cambridge] .topbar .search{background:var(--field);color:var(--text);max-width:none;padding-inline:12px}
+body[data-presentation=cambridge] .topbar .search svg,body[data-presentation=cambridge] #menu,body[data-presentation=cambridge] .brand>span{display:none}
+body[data-presentation=cambridge] .brand{min-width:0;display:flex;color:inherit}
+body[data-presentation=cambridge] .brand::after{content:'▤ Title Commander';font:var(--cmd-font) var(--display-font);letter-spacing:0;white-space:nowrap}
+body[data-presentation=cambridge] #main{padding:5px 8px 0;grid-template-columns:minmax(160px,30%) minmax(0,1fr) 24%;grid-template-rows:34px minmax(0,1fr) 38px 40px;column-gap:6px;font-size:var(--cmd-font);isolation:isolate}
+body[data-presentation=cambridge] #main::before,body[data-presentation=cambridge] #main::after{content:'';display:block;grid-row:1/3;grid-column:1;background:var(--cmd-body);margin:16px 0 0;border:3px double var(--line);z-index:-1}
+body[data-presentation=cambridge] #main::after{grid-column:2/-1}
+body[data-presentation=cambridge] #cambridge-heading{display:contents}
+#cambridge-heading>*{grid-row:1;justify-self:center;align-self:center;background:var(--cmd-body);padding:3px 7px;max-width:92%;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:inherit}
+#cambridge-heading>span:first-child{grid-column:1}
+#cambridge-heading #cambridge-path{grid-column:2/-1}
+body[data-cambridge-pane=games] #cambridge-heading #cambridge-path,body[data-cambridge-pane=categories] #cambridge-heading span:first-child{color:var(--accent-ink);background:var(--accent)}
+body[data-presentation=cambridge] #cambridge-categories,body[data-presentation=cambridge] #grid{margin:1px 7px 9px;padding:0;height:auto;border:0;--text-row-height:var(--cmd-height)}
+body[data-presentation=cambridge] #grid .cambridge-row,body[data-presentation=cambridge] .cambridge-category{font:inherit;gap:8px;min-height:var(--cmd-height);height:var(--cmd-height);padding:0 6px;border:0}
+body[data-presentation=cambridge] .cambridge-category:nth-child(3){margin:0;border-bottom:1px solid var(--line)}
+.cambridge-category::before{content:'';width:16px;height:12px;background:var(--key);clip-path:polygon(0 0,44% 0,54% 25%,100% 25%,100% 100%,0 100%)}
+body[data-presentation=cambridge] .cambridge-category.current::before{background:currentColor}
+body[data-presentation=cambridge] .cambridge-category small{font-size:inherit}
+body[data-presentation=cambridge] #grid .game-title{font-size:var(--cmd-font)}
+body[data-presentation=cambridge] #cambridge-preview{position:relative;padding:10px;gap:8px;margin:0 8px 9px 0}
+body[data-presentation=cambridge] #cambridge-title{font-size:var(--cmd-font)}
+body[data-presentation=cambridge] #cambridge-genre{font-size:13px}
+#cambridge-heading .command{grid-column:1/-1;grid-row:3;justify-self:start;padding:2px 4px;max-width:calc(100% - 16ch);background:var(--bg)}
+#cambridge-heading .command::after{content:' ▄';color:var(--key)}
+#cambridge-heading .pos{grid-column:1/-1;grid-row:3;justify-self:end;background:var(--bg);color:var(--key)}
+body[data-presentation=cambridge] #cambridge-footer{grid-row:4;gap:5px;border:none;font:inherit;color:var(--text);padding-bottom:4px}
+#cambridge-footer button{flex:1 1 0;display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap;border:0;border-radius:0;background:var(--accent);color:var(--accent-ink);font:inherit;height:100%;padding:0;text-align:left}
+#cambridge-footer b{display:grid;place-items:center;height:100%;background:var(--bg);color:var(--key);padding:0 6px;font-weight:normal}
+@media(max-width:840px){body[data-presentation=cambridge]{--cmd-font:13px}#cambridge-footer button{gap:4px}.cambridge-category::before{width:11px;height:9px}body[data-presentation=cambridge] .brand::after{content:'▤ TC'}}
+@media(max-height:470px){body[data-presentation=cambridge]{--cmd-height:32px}body[data-presentation=cambridge]:not(.input-compact) #main{grid-template-rows:29px minmax(0,1fr) 30px 36px;padding-top:0}}
+
+body[data-presentation=cambridge] .brand{width:auto;flex:none;min-width:max-content}
+body[data-presentation=cambridge] .topbar .search{min-width:0;flex:1}
+
+body[data-presentation=cambridge] #cambridge-preview::before{content:'Quick View';position:absolute;top:4px;color:var(--accent);font-size:13px}
+body[data-presentation=cambridge] #cambridge-preview{padding-top:28px;}
+body[data-presentation=cambridge] #cambridge-genre{display:none}
+body[data-presentation=cambridge] #cambridge-categories,body[data-presentation=cambridge] #grid{margin:5px 8px 9px}
+body[data-presentation=cambridge] .cambridge-category{font-size:14px}
+body[data-presentation=cambridge] .cambridge-category small{font-size:13px}
+#cambridge-footer button[hidden],body.input-compact #cambridge-heading :is(.command,.pos){display:none}
+body[data-presentation=cambridge] #cambridge-preview{cursor:pointer}
+body[data-presentation=cambridge] #cambridge-heading{font:inherit}
+body[data-presentation=cambridge] #cambridge-categories{overscroll-behavior:contain}
+body[data-presentation=cambridge] .cambridge-category::before{flex:none}
+@media(max-width:740px){
+ #cambridge-footer button{justify-content:center;font-size:12px}
+ #cambridge-footer b,.cambridge-category::before{display:none}
+ body[data-presentation=cambridge] .cambridge-category{font-size:12px;gap:3px;padding:0 2px}
+ body[data-presentation=cambridge] .cambridge-category small{font-size:11px}
+}
+@media(max-width:550px){
+ body[data-presentation=cambridge]:not(.input-compact) #main{grid-template-columns:32% minmax(0,1fr) 22%;padding-inline:2px;column-gap:2px}
+ body[data-presentation=cambridge] .cambridge-category small,body[data-presentation=cambridge] .cambridge-cursor{display:none}
+ body[data-presentation=cambridge] #cambridge-preview::before{content:'View'}
+ body[data-presentation=cambridge] #cambridge-footer{gap:2px}
+ #cambridge-footer button{font-size:10px}
+ body[data-presentation=cambridge] .topbar{padding-inline:4px;gap:4px}
+}
+body[data-presentation=cambridge] :is(#grid,#cambridge-categories){
+ align-self:center;height:calc(100% - 14px);height:round(down,calc(100% - 14px),var(--cmd-height))
+}

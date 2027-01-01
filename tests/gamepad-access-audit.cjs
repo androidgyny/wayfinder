@@ -38,10 +38,27 @@ const fixture=Array.from({length:60},(_,i)=>({id:'g'+i,title:i===0?'Monument Val
   }
   throw Error('Unreachable control '+selector+' in '+await page.evaluate(()=>presentation));
  }
+ async function focusAddGame(mode){
+  if(mode==='ulm'){await page.evaluate(()=>controller('menu'));await controlsTo('#ulm-menu-add-game');}else if(['kyoto','dashboard','tokyo','seattle','paloalto','osaka','monterey'].includes(mode)){
+   // These layouts put Add game in the Wayfinder menu.
+   await controlsTo('[data-wayfinder-menu]');
+   await page.evaluate(()=>{controller('activate');for(let i=0;i<14&&document.activeElement.textContent!=='Add game';i++)controller('down')});
+   assert.equal(await page.evaluate(()=>document.activeElement.textContent),'Add game');
+  }else await controlsTo('#add-game');
+ }
  for(const mode of modes){
   await page.reload();await page.waitForFunction(()=>typeof restoring!=='undefined'&&!restoring);
   await page.evaluate(mode=>{setPresentation(mode);query='';genre='';favoritesOnly=false;update();focusStartupGame()},mode);
-  if(mode==='ulm'){await page.evaluate(()=>controller('menu'));await controlsTo('#ulm-menu-add-game');}else await controlsTo('#add-game');
+  const protectedControls=await page.evaluate(()=>{
+   const before=games.filter(g=>g.favorite).map(g=>g.id);
+   controller('controls');const target=document.activeElement;
+   controller('favorite');sendaiEditKey(true);sendaiEditKey(false);
+   const stayed=!!controllerControlsScope&&document.activeElement===target&&!topDialog();
+   controller('back');
+   return stayed&&JSON.stringify(before)===JSON.stringify(games.filter(g=>g.favorite).map(g=>g.id));
+  });
+  assert.ok(protectedControls,mode+' R3 protects the underlying game');
+  await focusAddGame(mode);
   await page.evaluate(()=>controller('activate'));
   assert.equal(await page.evaluate(()=>topDialog()?.id),'app-picker',mode+' add game');
   await page.evaluate(()=>nativeEvent('installed',{apps:[{title:'New audit game',package:'new.audit',component:'new.audit/.MainActivity',isGame:true}]}));
@@ -84,6 +101,22 @@ const fixture=Array.from({length:60},(_,i)=>({id:'g'+i,title:i===0?'Monument Val
  assert.ok(await page.locator('#manhattan-footer .manhattan-hint:nth-child(2)').evaluate(e=>{const s=getComputedStyle(e);return parseFloat(s.paddingLeft)+parseFloat(s.outlineOffset)>=6&&parseFloat(s.paddingRight)+parseFloat(s.outlineOffset)>=6}),'compact hint outline leaves breathing room around its icon and text');
  await page.screenshot({path:'output/gamepad-focus-browser.png'});
  await page.evaluate(()=>controller('back'));
+ // The installed-app list must grow beyond its first batch without a keyboard.
+ await controlsTo('#add-game');await page.evaluate(()=>controller('activate'));
+ const picker=await page.evaluate(()=>{
+  nativeEvent('installed',{apps:Array.from({length:246},(_,i)=>({title:(i<151?'Alpha ':'Zulu ')+String(i).padStart(3,'0'),package:'pad.'+i,isGame:true}))});
+  controller('down');controller('down');
+  for(let i=0;i<150;i++)controller('down',true);
+  const reached=document.activeElement.dataset.index;
+  pickerJumpStep(1,{});
+  const jumped=document.activeElement.dataset.index;
+  for(let i=0;i<24;i++)controller('pageDown');
+  const last=document.activeElement.dataset.index;
+  controller('search');const search=document.activeElement.id;
+  controller('back');
+  return [reached,jumped,last,search];
+ });
+ assert.deepEqual(picker,['150','151','245','app-search']);
  // Nested artwork controls: reach crop sliders and apply/cancel without pointer events.
  await page.evaluate(()=>{controller('controls')});
  // Leave control navigation if the previous test did not enter it.
@@ -104,7 +137,7 @@ const fixture=Array.from({length:60},(_,i)=>({id:'g'+i,title:i===0?'Monument Val
  await page.evaluate(()=>controller('back'));
 
  await page.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))hideDialog('#'+d.id);drawerCatalog=[{package:'audit.tools',title:'Audit tool',image:'audit.svg',isGame:false}];controller('apps');controller('genrePrev')});
- await controlsTo('.drawer-edit');await page.evaluate(()=>controller('activate'));
+ await page.evaluate(()=>controller('edit'));
  assert.equal(await page.evaluate(()=>topDialog()?.id),'app-appearance');
  for(const target of ['appearance-name','appearance-section','appearance-pinned','appearance-order','appearance-choose']){
   if(await page.locator('#'+target).isVisible()&&await page.locator('#'+target).isEnabled()){await controlsTo('#'+target);await page.evaluate(()=>controller('controls'));}
@@ -125,7 +158,7 @@ const fixture=Array.from({length:60},(_,i)=>({id:'g'+i,title:i===0?'Monument Val
  // Root controls remain accessible with no library entries.
  for(const mode of modes){
   await page.evaluate(mode=>{games=[];rebuildGenres();query='';genre='';setPresentation(mode);update();focusStartupGame()},mode);
-  if(mode==='ulm'){await page.evaluate(()=>controller('menu'));await controlsTo('#ulm-menu-add-game');}else await controlsTo('#add-game');
+  await focusAddGame(mode);
   await page.evaluate(()=>controller('activate'));assert.equal(await page.evaluate(()=>topDialog()?.id),'app-picker',mode+' empty library add');
   await page.evaluate(()=>controller('back'));
  }

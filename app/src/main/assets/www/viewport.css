@@ -61,3 +61,58 @@ body.input-compact[data-presentation=copenhagen]{--copen-cover:max(40px,min(72px
 body.input-compact[data-presentation=copenhagen] main{height:calc(var(--input-height) - 60px);padding:0 12px}
 body.input-compact[data-presentation=copenhagen] :is(#copenhagen-heading,#copenhagen-footer){display:none}
 body.input-compact[data-presentation=copenhagen] #grid{flex:1;min-height:0;overflow:auto;gap:8px 12px;padding:10px;margin:0 auto;align-content:start}
+
+/* On a short IME viewport, keep Apps search and at least one complete
+   result on screen. Close stays beside the field. */
+@media(max-height:280px), (max-width:540px) and (max-height:400px){
+ body.input-compact #apps-drawer[open] .apps-heading:not(:focus-within){display:none}
+ body.input-compact #apps-drawer[open] #drawer-search{width:calc(100% - 44px);align-self:start}
+ body.input-compact #apps-drawer[open] #close-apps{top:6px;right:12px}
+ body.input-compact #apps-drawer[open] .drawer-tools{min-width:0;flex-flow:row nowrap;align-items:center}
+ body.input-compact #apps-drawer[open] #drawer-tabs{
+  flex-flow:row nowrap;overflow-x:auto;scrollbar-width:none;min-width:0;scroll-padding-inline:4px
+ }
+ body.input-compact #apps-drawer[open] #drawer-tabs button{flex:none;white-space:nowrap}
+ body.input-compact #apps-drawer[open] .drawer-tools label{white-space:nowrap;flex:none}
+ body.input-compact #apps-drawer[open] #app-dock:not(:focus-within){display:none}
+ body.input-compact #apps-drawer[open].section-expanded #app-sections:not(:focus-within){display:none}
+}
+@media(max-height:215px){
+ body.input-compact #apps-drawer[open]{padding-block:6px}
+ body.input-compact #apps-drawer[open] #drawer-grid:not([hidden]){
+  grid-template-columns:repeat(auto-fill,minmax(min(132px,100%),1fr));
+  padding-block:4px;row-gap:6px
+ }
+ body.input-compact #apps-drawer[open] #drawer-grid .drawer-app{
+  height:46px;flex-direction:row;gap:10px;padding:6px 8px
+ }
+ body.input-compact #apps-drawer[open] #drawer-grid .drawer-app img{width:30px;height:30px;flex:none}
+ body.input-compact #apps-drawer[open] #drawer-grid .drawer-app span{min-width:0}
+}
+
+@media(max-width:540px) and (max-height:400px){
+ body.input-compact #apps-drawer[open] .drawer-tools{gap:4px}
+ body.input-compact #apps-drawer[open] #drawer-tabs button{padding-inline:4px;font-size:11px}
+ body.input-compact #apps-drawer[open] #drawer-tabs button[aria-pressed=true]::after{inset-inline:4px}
+}
+
+/* Keep the cross-category action inside short shelves, even under a tall header. */
+@media(max-height:540px){
+ body.search-no-results:is([data-presentation=venice],[data-presentation=berlin]) #main #grid.search-empty-grid{bottom:8px}
+ body[data-presentation=library] #grid.search-empty-grid{min-height:88px}
+ body[data-presentation=prague] #grid .prague-list .search-empty{flex:1;min-height:0}
+ body:not([data-presentation=tokyo],[data-presentation=seattle]) #main #grid .search-empty:has(.show-all-matches){container:search-result / size;padding:4px 6px;gap:3px}
+ body:not([data-presentation=tokyo],[data-presentation=seattle]) #main #grid .search-empty .show-all-matches{margin-top:0;max-width:100%;min-height:34px;padding:6px 8px;font-size:14px;line-height:1.15}
+ @container search-result (max-height:130px){
+  #grid .search-empty p{font-size:14px;line-height:1.15}
+ }
+ @container search-result (max-height:103px){
+  #grid .search-empty p:first-child{display:none}
+  #grid .search-empty p:nth-child(2){margin-top:auto}
+ }
+ @container search-result (max-height:61px){
+  #grid .search-empty p:nth-child(2){display:none}
+  body:not([data-presentation=tokyo],[data-presentation=seattle]) #main #grid .search-empty button.show-all-matches{margin-top:auto}
+  #grid .show-all-matches::after{content:' (' attr(data-count) ')'}
+ }
+}

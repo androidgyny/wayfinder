@@ -37,7 +37,7 @@ const fixture=Array.from({length:1200},(_,i)=>({id:'g'+i,title:i===0?'Monument V
  for(const [width,height] of [[1097,592],[1920,1080],[960,400],[640,592],[390,700]]){
   await page.setViewportSize({width,height});await page.waitForTimeout(100);
   const boxes=await page.evaluate(()=>['bath-tabs','grid','bath-footer'].map(id=>{const r=document.getElementById(id).getBoundingClientRect();return {id,w:r.width,h:r.height,inside:r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1}}));assert.ok(boxes.every(b=>b.inside&&b.w>0&&b.h>0),JSON.stringify(boxes));
-  assert.ok(await page.locator('.brand>span:last-child').isVisible(),'Name tab stays readable at '+width);
+  assert.ok(await page.locator('.brand>.mark+span').isVisible(),'Name tab stays readable at '+width);
   const join=await page.evaluate(()=>{const tab=$('#bath-tabs .current').getBoundingClientRect(),main=$('#main').getBoundingClientRect();return Math.abs(tab.bottom-main.top)});assert.ok(join<1.5,'Selected tab joins the notebook at '+width);
   await page.screenshot({path:path.join(out,`layout-${width}x${height}.png`)});
  }

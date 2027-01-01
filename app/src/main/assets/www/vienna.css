@@ -1,0 +1,99 @@
+body[data-palette=ivory]{--bg:#f7f3e9;--panel:#fffcf5;--field:#eee9dc;--hover:#ebe4d5;--line:#cfc9bb;--muted:#6b675f;--accent:#a13722;--text:#262a25;--accent-soft:#f2ded4;--accent-ink:#fffaf0;--glow:#a1372255;color-scheme:light}
+body[data-palette=nightpaper]{--bg:#202428;--panel:#292e32;--field:#191c20;--hover:#373d42;--line:#494c4e;--muted:#c2b9ab;--accent:#ff9674;--text:#f3ecde;--accent-soft:#52382f;--accent-ink:#211811;--glow:#ff967455;color-scheme:dark}
+.vn-count,.vn-footer{display:none}
+body[data-presentation=vienna]{--vn-head:54px;--vn-foot:44px;--vn-font:var(--display-font);--vn-sans:var(--display-font);overflow:hidden}
+body[data-presentation=vienna][data-typography=editorial]{--vn-font:LibreCaslon,serif;--vn-sans:IBMPlexSans,sans-serif}
+body[data-presentation=vienna] .topbar{height:var(--vn-head);min-height:0;padding:0 30px;gap:22px;display:flex;flex-wrap:nowrap;font:15px var(--vn-sans)}
+body[data-presentation=vienna] .brand{display:flex;align-items:center;gap:13px;min-width:0}
+body[data-presentation=vienna] .brand .mark{width:30px;height:31px;font:700 21px/31px var(--vn-font);letter-spacing:0;border-radius:2px}
+body[data-presentation=vienna] .brand>span+span{display:none}
+body[data-presentation=vienna] .brand:after{content:"Wayfinder";font:23px var(--vn-font);color:var(--text);letter-spacing:0;text-transform:none}
+body[data-presentation=vienna] .vn-count{display:block;color:var(--muted);font:14px var(--vn-sans);white-space:nowrap}
+body[data-presentation=vienna] .topbar .search{margin-left:auto;width:100px;min-width:0;flex:0 1 100px;order:0}
+body[data-presentation=vienna] .topbar #search{font:500 15px var(--vn-sans);height:38px;background:transparent;border:none;padding-right:0;text-overflow:clip}
+body[data-presentation=vienna] .topbar .search:is(:focus-within,:has(input:not(:placeholder-shown))){flex:1;border-bottom:2px solid var(--accent)}
+body[data-presentation=vienna] .app-actions button{font:500 15px var(--vn-sans);color:var(--text);background:none;border:0;padding:0 8px}
+body[data-presentation=vienna] #open-apps:before{content:"⊞";font-size:22px;margin-right:7px}
+body[data-presentation=vienna] .shell,body[data-presentation=vienna] #main{padding:0;margin:0;width:100%;max-width:none;min-height:0}
+body[data-presentation=vienna] #main #grid{display:flex;position:relative;height:calc(100dvh - var(--vn-head) - var(--vn-foot));min-height:0;flex-direction:column;justify-content:center;overflow:hidden;gap:0;margin:0;padding:0;touch-action:pan-x}
+body[data-presentation=vienna] .vienna-section{display:grid;grid-template-columns:var(--vn-margin) minmax(0,1fr);height:var(--vn-small);flex:none;align-items:center;position:relative;padding:0;border:0;min-width:0}
+body[data-presentation=vienna] .vienna-section.expanded{height:var(--vn-high);background:color-mix(in srgb,var(--panel) 90%,transparent)}
+body[data-presentation=vienna][data-vienna-separators=lines] .vienna-section+.vienna-section{box-shadow:inset 0 1px var(--line)}
+body[data-presentation=vienna] .vienna-heading{height:100%;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;padding:0 10px 0 clamp(13px,2.8vw,32px);color:var(--text);min-width:0;overflow:hidden;font:clamp(16px,1.85vw,22px)/1.21 var(--vn-font);border-radius:0}
+body[data-presentation=vienna] .expanded>.vienna-heading::before{display:none}
+.vn-name,.vn-count-line,.vienna-section .vienna-status{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;max-width:100%;white-space:normal}
+.vienna-heading .vn-count-line,.vienna-heading .vn-position{font:clamp(13px,1.36vw,16px) var(--vn-sans);-webkit-line-clamp:1}
+.expanded .vienna-heading .vn-name{font-size:clamp(19px,2.65vw,31px);letter-spacing:-.025em;line-height:1.19}
+.expanded .vienna-heading .vn-name.long{font-size:clamp(16px,2.1vw,24px);-webkit-line-clamp:3}
+.vienna-heading .vn-number{display:flex;align-items:center;gap:9px;font:600 13px var(--vn-sans);color:var(--accent);letter-spacing:1.7px;text-transform:uppercase;margin-bottom:5px}
+.vn-number:before{content:'';width:11px;height:17px;background:var(--accent);clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%)}
+.vienna-section .vienna-status{padding:clamp(7px,2.4vh,18px) 0 0;margin-top:clamp(3px,1.6vh,14px);border-top:1px solid var(--line);width:100%;font:500 clamp(15px,1.74vw,21px)/1.22 var(--vn-sans);-webkit-line-clamp:3}
+.vienna-section .vienna-preview{gap:var(--vn-pgap);padding:0 26px 0 16px;height:100%;border-radius:0}
+.vienna-section .vienna-preview img{width:var(--vn-previewWidth);height:calc(1.5 * var(--vn-previewWidth));box-shadow:0 2px 4px #231b0c29}
+.vienna-preview img.vn-place{box-shadow:0 4px var(--bg),0 6px var(--accent)}
+body[data-presentation=vienna] #grid .vienna-row{display:flex;height:100%;align-items:center;gap:var(--vn-gap);padding:0 var(--vn-pad);margin:0;scroll-padding:0;touch-action:pan-x;scrollbar-width:none;overflow-y:hidden;min-width:0;overflow-anchor:none}
+body[data-presentation=vienna] #grid .vienna-row .game{width:var(--vn-size);min-width:0;flex:none;padding:0;margin:0}
+body[data-presentation=vienna][data-selection-style=outline] #grid .vienna-row .presentation-selected .cover{outline:3px solid var(--accent);outline-offset:4px}
+body[data-presentation=vienna][data-menu-buttons=selected][data-input=controller] #grid .game .card-edit{display:none!important}
+body[data-presentation=vienna] #main #grid.touch-cards .game.presentation-selected .cover::after{content:none}
+.vn-track{position:absolute;left:calc(var(--vn-margin) + var(--vn-pad));right:var(--vn-pad);bottom:0;height:30px;cursor:ew-resize;touch-action:none;z-index:2}
+.vn-track:before,.vn-track:after{content:'';position:absolute;top:50%;height:2px;background:var(--line);width:100%;left:0}
+.vn-track:after{width:32px;left:calc((100% - 32px)*var(--fraction));background:var(--accent)}
+.vn-track span{position:absolute;bottom:35px;background:var(--text);color:var(--bg);font:15px var(--vn-sans);padding:6px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;border-radius:4px}
+body[data-presentation=vienna] .vn-footer{display:flex;align-items:center;height:var(--vn-foot);padding:0 2.8vw;gap:2vw;border-top:1px solid var(--line);color:var(--text)}
+.vn-footer button{display:flex;gap:9px;align-items:center;height:100%;padding:0;background:transparent;color:inherit;font:500 15px var(--vn-sans);white-space:nowrap}
+.vn-footer b{font-size:14px}
+.vn-footer .circle{display:grid;place-items:center;border-radius:50%;background:var(--text);color:var(--bg);width:22px;height:22px}
+.vn-spacer{flex:1}
+.vn-overview{position:absolute;inset:0;z-index:7;background:var(--bg);display:grid;grid-auto-rows:min(110px,calc(100% / var(--rows)));align-content:center}
+.vn-mini{display:grid;grid-template-columns:var(--vn-margin) minmax(0,1fr);padding:0 22px 0 0;gap:12px;align-items:center;background:none;border-radius:0;border-bottom:1px solid var(--line);text-align:left;color:var(--text)}
+.vn-mini-label{padding-left:2.8vw;font:clamp(15px,1.62vw,20px) var(--vn-font)}
+.vn-mini-label small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:14px var(--vn-sans);color:var(--muted);margin-top:5px}
+
+.vn-mini-art{display:flex;gap:13px;overflow:hidden;padding:6px 4px}
+.vn-mini-art img{width:40px;height:60px;object-fit:cover}
+body[data-art-fit=contain] .vn-mini-art img{object-fit:contain}
+body[data-presentation=vienna] #grid .vn-picked{background:var(--panel);box-shadow:inset 5px 0 var(--accent);outline:none}
+.vn-picked .vn-mini-label{color:var(--accent)}
+.vn-picked img.vn-anchor{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:790px),(max-height:450px){
+ body[data-presentation=vienna]{--vn-head:44px;--vn-foot:35px}
+ body[data-presentation=vienna] .topbar{padding:0 12px;gap:10px}
+ body[data-presentation=vienna] .vn-count,.vienna-heading .vn-number,.vienna-heading .vn-count-line,.vn-footer .vn-spacer+button+button{display:none}
+ .vn-footer button{font-size:13px;gap:5px}
+ .vienna-section .vienna-status{font-size:14px;margin-top:0;padding-top:5px}
+ .vn-track{height:20px}
+}
+@media(max-height:370px),(max-width:590px){
+ body[data-presentation=vienna] .brand:after,.vn-footer button:last-child,.vienna-heading .vn-position{display:none}
+ body[data-presentation=vienna] .vienna-heading,.expanded .vienna-heading .vn-name{font-size:15px}
+
+}
+@media(max-height:295px){body[data-presentation=vienna]{--vn-foot:0px}body[data-presentation=vienna] .vn-footer{display:none}}
+
+body[data-presentation=vienna] .topbar .search{margin-right:0;flex-basis:125px}
+body[data-presentation=vienna] .topbar .app-actions{margin-left:0}
+body[data-presentation=vienna] .topbar .search:not(:focus-within):has(input:placeholder-shown){background:none;box-shadow:none;border-color:transparent}
+body[data-presentation=vienna] .topbar #search::placeholder{color:var(--text)}
+body[data-presentation=vienna] #grid .game .cover:after{content:none!important}
+body[data-presentation=vienna] #grid .vienna-row{margin-inline:calc(21px - var(--vn-pad))}
+.vn-track{left:calc(var(--vn-margin) + 21px);right:21px}
+body[data-presentation=vienna] #grid .vn-overview .vn-mini-art img{flex:none}
+body[data-presentation=vienna] .vn-position{font-variant-numeric:tabular-nums}
+body[data-presentation=vienna] #grid .vn-overview .vn-mini-label{font-size:clamp(14px,1.6vw,19px)}
+@media(max-width:570px){
+ body[data-presentation=vienna] .topbar .app-actions button{font-size:13px;padding:0 3px}
+ body[data-presentation=vienna] .topbar .search{flex:1}
+ body[data-presentation=vienna] .topbar #search{padding-left:33px}
+}
+
+/* Reserve caption lines so moving between short and long titles never moves the shelf name. */
+@media(min-width:850px) and (min-height:560px){
+ body[data-presentation=vienna] .expanded .vienna-heading{justify-content:flex-start;padding-top:max(18px,calc((var(--vn-high) - 238px)/2))}
+ .expanded .vienna-heading .vn-name{min-height:2.4em}
+ .expanded .vienna-heading .vn-name.long{min-height:3em;line-height:1.1}
+ .expanded .vienna-heading .vienna-status{margin-top:5px;padding-top:15px}
+}
+
+body[data-presentation=vienna] #grid .vienna-empty{margin:auto;text-align:center}
+body[data-presentation=vienna] #grid .search-empty button{max-width:95%;white-space:normal;overflow-wrap:anywhere}

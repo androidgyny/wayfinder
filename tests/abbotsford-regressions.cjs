@@ -11,12 +11,21 @@ const fixture=Array.from({length:1200},(_,i)=>({id:'bbs'+i,title:(i%7?'Game ':'R
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'msedge',headless:true});
  try{
   const page=await browser.newPage({viewport:{width:1097,height:592}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.addInitScript(data=>{window.fixtureDb=data;window.Portal={library:()=>JSON.stringify(fixtureDb),view:()=>localStorage.view||'{}',saveView:v=>localStorage.view=v,sound:()=>{},setThemeColor:()=>{},appsPreferences:()=>'[]',favorite:(id,value)=>{fixtureDb.find(g=>g.id===id).favorite=value;return '{"ok":true}'},launch:id=>window.launched=id};},fixture);
+  const ansi=fs.readFileSync(path.join(root,'wayfinder.ans'));
+  assert.ok(ansi.includes(Buffer.from('\x1b['))&&ansi.includes(219));
+  await page.addInitScript(data=>{window.fixtureDb=data.games;window.Portal={terminalBanner:()=>data.ansi,library:()=>JSON.stringify(fixtureDb),view:()=>localStorage.view||'{}',saveView:v=>localStorage.view=v,sound:()=>{},setThemeColor:()=>{},appsPreferences:()=>'[]',favorite:(id,value)=>{fixtureDb.find(g=>g.id===id).favorite=value;return '{"ok":true}'},launch:id=>window.launched=id};},{games:fixture,ansi:ansi.toString('base64')});
   await page.goto('http://127.0.0.1:'+server.address().port);await page.waitForFunction(()=>typeof restoring!=='undefined'&&!restoring);
   await page.evaluate(()=>setPresentation('abbotsford'));await page.waitForTimeout(150);
   assert.equal(await page.locator('#presentation').inputValue(),'abbotsford');
-  assert.equal(await page.locator('#grid .bbs-row').count(),1200);
+  assert.equal(await page.evaluate(()=>filtered.length),1200);
+  assert.ok(await page.locator('#grid .bbs-row').count()<60,'only the visible window and nearby rows are mounted');
+  assert.equal(await page.locator('#grid .bbs-row').first().getAttribute('aria-setsize'),'1200');
   assert.equal(await page.locator('#grid img').count(),0,'no hidden art decoding in text browser');
+  await page.waitForSelector('.ansi-art span');
+  assert.deepEqual(await page.locator('.ansi-art').evaluate(n=>n.textContent.split('\n').filter(Boolean).map(s=>s.length)),Array(6).fill(132));
+  await page.evaluate(()=>{abbotsfordPane='games';abbotsfordFocus();controller('right')});
+  assert.equal(await page.locator('#kyoto-index-title').innerText(),'Board index');
+  await page.evaluate(()=>controller('back'));
   for(const palette of ['ansi','green','amber','ice','grayscale','paper']){
    await page.evaluate(p=>setTerminalPalette(p),palette);
    assert.equal(await page.evaluate(()=>appearanceSnapshot().terminalPalette),palette);
@@ -62,15 +71,12 @@ const fixture=Array.from({length:1200},(_,i)=>({id:'bbs'+i,title:(i%7?'Game ':'R
   await page.evaluate(()=>{abbotsfordPane='games';abbotsfordFocus();controller('down')});
   assert.notEqual(await page.evaluate(()=>presentationId),before);
   await page.evaluate(()=>controller('activate'));
-  assert.equal(await page.locator('#detail').isVisible(),true);assert.equal(await page.locator('#detail-image').isVisible(),true);
-  await page.evaluate(()=>{filtered[selected].lastPlayed=1;showGame();$('#next').scrollIntoView({block:'nearest'})});
-  assert.equal(await page.evaluate(()=>{const button=$('#next').getBoundingClientRect(),frame=$('#detail').getBoundingClientRect();return button.bottom<frame.bottom-24&&button.right<frame.right-16;}),true,'detail navigation clears the character frame, including Recently Played controls');
-  assert.equal(await page.evaluate(()=>{const f=$('#abbotsford-detail-frame'),s=getComputedStyle(f),x=parseFloat(s.getPropertyValue('--bbs-edge-x')),y=parseFloat(s.getPropertyValue('--bbs-edge-y'));return x>=0&&y>=0&&x<10&&y<10}),true,'character-grid remainder is centered');
-  await page.waitForFunction(()=>$('#detail-image').naturalWidth>0);await page.screenshot({path:path.join(out,'details.png')});
-  await page.evaluate(()=>{document.body.dataset.input='controller';$('#close').focus()});
-  assert.equal(await page.locator('#close').evaluate(n=>{const r=n.getBoundingClientRect(),f=document.querySelector('#detail').getBoundingClientRect(),s=getComputedStyle(n),ring=parseFloat(s.outlineWidth)+parseFloat(s.outlineOffset);return r.top-ring>=f.top+20&&r.right+ring<=f.right-16;}),true,'close-button controller outline stays inside the character frame');
-  await page.screenshot({path:path.join(out,'details-close-focus.png')});
-  await page.locator('#play-detail').click();assert.ok(await page.evaluate(()=>window.launched),'details launches the selected game');
+  await page.waitForFunction(()=>$('#sendai-side').open&&$('#option-cover img').naturalWidth>0);
+  assert.equal(await page.evaluate(()=>$('#sendai-side-title').textContent===games.find(g=>g.id===presentationId).title),true);
+  await page.evaluate(()=>{document.body.dataset.input='controller';$('#option-next').focus()});
+  assert.equal(await page.locator('#option-next').evaluate(n=>{const r=n.getBoundingClientRect(),f=document.querySelector('#sendai-side').getBoundingClientRect();return r.top>=f.top+16&&r.right<=f.right-8}),true,'navigation clears the panel edge');
+  await page.screenshot({path:path.join(out,'options.png')});
+  await page.locator('[data-option-play]').click();assert.ok(await page.evaluate(()=>window.launched),'options launches the selected game');
   await page.evaluate(()=>{if(topDialog())nativeBack();});
   await page.evaluate(()=>{abbotsfordPane='games';abbotsfordFocus();controller('pageDown')});
   assert.ok(await page.evaluate(()=>$('#grid').scrollTop>0));
@@ -86,8 +92,9 @@ const fixture=Array.from({length:1200},(_,i)=>({id:'bbs'+i,title:(i%7?'Game ':'R
   assert.equal(await page.locator('#grid .bbs-row').count(),1,'controller reaches matches in other categories');
   await page.evaluate(()=>{nativeBack();abbotsfordPane='games';abbotsfordFocus();});
   await page.evaluate(()=>{abbotsfordOpenSection(1);abbotsfordPane='games';abbotsfordFocus();});
-  const count=await page.locator('#grid .bbs-row').count();await page.evaluate(()=>controller('favorite'));
-  assert.equal(await page.locator('#grid .bbs-row').count(),count-1);
+  const [count,removed]=await page.evaluate(()=>[filtered.length,presentationId]);await page.evaluate(()=>controller('favorite'));
+  assert.equal(await page.evaluate(()=>filtered.length),count-1);
+  assert.ok(await page.evaluate(id=>!filtered.some(g=>g.id===id),removed),'removed game leaves Favorites');
   assert.equal(await page.evaluate(()=>focusableControl(document.activeElement)),true,'favorite removal restores visible focus');
   await page.evaluate(()=>{abbotsfordOpenSection(0);sort='favorites';update();persist()});
   assert.equal(await page.evaluate(()=>filtered[0].favorite),true);
@@ -131,6 +138,17 @@ const fixture=Array.from({length:1200},(_,i)=>({id:'bbs'+i,title:(i%7?'Game ':'R
   await page.evaluate(()=>{document.body.classList.remove('input-compact');document.body.style.removeProperty('--visible-height');games=[];rebuildGenres();update();abbotsfordFocus()});
   assert.equal(await page.evaluate(()=>focusableControl(document.activeElement)),true,'empty library has category focus');
   assert.equal(await page.locator('#abbotsford-footer [data-game-action]:enabled').count(),0);
+  await page.evaluate(()=>{
+   games=fixtureDb;rebuildGenres();
+   applyAppearanceValues(builtinAppearancePresets.find(p=>p.name==='Title Commander').values);
+   cambridgeOpen('all','games');controller('right');
+  });
+  assert.equal(await page.evaluate(()=>topDialog()?.id),'sendai-gallery');
+  await page.evaluate(()=>{controller('back');controller('left')});
+  assert.equal(await page.locator('[data-cmd=activate]').innerText().then(t=>t.endsWith('Titles')),true);
+  await page.locator('[data-cmd=activate]').click();
+  assert.equal(await page.evaluate(()=>cambridgePane),'games');
+  assert.equal(await page.evaluate(()=>palette),'commander');
   assert.deepEqual(errors,[]);console.log('PASS aBBotSford: 1200 games, search, category memory, details artwork, launch, favorite removal, persistence, settings isolation, keyboard and responsive sizes');
  }finally{await browser.close();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e);process.exitCode=1});

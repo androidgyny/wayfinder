@@ -1,0 +1,104 @@
+/* Taipei */
+body[data-presentation=taipei] .taipei-stage{position:relative;height:100%;padding:0 0 6vh;gap:clamp(6px,2.1vh,20px);touch-action:pan-y;user-select:none}
+body[data-presentation=taipei] .taipei-art{width:min(36vw,53vh);cursor:pointer}
+body[data-presentation=taipei][data-dawn-motion=on] .taipei-art{animation:dawn-float 7s ease-in-out infinite}
+@keyframes dawn-float{50%{transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){body[data-presentation=taipei][data-dawn-motion=on] .taipei-art{animation:none}}
+body[data-presentation=taipei] #main #grid .taipei-title{font-size:min(5.4vw,8.3vh);text-decoration:none}
+.dawn-count{font:650 clamp(11px,1.2vw,18px) var(--taipei-font);text-transform:uppercase;letter-spacing:.16em;color:var(--taipei-ink)}
+.dawn-actions,.dawn-neighbors{display:flex;align-items:center;gap:1.4vw;color:var(--taipei-title);font:600 clamp(12px,1.45vw,21px) var(--taipei-font)}
+.dawn-neighbors{position:absolute;bottom:1.4vh;left:3%;right:3%;justify-content:space-between;font-size:clamp(11px,1.25vw,18px)}
+.taipei-stage .dawn-actions button,.taipei-stage .dawn-neighbors button{background:none;color:inherit;border:0;box-shadow:none;font:inherit;padding:5px 10px;min-height:32px}
+.taipei-stage .dawn-neighbors button{width:40%;text-align:left;text-overflow:ellipsis;overflow:hidden;white-space:pre}
+.taipei-stage .dawn-neighbors button:last-child{text-align:right}
+.taipei-stage .dawn-actions .dawn-open{display:flex;align-items:center;gap:9px;max-width:56vw;background:var(--taipei-title);color:var(--taipei-paper);border-radius:40px;padding-right:16px}
+.dawn-open img{width:clamp(22px,4.5vh,40px);aspect-ratio:1;object-fit:cover;border-radius:50%}
+.dawn-open span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-presentation=taipei][data-dawn-immersive=on]{--taipei-header-height:clamp(42px,8.3vh,60px)}
+body[data-presentation=taipei][data-dawn-immersive=on] .topbar #sendai-status{display:flex;align-items:center;gap:10px;white-space:nowrap;font:600 clamp(12px,1.32vw,18px) var(--taipei-font);color:var(--taipei-toolbar-text)}
+body[data-presentation=taipei][data-dawn-immersive=on][data-taipei-level=games] .topbar #sendai-status{color:#fff}
+body[data-presentation=taipei][data-dawn-immersive=on] .brand-sub{display:none}
+body[data-presentation=taipei][data-dawn-immersive=on] .topbar .search{min-width:0}
+#taipei-bar .dawn-pick,#dawn-position,#hongkong-position,#cog-tone{background:none;color:inherit;font:inherit;box-shadow:none;border:0;padding:3px 6px;white-space:nowrap;min-height:26px;touch-action:none}
+#taipei-bar .dawn-pick{font:600 clamp(12px,1.3vw,17px) var(--taipei-font);margin-left:auto;color:var(--taipei-logo)}
+#taipei-bar .taipei-density{margin-left:0}
+
+#taipei-bar{position:relative;isolation:isolate}
+#dawn-illustration{display:none}
+body[data-presentation=taipei][data-dawn-continuity=on] #dawn-illustration{display:block;position:absolute;inset:2px 36%;width:28%;height:calc(100% - 4px);object-fit:contain;opacity:.18;pointer-events:none;z-index:-1}
+body[data-presentation=taipei][data-dawn-captions=selected] #grid .game-title,body[data-presentation=taipei][data-dawn-immersive=on] #taipei-clock{display:none}
+body[data-presentation=taipei][data-dawn-captions] #main #grid .game.presentation-selected{box-shadow:inset 0 0 0 3px var(--taipei-logo),inset 0 0 0 5px #151515!important}
+#dawn-position{flex:1;text-align:left;min-width:0;text-overflow:ellipsis;overflow:hidden;touch-action:none}
+body[data-dawn-captions=all] #dawn-position{flex:0 0 auto}
+.dawn-draw{display:block;width:min(28vw,29vh);aspect-ratio:2/3;object-fit:contain;justify-self:center}
+#kyoto-index[data-dawn-draw]{overflow-y:auto}
+@media(max-width:870px){body[data-presentation=taipei][data-dawn-immersive=on] .brand>span:not(.mark),body[data-presentation=taipei] #taipei-game-status{display:none}}
+@media(max-width:670px){body[data-presentation=taipei][data-dawn-immersive=on] .topbar #sendai-status,.dawn-pick{display:none}}
+/* Hong Kong */
+body[data-presentation=hongkong] .topbar .brand{display:none}
+body[data-presentation=hongkong] #grid{overflow-anchor:none}
+body[data-presentation=hongkong][data-hongkong-view=list] #grid .hongkong-game{border-radius:5px;outline:none!important;box-shadow:none!important}
+body[data-presentation=hongkong][data-hongkong-view=list] #hongkong-art{flex-direction:column;gap:10px;min-height:0}
+#cog-details{color:var(--muted);font:clamp(11px,1.25vw,16px)/1.25 var(--display-font);text-align:center;overflow:hidden;max-height:2.5em}
+body[data-cognate-details=off] #cog-details,#cog-details:empty{display:none}
+body[data-presentation=hongkong][data-hongkong-view=grid] #grid{grid-auto-rows:var(--cog-height,max-content)}
+.cognate-end{visibility:hidden;pointer-events:none}
+body[data-presentation=hongkong][data-hongkong-view=carousel] #grid{scroll-snap-type:none;scroll-padding:0;padding-inline:calc((100% - var(--hk-carousel-width))/2)}
+body[data-presentation=hongkong][data-hongkong-view=carousel] #grid .hongkong-game:not(.presentation-selected){opacity:.7}
+body[data-presentation=hongkong][data-hongkong-view=carousel] .hongkong-card-title{display:none}
+body[data-presentation=hongkong][data-cognate-mono=mono] .hongkong-game:not(.presentation-selected) .cover{filter:grayscale(1)}
+body[data-presentation=hongkong][data-hongkong-pane=tabs][data-input=controller] #grid .game.presentation-selected{background:var(--field);color:var(--text);outline:none!important}
+body[data-presentation=hongkong]:not(.search-active) .hongkong-tab:not(.current) small{display:none}
+body[data-presentation=hongkong] #hongkong-tabs{position:relative;mask-image:linear-gradient(to right,transparent,#000 2%,#000 98%,transparent)}
+#hongkong-footer #hongkong-position,#hongkong-footer #cog-tone{font:inherit;color:var(--text);cursor:pointer}
+@media(max-width:740px){#hongkong-footer #cog-tone{display:none}}
+.shelf-scrub{position:fixed;pointer-events:none;z-index:900;right:2vw;inset-block:8vh;max-width:44vw;min-width:15vw;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:2vw;background:var(--bg);color:var(--text);border-radius:16px;box-shadow:0 4px 30px #0006;text-align:center;font:18px var(--display-font)}
+.shelf-scrub b{font-size:clamp(24px,4vw,70px)}
+.shelf-scrub::after{content:"";position:absolute;right:4px;top:clamp(0px,var(--mark),calc(100% - 24px));background:currentColor;width:4px;height:24px;border-radius:4px}
+
+
+body[data-presentation=hongkong][data-hongkong-view=carousel] #main #hongkong-caption{align-items:center;padding-inline:4vw;text-align:center}
+/* The global h1 tracking can put the last glyph outside the text box.
+   Leave ink room on both sides of the ellipsis boundary in every font. */
+body[data-presentation=taipei] #taipei-bar #taipei-heading{
+ font-family:var(--taipei-font),sans-serif!important;
+ letter-spacing:normal;
+ padding:.08em .22em .08em .1em;
+ margin-inline:-.1em -.08em;
+ line-height:1.16;
+ overflow:hidden;
+ white-space:nowrap;
+ text-overflow:ellipsis
+}
+body[data-presentation=taipei] #main #grid .taipei-title.presentation-selected{text-decoration:none!important}
+body[data-presentation=taipei] #main #grid .taipei-title:focus-visible,
+body[data-input=controller][data-presentation=taipei] #main #grid .taipei-title:focus{text-decoration:underline 2px!important;text-underline-offset:.15em}
+body[data-presentation=taipei] #grid .taipei-stage .dawn-count{color:var(--taipei-title)}
+body[data-presentation=taipei][data-dawn-immersive=on] #taipei-bar{min-height:44px}
+body[data-presentation=taipei][data-dawn-immersive=on] .taipei-stage .dawn-open{line-height:1.25}
+#kyoto-index[data-dawn-draw] div{gap:14px}
+#taipei-hints #dawn-position{color:white;font-weight:650}
+@media(max-width:790px){
+ body[data-presentation=taipei] #taipei-bar :is(.dawn-pick,#dawn-illustration){display:none}
+ #taipei-bar .taipei-density{margin-left:auto}
+}
+
+
+.hongkong-tab.cog-cut:not(:focus):not(.current){visibility:hidden}
+body[data-presentation=hongkong] #main #hongkong-tabs{mask-image:none}
+body[data-presentation=hongkong] #main #hongkong-tabs .current{max-width:min(55vw,460px)}
+body[data-presentation=hongkong][data-hongkong-view=carousel] #grid .hongkong-game:not(.presentation-selected){opacity:.65!important}
+body[data-presentation=taipei] #grid .taipei-stage .dawn-actions button:focus-visible{outline:2px solid var(--taipei-title);outline-offset:3px}
+@media(max-width:740px){body[data-presentation=taipei] .topbar .brand{flex:0 0 auto;width:auto}body[data-presentation=taipei] .topbar .search{margin-left:4px}}
+
+
+body[data-presentation=hongkong][data-hongkong-view=grid] #main #grid{padding:12px 16px;gap:12px;grid-template-columns:repeat(var(--cog-columns,6),var(--cog-width,1fr));justify-content:center}
+body[data-presentation=hongkong][data-hongkong-view=grid] #grid .hongkong-game{align-self:center}
+body[data-presentation=hongkong][data-hongkong-view=grid] #main #grid .search-empty,
+body[data-presentation=hongkong][data-hongkong-view=grid] #main #grid .hongkong-empty{grid-column:1/-1}
+
+@media(max-height:520px){
+ body[data-presentation=taipei] .topbar .brand-sub{display:none}
+ body[data-presentation=taipei] .topbar .brand{height:32px}
+ body[data-presentation=taipei] .topbar .brand .mark{width:30px;height:30px}
+}

@@ -23,11 +23,20 @@ const fixture=Array.from({length:1200},(_,i)=>({id:'g'+i,title:i===0?'Monument V
    await settled();sampling=false;const end=node[prop],id=presentationId;
    if(layout==='vienna'){
     const card=node.querySelector('.presentation-selected').getBoundingClientRect(),row=node.getBoundingClientRect();
-    if(Math.abs(card.left+card.width/2-row.left-row.width/2)>2)throw Error('Vienna shelf lost its center during held navigation');
+    if(Math.abs(card.left-row.left-viennaSize.pad-viennaSize.size-viennaSize.gap)>2)throw Error('Vienna shelf lost its second-slot anchor during held navigation');
    }
    for(let i=0;i<25;i++){controller(backward);await new Promise(r=>setTimeout(r,65))}
-   await settled();native.saveView=original;
-   return {samples,end,id,start:node[prop],saves};
+   await settled();
+   const origin=node[prop],items=libraryShelf(),span=layout==='vienna'?node.clientWidth:node.clientHeight;
+   for(const g of [items.at(-1),items[0]]){
+    librarySelectGame(g);
+    const motion=categoryTrackMotion.get(node);
+    if(!motion||Math.abs(motion.target-node[prop])>span)throw Error(layout+' distant selection traverses too many rows');
+    await settled();
+    if(librarySelectedId()!==g.id)throw Error(layout+' lost distant selection');
+   }
+   native.saveView=original;
+   return {samples,end,id,start:origin,saves};
   },{layout,forward,backward});
   assert.ok(result.end>100);assert.ok(result.start<2,layout+' returns to beginning');
   assert.ok(result.samples.every((x,i,a)=>i===0||x>=a[i-1]-1),layout+' monotonic movement');assert.ok(result.saves<8,layout+' saves coalesced');

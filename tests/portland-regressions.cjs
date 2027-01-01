@@ -5,7 +5,7 @@ const categories=['Action & adventure','Action RPGs','Arcade & reflex','Local mu
 const art='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600"><rect width="400" height="600" fill="#438b81"/><circle cx="200" cy="220" r="130" fill="#efbc63"/></svg>');
 const fixture=Array.from({length:1200},(_,i)=>({id:'p'+i,title:'Game '+String(i).padStart(4,'0')+(i===0?' with a very long title that should stay within its cover':''),genre:categories[i%categories.length],image:art,package:'test.game',favorite:false}));
 (async()=>{
- const browser=await chromium.launch({headless:true,executablePath:process.env.BROWSER_EXECUTABLE,args:['--disable-gpu','--no-zygote']}),errors=[];
+ const browser=await chromium.launch({headless:true,...(process.env.BROWSER_EXECUTABLE?{executablePath:process.env.BROWSER_EXECUTABLE}:{channel:process.env.BROWSER_CHANNEL||(process.platform==='win32'?'msedge':undefined)}),args:['--disable-gpu','--no-zygote']}),errors=[];
  try{
  const page=await browser.newPage({viewport:{width:1097,height:592},hasTouch:true});page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(g=>{if(!localStorage.getItem('auditGames'))localStorage.setItem('auditGames',JSON.stringify(g));window.Portal={view:()=>localStorage.getItem('view')||'{}',saveView:v=>localStorage.setItem('view',v),library:()=>localStorage.getItem('auditGames'),sound:()=>{},hideKeyboard:()=>{},setThemeColor:()=>{},appsPreferences:()=>'[]',launch:id=>window.launched=id,favorite:(id,on)=>{let d=JSON.parse(localStorage.getItem('auditGames'));d.find(g=>g.id===id).favorite=on;localStorage.setItem('auditGames',JSON.stringify(d));return '{"ok":true}'}};},fixture);
@@ -17,6 +17,14 @@ const fixture=Array.from({length:1200},(_,i)=>({id:'p'+i,title:'Game '+String(i)
  assert.equal(await page.evaluate(()=>new Set(portlandScenes.map(s=>portlandMatch(s[1]))).size),47,'unique exact category matches');
  assert.equal(await page.locator('.portland-postcard').count(),6);
  await page.evaluate(()=>portlandOpen(null));
+ assert.ok(await page.evaluate(()=>{
+  // A single search result can reuse the previously selected button.
+  for(const term of ['Game 0011','Game 0022']){
+   query=$('#search').value=term;update();
+   if($('#grid .presentation-selected')?.dataset.id!==filtered[0]?.id)return false
+  }
+  query=$('#search').value='';update();return true
+ }),'selection follows the new cover when a one-result grid is rebound');
  for(const [name,w,h] of [['portal',1097,592],['4x3',789,568],['3x2',888,592],['16x10',947,592],['21x9',1381,568],['compact',640,360],['keyboard',640,220]]){
   await page.setViewportSize({width:w,height:h});
   for(const index of [0,17,1199]){

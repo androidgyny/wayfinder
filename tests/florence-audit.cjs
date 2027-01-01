@@ -34,9 +34,9 @@ const fixture=Array.from({length:60},(_,i)=>({id:'g'+i,title:i===0?'Monument Val
  await page.evaluate(()=>{controller('down');controller('favorite');controller('edit')});assert.ok(await page.locator('#editor').evaluate(d=>d.open));await page.evaluate(()=>cancelEditor());
  await page.evaluate(()=>setPresentation('bend'));assert.equal(await page.locator('#florence-tabs').isVisible(),false);
  await page.evaluate(()=>setPresentation('florence'));assert.equal(await page.locator('#florence-tabs').isVisible(),true);
- await page.setViewportSize({width:1097,height:270});await page.evaluate(()=>{document.body.classList.add('input-compact','search-active');query='unfindable';$('#search').value=query;update();sizePresentation()});await page.waitForTimeout(150);
+ await page.setViewportSize({width:1097,height:270});await page.evaluate(()=>{wayfinderKeyboardChanged(true);document.body.classList.add('search-active');query='unfindable';$('#search').value=query;update();sizePresentation()});await page.waitForTimeout(150);
  assert.ok(await page.locator('.search-empty').evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight}),'empty search stays in keyboard viewport');
- await page.evaluate(()=>{query='';$('#search').value='';document.body.classList.remove('input-compact','search-active');update()});await page.setViewportSize({width:1097,height:592});await page.waitForTimeout(200);
+ await page.evaluate(()=>{query='';$('#search').value='';wayfinderKeyboardChanged(false);document.body.classList.remove('search-active');update()});await page.setViewportSize({width:1097,height:592});await page.waitForTimeout(200);
  await page.evaluate(()=>{showDialog('#settings-dialog');updateAppearancePreview()});
  const preview=await page.locator('.appearance-sample').evaluate(e=>({image:getComputedStyle(e).borderImageSource,shadow:getComputedStyle(e).boxShadow}));assert.ok(preview.image.includes('gallery-frame.svg'));assert.notEqual(preview.shadow,'none');
  await page.evaluate(()=>hideDialog('#settings-dialog'));

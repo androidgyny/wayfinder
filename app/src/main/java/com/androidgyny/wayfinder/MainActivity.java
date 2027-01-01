@@ -26,6 +26,9 @@ import java.util.concurrent.*;
 import java.util.zip.*;
 
 public class MainActivity extends Activity {
+    private static final String COVER_NAME="[a-zA-Z0-9-]+\\.(?i:jpg|png)";
+    private static final String USER_ART="user/"+COVER_NAME;
+    static boolean pngCover(String name){return name.toLowerCase(java.util.Locale.ROOT).endsWith(".png");}
     private static final String ORIGIN="https://appassets.androidplatform.net";
     private static final int COVER=10, EXPORT=11, IMPORT=12, SHORTCUT=13, UNINSTALL=19, FONT=20;
     private volatile LauncherApps.PinItemRequest pendingPin;
@@ -36,23 +39,32 @@ public class MainActivity extends Activity {
     private final ExecutorService artworkLookupWorker=Executors.newSingleThreadExecutor(); private Future<?> artworkLookupTask;
     private CustomFont customFont; private BackdropImage background; private AmbientAudio ambient; private Artwork artwork; private File covers; private String pickingId=""; private boolean ready=false;
     private final Handler directionHandler=new Handler(Looper.getMainLooper()); private String heldDirection; private int heldKey=-1,heldDevice=-1; private long directionStarted;
-    private final Runnable repeatDirection=new Runnable(){public void run(){if(heldDirection==null)return;if(!ready||!hasWindowFocus()||startup.active()){stopDirection();return;}key(heldDirection);directionHandler.postDelayed(this,SystemClock.uptimeMillis()-directionStarted>900?65:110);}};
+    private final Runnable repeatDirection=new Runnable(){public void run(){if(heldDirection==null)return;if(!ready||!hasWindowFocus()||startup.active()){stopDirection();return;}key(heldDirection,true);directionHandler.postDelayed(this,SystemClock.uptimeMillis()-directionStarted>900?65:110);}};
     private void startDirection(String direction,int keyCode,int deviceId){
         // Axis noise and duplicate key/hat reports must not restart the hold delay.
-        if(direction.equals(heldDirection)&&heldDevice==deviceId){heldKey=keyCode;return;}
+        if(direction.equals(heldDirection)&&heldDevice==deviceId){
+            // A duplicate hat event must not erase the key that owns the release.
+            if(keyCode!=-1)heldKey=keyCode;
+            return;
+        }
         stopDirection();heldKey=keyCode;heldDevice=deviceId;heldDirection=direction;directionStarted=SystemClock.uptimeMillis();
         key(direction);directionHandler.postDelayed(repeatDirection,280);
     }
-    private void stopDirection(){directionHandler.removeCallbacks(repeatDirection);heldDirection=null;heldKey=-1;heldDevice=-1;}
+    private void stopDirection(){
+        directionHandler.removeCallbacks(repeatDirection);
+        if(heldDirection!=null&&ready&&web!=null)web.evaluateJavascript("window.tcReleaseDirection?.();window.ulmReleaseDirection?.();window.viennaReleaseDirection?.()",null);
+        heldDirection=null;heldKey=-1;heldDevice=-1;
+    }
     private boolean leftTriggerKey,rightTriggerKey,leftTriggerAxis,rightTriggerAxis;
     private InputManager inputManager;
     private final StickNavigation stickNavigation=new StickNavigation();
-    private void cancelControllerInput(){for(int id:InputDevice.getDeviceIds())stickNavigation.suppress(id);stopDirection();leftTriggerKey=rightTriggerKey=leftTriggerAxis=rightTriggerAxis=false;startupSkipKey=-1;}
+    private void cancelControllerInput(){if(ready&&web!=null)web.evaluateJavascript("window.cancelSendaiBumper?.();window.cancelSendaiEdit?.();window.cancelPageTrigger?.();window.releaseInteractionPress?.()",null);for(int id:InputDevice.getDeviceIds())stickNavigation.suppress(id);stopDirection();leftTriggerKey=rightTriggerKey=leftTriggerAxis=rightTriggerAxis=false;startupSkipKey=-1;}
     private final InputManager.InputDeviceListener inputDevices=new InputManager.InputDeviceListener(){
         public void onInputDeviceAdded(int id){}
         public void onInputDeviceChanged(int id){}
         public void onInputDeviceRemoved(int id){cancelControllerInput();}
     };
+    private volatile float effectsGain=1f;
     private SoundPool sounds; private final Map<String,Integer> soundIds=new ConcurrentHashMap<>(); private final Set<Integer> loadedSounds=ConcurrentHashMap.newKeySet();
     private volatile boolean restoreBusy; private JSONArray pendingCategoryArtwork; private JSONArray pendingCategoryOrder; private JSONArray pendingAppPreferences; private JSONArray pendingAppSections; private JSONArray pendingImport; private File pendingDir;
     private final AppIconPacks appIconPacks=new AppIconPacks(this);
@@ -70,7 +82,31 @@ public class MainActivity extends Activity {
         sounds=new SoundPool.Builder().setMaxStreams(3).setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()).build();
         sounds.setOnLoadCompleteListener((pool,id,status)->{if(status==0)loadedSounds.add(id);else Log.w("WayfinderSound","Could not load sound "+id);});
         for(String name:new String[]{"move","select","back","page","launch"})try(AssetFileDescriptor fd=getAssets().openFd("sounds/"+name+(name.equals("launch")?".wav":".ogg"))){soundIds.put(name,sounds.load(fd,1));}catch(IOException e){Log.w("WayfinderSound","Could not load "+name,e);}
-        web=new WebView(this);web.setSoundEffectsEnabled(false);web.setBackgroundColor(Color.rgb(17,22,21));android.widget.FrameLayout root=new android.widget.FrameLayout(this);root.addView(web,new android.widget.FrameLayout.LayoutParams(-1,-1));setContentView(root);startup=new StartupVideo(this,root);ambient=new AmbientAudio(this,()->startup.active(),this::notice);
+        for(String scheme:new String[]{"durango-","checkout-","aperture-","detent-","harbor-","signal-","press-","glide-","pebble-","prism-","felt-","dial-","pop-","carbon-","pointer-","ripple-","vellum-","chime-","sonar-"})for(String cue:new String[]{"move","select","back","page","launch","category"}){
+            if("category".equals(cue)&&!"press-".equals(scheme)&&!"glide-".equals(scheme))continue;
+            String name=scheme+cue;
+            try(AssetFileDescriptor fd=getAssets().openFd("sounds/"+name+".wav")){
+                soundIds.put(name,sounds.load(fd,1));
+            }catch(IOException e){Log.w("WayfinderSound","Could not load "+name,e);}
+        }
+        web=new WebView(this);web.setSoundEffectsEnabled(false);web.setHapticFeedbackEnabled(false);web.setBackgroundColor(Color.rgb(17,22,21));android.widget.FrameLayout root=new android.widget.FrameLayout(this);root.addView(web,new android.widget.FrameLayout.LayoutParams(-1,-1));if(Build.VERSION.SDK_INT>=35){
+            // Android 15 lays the window out behind system bars. Inset only the
+            // library so the startup overlay can still cover the whole window.
+            root.setBackgroundColor(Color.rgb(17,22,21));
+            WebView libraryView=web;
+            root.setOnApplyWindowInsetsListener((view,insets)->{
+                int types=WindowInsets.Type.displayCutout()|WindowInsets.Type.ime();
+                if(!sendaiFullscreen)types|=WindowInsets.Type.systemBars();
+                android.graphics.Insets safe=insets.getInsets(types);
+                android.widget.FrameLayout.LayoutParams lp=(android.widget.FrameLayout.LayoutParams)libraryView.getLayoutParams();
+                if(lp.leftMargin!=safe.left||lp.topMargin!=safe.top||lp.rightMargin!=safe.right||lp.bottomMargin!=safe.bottom){
+                    lp.setMargins(safe.left,safe.top,safe.right,safe.bottom);
+                    libraryView.setLayoutParams(lp);
+                }
+                return WindowInsets.CONSUMED;
+            });
+        }
+        setContentView(root);startup=new StartupVideo(this,root);ambient=new AmbientAudio(this,()->startup.active(),this::notice);
         WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setAllowFileAccessFromFileURLs(false);s.setAllowUniversalAccessFromFileURLs(false);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);s.setSupportMultipleWindows(false);s.setMediaPlaybackRequiresUserGesture(true);
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);web.addJavascriptInterface(new Bridge(),"Portal");
         root.getViewTreeObserver().addOnGlobalLayoutListener(()->{
@@ -95,7 +131,17 @@ public class MainActivity extends Activity {
                     if(path.startsWith("/background/"))return background.response(path.substring(12));
                     if(path.startsWith("/art-preview/"))return response("image/jpeg",artwork.preview(path.substring(13)),200);
                     if(path.equals("/art-remote/"))return response("image/jpeg",artwork.remote(u.getQueryParameter("url")),200);
-                    if(path.startsWith("/user/")){String n=path.substring(6);if(!n.matches("[a-zA-Z0-9-]+\\.jpg"))throw new IOException();return new WebResourceResponse("image/jpeg",null,new FileInputStream(new File(covers,n)));}
+                    if(path.startsWith("/user/")){
+                        String n=path.substring(6);
+                        if(!n.matches(COVER_NAME))throw new IOException();
+                        File cover=new File(covers,n);
+                        String coverType=pngCover(n)?"image/png":"image/jpeg";
+                        if("list".equals(u.getQueryParameter("size"))){
+                            byte[] small=listCovers.get(cover);
+                            if(small!=null)return response(coverType,small,200);
+                        }
+                        return new WebResourceResponse(coverType,null,new FileInputStream(cover));
+                    }
                     if(path.startsWith("/art-icon/")){String pkg=path.substring(10);if(!pkg.matches("[a-zA-Z0-9_.]+"))throw new IOException();return response("image/png",icon(pkg,512),200);}
                     if(path.startsWith("/app-icon/")){String pkg=path.substring(10);if(!pkg.matches("[a-zA-Z0-9_.]+"))throw new IOException();byte[] packed=null;try{String name=r.getUrl().getQueryParameter("drawable");packed=name==null?appIconPacks.icon(r.getUrl().getQueryParameter("pack"),pkg):appIconPacks.named(r.getUrl().getQueryParameter("pack"),name);}catch(Exception ignored){}if(packed==null&&"1".equals(r.getUrl().getQueryParameter("preview")))return response("text/plain",new byte[0],404);return response("image/png",packed==null?icon(pkg):packed,200);}
                     if(path.startsWith("/icon/")){String pkg=path.substring(6);if(!pkg.matches("[a-zA-Z0-9_.]+"))throw new IOException();return response("image/png",icon(pkg),200);}
@@ -109,7 +155,8 @@ public class MainActivity extends Activity {
         });web.loadUrl(ORIGIN+"/index.html");startup.initial();receivePinnedShortcut(state!=null&&state.containsKey("pinIntent")?(Intent)state.getParcelable("pinIntent"):getIntent());
     }
     @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);receivePinnedShortcut(intent);}
-    void focusStartupGame(){if(web!=null)web.post(()->{if(web!=null){web.requestFocus();web.evaluateJavascript("window.focusStartupGame&&window.focusStartupGame()",null);}});}
+    void focusStartupGame(){if(web!=null)web.post(()->{if(web!=null){web.requestFocus();web.evaluateJavascript("window.focusStartupGame&&window.focusStartupGame(true)",null);}});}
+    private final ListCovers listCovers=new ListCovers();
     private boolean local(Uri u){return "https".equals(u.getScheme())&&"appassets.androidplatform.net".equals(u.getHost())&&(u.getPort()==-1||u.getPort()==443);}
     private WebResourceResponse response(String mime,byte[] b,int status){return new WebResourceResponse(mime,null,status,status==200?"OK":status==404?"Not Found":"Forbidden",Collections.emptyMap(),new ByteArrayInputStream(b));}
     private byte[] icon(String pkg) throws Exception {return icon(pkg,192);}
@@ -117,9 +164,65 @@ public class MainActivity extends Activity {
     @Override protected void onResume(){super.onResume();if(ambient!=null)ambient.resume();if(web!=null)web.onResume();if(ready){web.evaluateJavascript("window.onNativeResume&&window.onNativeResume()",null);emit("homeStatus",new JSONObject());}}
     @Override protected void onPause(){if(ambient!=null)ambient.leave();cancelControllerInput();if(startup!=null)startup.dismiss();if(web!=null){web.evaluateJavascript("window.onNativePause&&window.onNativePause();window.persist&&window.persist()",null);web.onPause();}leftTriggerKey=rightTriggerKey=leftTriggerAxis=rightTriggerAxis=false;super.onPause();}
     @Override protected void onDestroy(){cancelControllerInput();if(inputManager!=null)inputManager.unregisterInputDeviceListener(inputDevices);if(ambient!=null)ambient.destroy();if(startup!=null)startup.dismiss();if(web!=null){web.removeJavascriptInterface("Portal");web.destroy();web=null;}if(sounds!=null){sounds.release();sounds=null;}if(artworkBrowser!=null)artworkBrowser.dismiss();artworkWorker.shutdownNow();artworkLookupWorker.shutdownNow();worker.shutdown();aiWorker.shutdownNow();gemini.cancelAll();aiSnapshots.clear();db.close();super.onDestroy();}
-    @Override public void onBackPressed(){if(startup.active()){startup.finishPlayback();return;}web.evaluateJavascript("window.nativeBack&&window.nativeBack()",value->{if(!"true".equals(value))moveTaskToBack(true);});}
-    private void key(String key){web.evaluateJavascript("window.controller&&window.controller("+JSONObject.quote(key)+")",null);}
-    @Override public boolean dispatchTouchEvent(MotionEvent e){if(startup!=null&&(startup.active()||startupTouch)){startupTouch=true;if(e.getActionMasked()==MotionEvent.ACTION_UP||e.getActionMasked()==MotionEvent.ACTION_CANCEL){startup.finishPlayback();startupTouch=false;}return true;}return super.dispatchTouchEvent(e);}
+    private volatile int batteryStatus=BatteryManager.BATTERY_STATUS_UNKNOWN;
+    private final BroadcastReceiver batteryUpdates=new BroadcastReceiver(){
+        @Override public void onReceive(Context context,Intent intent){
+            batteryStatus=intent.getIntExtra(BatteryManager.EXTRA_STATUS,BatteryManager.BATTERY_STATUS_UNKNOWN);
+            if(ready && web!=null)
+                web.evaluateJavascript("window.refreshImmersiveBattery?.()",null);
+        }
+    };
+    @Override protected void onStart(){
+        super.onStart();
+        registerReceiver(batteryUpdates,new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+    }
+    @Override protected void onStop(){
+        unregisterReceiver(batteryUpdates);
+        super.onStop();
+    }
+    private boolean isHomeLauncher(){
+        Intent home=new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+        ResolveInfo match=getPackageManager().resolveActivity(home,PackageManager.MATCH_DEFAULT_ONLY);
+        return match!=null&&match.activityInfo!=null&&getPackageName().equals(match.activityInfo.packageName);
+    }
+    @Override public void onBackPressed(){if(startup.active()){startup.finishPlayback();return;}web.evaluateJavascript("window.nativeBack&&window.nativeBack()",value->{if(!"true".equals(value)&&!isHomeLauncher())moveTaskToBack(true);});}
+    private boolean sendaiFullscreen;
+    private Integer previousBarsBehavior;
+    private void applySendaiFullscreen(boolean enabled){
+        sendaiFullscreen=enabled;
+        if(Build.VERSION.SDK_INT>=35&&web!=null)web.requestApplyInsets();
+        if(Build.VERSION.SDK_INT>=30){
+            WindowInsetsController bars=getWindow().getInsetsController();
+            if(bars==null)return;
+            if(enabled){
+                // Preserve the window's own behavior across repeated focus changes.
+                if(previousBarsBehavior==null)previousBarsBehavior=bars.getSystemBarsBehavior();
+                bars.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                bars.hide(WindowInsets.Type.systemBars());
+            }else{
+                if(previousBarsBehavior!=null){
+                    bars.setSystemBarsBehavior(previousBarsBehavior);
+                    previousBarsBehavior=null;
+                }
+                bars.show(WindowInsets.Type.systemBars());
+            }
+        }else{
+            View decor=getWindow().getDecorView();
+            int mask=View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY;
+            int flags=decor.getSystemUiVisibility();
+            decor.setSystemUiVisibility(enabled?flags|mask:flags&~mask);
+        }
+    }
+    private void key(String key){key(key,false);}
+    private void key(String key,boolean repeat){web.evaluateJavascript("window.controller&&window.controller("+JSONObject.quote(key)+","+repeat+")",null);}
+    @Override public boolean dispatchTouchEvent(MotionEvent e){
+        if(startup==null||(!startup.active()&&!startupTouch))return super.dispatchTouchEvent(e);
+        // Consume the entire gesture so releasing over the library cannot launch a game.
+        int action=e.getActionMasked();
+        startupTouch=action!=MotionEvent.ACTION_UP&&action!=MotionEvent.ACTION_CANCEL;
+        if(action==MotionEvent.ACTION_UP)startup.finishPlayback();
+        return true;
+    }
     @Override public boolean dispatchKeyEvent(KeyEvent e){int k=e.getKeyCode();String action=null;
         if(k==startupSkipKey){if(e.getAction()==KeyEvent.ACTION_UP)startupSkipKey=-1;return true;}
         if(startup.active()&&k!=KeyEvent.KEYCODE_VOLUME_UP&&k!=KeyEvent.KEYCODE_VOLUME_DOWN&&k!=KeyEvent.KEYCODE_POWER){if(e.getAction()==KeyEvent.ACTION_DOWN){startupSkipKey=k;startup.finishPlayback();}return true;}
@@ -128,15 +231,28 @@ public class MainActivity extends Activity {
         if(k==KeyEvent.KEYCODE_BUTTON_THUMBL)action="apps";else if(k==KeyEvent.KEYCODE_BUTTON_SELECT)action="favorite";else if(k==KeyEvent.KEYCODE_BUTTON_A||k==KeyEvent.KEYCODE_DPAD_CENTER)action="activate";else if(k==KeyEvent.KEYCODE_BUTTON_B)action="back";else if(k==KeyEvent.KEYCODE_BUTTON_X)action="edit";else if(k==KeyEvent.KEYCODE_BUTTON_Y)action="search";else if(k==KeyEvent.KEYCODE_BUTTON_L1)action="genrePrev";else if(k==KeyEvent.KEYCODE_BUTTON_R1)action="genreNext";else if(k==KeyEvent.KEYCODE_BUTTON_START)action="menu";
         else if(k==KeyEvent.KEYCODE_DPAD_UP)action="up";else if(k==KeyEvent.KEYCODE_DPAD_DOWN)action="down";else if(k==KeyEvent.KEYCODE_DPAD_LEFT)action="left";else if(k==KeyEvent.KEYCODE_DPAD_RIGHT)action="right";
         if(action!=null&&ready&&(k==KeyEvent.KEYCODE_DPAD_UP||k==KeyEvent.KEYCODE_DPAD_DOWN||k==KeyEvent.KEYCODE_DPAD_LEFT||k==KeyEvent.KEYCODE_DPAD_RIGHT)){if(e.getAction()==KeyEvent.ACTION_UP){if(k==heldKey&&e.getDeviceId()==heldDevice)stopDirection();}else if(e.getAction()==KeyEvent.ACTION_DOWN&&e.getRepeatCount()==0){stickNavigation.suppress(e.getDeviceId());startDirection(action,k,e.getDeviceId());}return true;}
+        if(ready && ("genreNext".equals(action)||"genrePrev".equals(action))){
+            web.evaluateJavascript("window.sendaiBumper?.("+JSONObject.quote(action)+","+(e.getAction()==KeyEvent.ACTION_DOWN)+","+e.getRepeatCount()+","+e.isCanceled()+","+e.isLongPress()+")",null);
+            return true;
+        }
+        if(ready && "edit".equals(action)){
+            if(e.isLongPress() && e.getAction()==KeyEvent.ACTION_DOWN)web.evaluateJavascript("window.sendaiHoldEdit?.()",null);
+            else if(e.getRepeatCount()==0)web.evaluateJavascript("window.sendaiEditKey?.("+(e.getAction()==KeyEvent.ACTION_DOWN)+","+e.isCanceled()+")",null);
+            return true;
+        }
+        if(ready&&("activate".equals(action)||"favorite".equals(action))&&e.getRepeatCount()==0){
+            String token=e.getDeviceId()+"/"+k;
+            web.evaluateJavascript("window.interactionKey?.("+JSONObject.quote(action)+","+JSONObject.quote(token)+","+(e.getAction()==KeyEvent.ACTION_DOWN)+")",null);
+        }
         if(action!=null&&ready){if(e.getAction()==KeyEvent.ACTION_DOWN&&(action.equals("genrePrev")||action.equals("genreNext")||e.getRepeatCount()==0))key(action);return true;}return super.dispatchKeyEvent(e);
     }
-    @Override public void onWindowFocusChanged(boolean focused){super.onWindowFocusChanged(focused);if(!focused)cancelControllerInput();}
+    @Override public void onWindowFocusChanged(boolean focused){super.onWindowFocusChanged(focused);if(!focused)cancelControllerInput();else if(sendaiFullscreen)applySendaiFullscreen(true);}
     private void trigger(boolean left,boolean down,boolean analog){
         boolean was=left?(leftTriggerKey||leftTriggerAxis):(rightTriggerKey||rightTriggerAxis);
         if(left){if(analog)leftTriggerAxis=down;else leftTriggerKey=down;}
         else{if(analog)rightTriggerAxis=down;else rightTriggerKey=down;}
         boolean pressed=left?(leftTriggerKey||leftTriggerAxis):(rightTriggerKey||rightTriggerAxis);
-        if(ready&&pressed&&!was)key(left?"pageUp":"pageDown");
+        if(ready && pressed!=was)web.evaluateJavascript("window.pageTrigger?.("+(left?-1:1)+","+pressed+")",null);
     }
     @Override public boolean dispatchGenericMotionEvent(MotionEvent e){
         // Handle controller axes before WebView can consume them as browser navigation.
@@ -158,7 +274,7 @@ public class MainActivity extends Activity {
             stickNavigation.observeNeutral(e.getDeviceId(),e.getAxisValue(MotionEvent.AXIS_X),e.getAxisValue(MotionEvent.AXIS_Y));
             direction=Math.abs(x)>Math.abs(y)?(x>0?"right":"left"):(y>0?"down":"up");
         }else direction=stickNavigation.direction(e.getDeviceId(),e.getAxisValue(MotionEvent.AXIS_X),e.getAxisValue(MotionEvent.AXIS_Y));
-        if(direction==null){if(e.getDeviceId()==heldDevice)stopDirection();}
+        if(direction==null){if(heldKey==-1&&e.getDeviceId()==heldDevice)stopDirection();}
         else startDirection(direction,-1,e.getDeviceId());
         return true;
     }
@@ -298,7 +414,7 @@ public class MainActivity extends Activity {
         normalizeRecord(g);
         String id=g.getString("id"),title=g.getString("title"),genre=g.getString("genre"),pkg=g.getString("package"),image=g.getString("image");
         if(!id.matches("[a-zA-Z0-9_-]{1,100}")||title.trim().isEmpty()||title.length()>250||genre.trim().isEmpty()||genre.length()>100||!pkg.matches("[a-zA-Z0-9_.]+"))throw new IOException("Invalid game details");
-        if(!image.matches("art/[0-9]+\\.jpg|user/[a-zA-Z0-9-]+\\.jpg|icon/[a-zA-Z0-9_.]+"))throw new IOException("Invalid cover image");
+        if(!image.matches("art/[0-9]+\\.jpg|"+USER_ART+"|icon/[a-zA-Z0-9_.]+"))throw new IOException("Invalid cover image");
         if(g.has("component")){ComponentName component=ComponentName.unflattenFromString(g.getString("component"));if(component==null||!pkg.equals(component.getPackageName()))throw new IOException("Invalid game target");}
         if(g.has("shortcutId")&&(!g.optString("kind").equals("shortcut")||g.getString("shortcutId").isEmpty()||g.getString("shortcutId").length()>1000))throw new IOException("Invalid pinned shortcut");
         if(g.optString("intentUri").length()>16000)throw new IOException("Shortcut is too long");
@@ -355,7 +471,7 @@ public class MainActivity extends Activity {
                     JSONObject g=records.getJSONObject(i);String image=g.optString("image");boolean valid=false,isIcon=image.startsWith("icon/")||image.startsWith("art-icon/")||g.optBoolean("fallback");
                     try{
                         if(image.startsWith("icon/")||image.startsWith("art-icon/")){getPackageManager().getApplicationIcon(image.substring(image.indexOf('/')+1));valid=true;}
-                        else if(image.matches("user/[a-zA-Z0-9-]+\\.jpg")||image.startsWith("art/")){
+                        else if(image.matches(USER_ART)||image.startsWith("art/")){
                             try(InputStream in=image.startsWith("user/")?new FileInputStream(new File(covers,image.substring(5))):getAssets().open("www/"+image)){
                                 BitmapFactory.Options o=new BitmapFactory.Options();o.inJustDecodeBounds=true;BitmapFactory.decodeStream(in,null,o);valid=o.outWidth>0&&o.outHeight>0;
                             }
@@ -369,6 +485,12 @@ public class MainActivity extends Activity {
                 info.put("lastBackup",getPreferences(0).getLong("lastSuccessfulBackup",0));emit("libraryInfo",info);
             }catch(Exception e){emit("libraryInfo",data("request",request));}
         });}
+        // Serve the fixed CP437 screen locally. WebView network connections stay disabled.
+        @JavascriptInterface public String terminalBanner(){
+            try {
+                return android.util.Base64.encodeToString(bytes(getAssets().open("www/wayfinder.ans"),16384),android.util.Base64.NO_WRAP);
+            } catch(IOException e){return "";}
+        }
         @JavascriptInterface public String appVersion(){return BuildConfig.VERSION_NAME;}
         @JavascriptInterface public synchronized void artworkSearch(String session,String pkg){if(artworkLookupTask!=null)artworkLookupTask.cancel(true);artworkLookupTask=artworkLookupWorker.submit(()->{try{JSONObject event=data("session",session);event.put("items",artwork.playImages(pkg));emit("artworkResults",event);}catch(Exception e){JSONObject event=data("session",session);try{event.put("message","No artwork could be retrieved. Try opening the store page or another source.");}catch(Exception ignored){}emit("artworkSearchError",event);}});}
         @JavascriptInterface public void artworkDownload(String session,String url){worker.execute(()->{try{JSONObject event=data("session",session);event.put("image",artwork.importBytes(artwork.download(url,20000000)));emit("artworkImage",event);}catch(Exception e){JSONObject event=data("session",session);try{event.put("message","Could not load that image. Use a direct HTTPS image link, or download it and choose the file.");}catch(Exception ignored){}emit("artworkError",event);}});}
@@ -385,10 +507,58 @@ public class MainActivity extends Activity {
             artworkBrowser=current[0];artworkBrowser.show();
         });}
 
-        @JavascriptInterface public void setThemeColor(String color){if(color!=null&&color.matches("#[0-9a-fA-F]{6}"))runOnUiThread(()->{int value=Color.parseColor(color);getWindow().setStatusBarColor(value);getWindow().setNavigationBarColor(value);if(startup!=null)startup.matchBackground(value);View decor=getWindow().getDecorView();int flags=decor.getSystemUiVisibility(),light=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;boolean bright=(Color.red(value)*.2126+Color.green(value)*.7152+Color.blue(value)*.0722)>152;decor.setSystemUiVisibility(bright?flags|light:flags&~light);});}
+        @JavascriptInterface public void sendaiFullscreen(boolean enabled){
+            runOnUiThread(()->applySendaiFullscreen(enabled));
+        }
+        @JavascriptInterface public boolean batteryCharging(){
+            // Use the same charging state as the system indicator. On some
+            // handhelds isCharging() can disagree while the device is busy.
+            int status=batteryStatus;
+            if(status==BatteryManager.BATTERY_STATUS_CHARGING)return true;
+            if(status==BatteryManager.BATTERY_STATUS_DISCHARGING || status==BatteryManager.BATTERY_STATUS_NOT_CHARGING)return false;
+            BatteryManager battery=getSystemService(BatteryManager.class);
+            return battery!=null && battery.isCharging();
+        }
+        @JavascriptInterface public int batteryPercent(){
+            BatteryManager battery=getSystemService(BatteryManager.class);
+            return battery==null?-1:battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
+        }
+        @JavascriptInterface public void setThemeColor(String color){if(color!=null&&color.matches("#[0-9a-fA-F]{6}"))runOnUiThread(()->{int value=Color.parseColor(color);if(Build.VERSION.SDK_INT>=35&&web!=null&&web.getParent() instanceof View)((View)web.getParent()).setBackgroundColor(value);getWindow().setStatusBarColor(value);getWindow().setNavigationBarColor(value);if(startup!=null)startup.matchBackground(value);View decor=getWindow().getDecorView();int flags=decor.getSystemUiVisibility(),light=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;boolean bright=(Color.red(value)*.2126+Color.green(value)*.7152+Color.blue(value)*.0722)>152;decor.setSystemUiVisibility(bright?flags|light:flags&~light);});}
 
 
-        @JavascriptInterface public int sound(String name){Integer id=soundIds.get(name);SoundPool pool=sounds;if(pool==null||id==null||!loadedSounds.contains(id))return 0;return pool.play(id,name.equals("move")?.22f:.35f,name.equals("move")?.22f:.35f,1,0,1f);}
+        @JavascriptInterface public void setEffectsVolume(int percent){
+            effectsGain=Math.max(0,Math.min(100,percent))/100f;
+        }
+        @JavascriptInterface public int navigationSound(String name,double rate){
+            if(!("move".equals(name)||"page".equals(name))||!(rate>=.8&&rate<=1.2))return 0;
+            return playCue(name,(float)rate);
+        }
+        @JavascriptInterface public int sendaiSound(String name){
+            Integer id=soundIds.get(name);
+            SoundPool pool=sounds;
+            if(pool==null||id==null||!loadedSounds.contains(id))return 0;
+            float level=effectsGain*("move".equals(name)?.095f:.16f);
+            return pool.play(id,level,level,1,0,"back".equals(name)?.90f:1.06f);
+        }
+        private int playCue(String name,float rate){
+            Integer id=soundIds.get(name);SoundPool pool=sounds;
+            if(pool==null||id==null||!loadedSounds.contains(id))return 0;
+            float level=effectsGain*(("move".equals(name)||name.endsWith("-move"))?.22f:.35f);
+            return pool.play(id,level,level,1,0,rate);
+        }
+        @JavascriptInterface public int sound(String name){
+            if("saved".equals(name)||"removed".equals(name)){
+                SoundPool pool=sounds;Integer sample=soundIds.get("select");
+                if(pool==null||sample==null||!loadedSounds.contains(sample))return 0;
+                boolean add="saved".equals(name);
+                int stream=pool.play(sample,.24f*effectsGain,.24f*effectsGain,1,0,add?.90f:1.20f);
+                directionHandler.postDelayed(()->{
+                    if(sounds==pool&&hasWindowFocus())pool.play(sample,.19f*effectsGain,.19f*effectsGain,1,0,add?1.20f:.90f);
+                },45);
+                return stream;
+            }
+            return playCue(name,1f);
+        }
 
         @JavascriptInterface public void iconPackCatalog(String pack,String token){worker.execute(()->{JSONObject result=data("token",token);try{result.put("icons",appIconPacks.catalog(pack));}catch(Exception e){try{result.put("error","Could not read this pack’s icon catalog.");}catch(Exception ignored){}}emit("iconPackCatalog",result);});}
         @JavascriptInterface public void iconPacks(){worker.execute(()->emit("iconPacks",data("packs",appIconPacks.installed())));}
@@ -397,6 +567,9 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String saveAppSections(String raw){try{storeAppSections(new JSONArray(raw));return result(true,"Saved");}catch(Exception e){return result(false,e.getMessage());}}
         @JavascriptInterface public String reorderApps(String raw){try{synchronized(MainActivity.this){JSONArray ids=new JSONArray(raw),list=appPreferences();Map<String,JSONObject> pins=new HashMap<>();for(int i=0;i<list.length();i++){JSONObject a=list.getJSONObject(i);if(a.optBoolean("pinned"))pins.put(a.getString("package"),a);}if(ids.length()!=pins.size())throw new IOException("Pinned apps changed; try again");for(int i=0;i<ids.length();i++){JSONObject a=pins.remove(ids.getString(i));if(a==null)throw new IOException("Invalid pinned order");a.put("order",i);}if(!getPreferences(0).edit().putString("apps",list.toString()).commit())throw new IOException("Could not save order");return result(true,"Saved");}}catch(Exception e){return result(false,e.getMessage());}}
         @JavascriptInterface public String saveApp(String raw){try{storeAppPreference(obj(raw));return result(true,"Saved");}catch(Exception e){return result(false,e.getMessage());}}
+        @JavascriptInterface public void pinTick(){
+            runOnUiThread(()->{if(web!=null&&web.hasWindowFocus())web.getRootView().performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK);});
+        }
         @JavascriptInterface public void drawerApps(){worker.execute(()->{try{JSONArray list=new JSONArray();Set<String> seen=new HashSet<>();PackageManager pm=getPackageManager();
             for(ResolveInfo r:pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),0)){if(r.activityInfo==null||!r.activityInfo.exported)continue;String pkg=r.activityInfo.packageName;if(pkg.equals(getPackageName())||!seen.add(pkg))continue;
                 JSONObject a=data("package",pkg);a.put("title",r.loadLabel(pm).toString());a.put("isGame",r.activityInfo.applicationInfo.category==ApplicationInfo.CATEGORY_GAME);list.put(a);}
@@ -405,7 +578,7 @@ public class MainActivity extends Activity {
             JSONObject a=data("package",pkg);JSONArray list=appPreferences();for(int i=0;i<list.length();i++)if(list.getJSONObject(i).getString("package").equals(pkg))a=list.getJSONObject(i);a.put("lastUsed",System.currentTimeMillis());storeAppPreference(a);emit("appLaunched",data("package",pkg));
         }catch(Exception e){notice("Could not open app: "+e.getMessage());}});}
         @JavascriptInterface public void appInfo(String pkg){runOnUiThread(()->{try{if(!pkg.matches("[a-zA-Z0-9_.]+"))return;startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+pkg)));}catch(Exception e){notice("App info is unavailable");}});}
-        @JavascriptInterface public boolean isDefaultLauncher(){Intent home=new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);ResolveInfo match=getPackageManager().resolveActivity(home,PackageManager.MATCH_DEFAULT_ONLY);return match!=null&&match.activityInfo!=null&&getPackageName().equals(match.activityInfo.packageName);}
+        @JavascriptInterface public boolean isDefaultLauncher(){return isHomeLauncher();}
         @JavascriptInterface public void chooseDefaultLauncher(){runOnUiThread(()->{
             try{if(Build.VERSION.SDK_INT>=29){android.app.role.RoleManager role=getSystemService(android.app.role.RoleManager.class);if(role!=null&&role.isRoleAvailable(android.app.role.RoleManager.ROLE_HOME)&&!role.isRoleHeld(android.app.role.RoleManager.ROLE_HOME)){startActivityForResult(role.createRequestRoleIntent(android.app.role.RoleManager.ROLE_HOME),15);return;}}startActivity(new Intent(android.provider.Settings.ACTION_HOME_SETTINGS));}
             catch(Exception e){try{startActivity(new Intent(android.provider.Settings.ACTION_HOME_SETTINGS));}catch(Exception ignored){notice("Open Android Settings to choose your default home app");}}
@@ -513,7 +686,7 @@ public class MainActivity extends Activity {
         emit("backupCompleted",data("ok",true));
         notice("Backup saved, including your edits and cover artwork");
     }
-    private void importZip(Uri uri){if(restoreBusy){notice("Finish or cancel the current restore first");return;}restoreBusy=true;notice("Checking backup…");File stage=new File(getCacheDir(),"restore-"+UUID.randomUUID());stage.mkdirs();try(ZipInputStream zip=new ZipInputStream(getContentResolver().openInputStream(uri))){JSONArray records=null,apps=null,sections=null,order=null,categoryArt=new JSONArray();ZipEntry entry;int total=0;Set<String> names=new HashSet<>();while((entry=zip.getNextEntry())!=null){String name=entry.getName();if(entry.isDirectory())continue;if(!names.add(name))throw new IOException("Duplicate backup entry");if(!name.equals("library.json")&&!name.matches("user/[a-zA-Z0-9-]+\\.jpg"))throw new IOException("Unexpected backup file");ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buf=new byte[32768];int n,count=0;while((n=zip.read(buf))!=-1){count+=n;total+=n;if(count>16000000||total>512000000)throw new IOException("Backup exceeds size limit");out.write(buf,0,n);}if(name.equals("library.json")){JSONObject backup=obj(out.toString("UTF-8"));int version=backup.optInt("version");if(!backup.optString("format").equals("portal-library")||(version!=1&&version!=2&&version!=3))throw new IOException("Unsupported backup format");records=backup.getJSONArray("games");apps=backup.optJSONArray("apps");sections=backup.optJSONArray("appSections");if(backup.has("categoryArtwork"))categoryArt=backup.getJSONArray("categoryArtwork");if(backup.has("categoryOrder")){order=backup.getJSONArray("categoryOrder");validateCategoryOrder(order);}if(version>=2&&apps==null)throw new IOException("Missing app preferences");if(version>=3&&sections==null)throw new IOException("Missing app sections");}else{File imageFile=new File(stage,name.substring(5));try(FileOutputStream f=new FileOutputStream(imageFile)){out.writeTo(f);}BitmapFactory.Options imageBounds=new BitmapFactory.Options();imageBounds.inJustDecodeBounds=true;BitmapFactory.decodeFile(imageFile.getPath(),imageBounds);if(imageBounds.outWidth<=0||imageBounds.outHeight<=0)throw new IOException("Backup contains unreadable artwork");}}
+    private void importZip(Uri uri){if(restoreBusy){notice("Finish or cancel the current restore first");return;}restoreBusy=true;notice("Checking backup…");File stage=new File(getCacheDir(),"restore-"+UUID.randomUUID());stage.mkdirs();try(ZipInputStream zip=new ZipInputStream(getContentResolver().openInputStream(uri))){JSONArray records=null,apps=null,sections=null,order=null,categoryArt=new JSONArray();ZipEntry entry;int total=0;Set<String> names=new HashSet<>();while((entry=zip.getNextEntry())!=null){String name=entry.getName();if(entry.isDirectory())continue;if(!names.add(name))throw new IOException("Duplicate backup entry");if(!name.equals("library.json")&&!name.matches(USER_ART))throw new IOException("Unexpected backup file");ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buf=new byte[32768];int n,count=0;while((n=zip.read(buf))!=-1){count+=n;total+=n;if(count>16000000||total>512000000)throw new IOException("Backup exceeds size limit");out.write(buf,0,n);}if(name.equals("library.json")){JSONObject backup=obj(out.toString("UTF-8"));int version=backup.optInt("version");if(!backup.optString("format").equals("portal-library")||(version!=1&&version!=2&&version!=3))throw new IOException("Unsupported backup format");records=backup.getJSONArray("games");apps=backup.optJSONArray("apps");sections=backup.optJSONArray("appSections");if(backup.has("categoryArtwork"))categoryArt=backup.getJSONArray("categoryArtwork");if(backup.has("categoryOrder")){order=backup.getJSONArray("categoryOrder");validateCategoryOrder(order);}if(version>=2&&apps==null)throw new IOException("Missing app preferences");if(version>=3&&sections==null)throw new IOException("Missing app sections");}else{File imageFile=new File(stage,name.substring(5));try(FileOutputStream f=new FileOutputStream(imageFile)){out.writeTo(f);}BitmapFactory.Options imageBounds=new BitmapFactory.Options();imageBounds.inJustDecodeBounds=true;BitmapFactory.decodeFile(imageFile.getPath(),imageBounds);if(imageBounds.outWidth<=0||imageBounds.outHeight<=0)throw new IOException("Backup contains unreadable artwork");}}
         if(records==null||records.length()>20000)throw new IOException("No valid library in backup");Set<String> ids=new HashSet<>();for(int i=0;i<records.length();i++){JSONObject g=records.getJSONObject(i);validate(g);if(!ids.add(g.getString("id")))throw new IOException("Duplicate game ID");String image=g.getString("image");if(image.startsWith("user/")&&!new File(stage,image.substring(5)).isFile())throw new IOException("Missing custom cover");if(image.startsWith("art/"))try(InputStream in=getAssets().open("www/"+image)){} }
         if(sections!=null)validateAppSections(sections);if(apps!=null){validateAppPreferences(apps,sections==null?customAppSections():sections);for(int i=0;i<apps.length();i++){String image=apps.getJSONObject(i).optString("image");if(!image.isEmpty()&&!new File(stage,image.substring(5)).isFile())throw new IOException("Missing custom app icon");}}
         validateCategoryArtwork(categoryArt,stage);pendingCategoryArtwork=categoryArt;pendingCategoryOrder=order;pendingAppPreferences=apps;pendingAppSections=sections;pendingImport=records;pendingDir=stage;final int count=records.length();runOnUiThread(()->{if(isFinishing()||isDestroyed()){clearStage();return;}new AlertDialog.Builder(this).setTitle("Restore library?").setMessage("Replace this library with the "+count+" games in the backup? "+(pendingAppPreferences!=null?"App pins, sections, appearance and app history will also be restored. ":"")+"Your installed games and their save data are not changed.").setNegativeButton("Cancel",(d,w)->clearStage()).setOnCancelListener(d->clearStage()).setPositiveButton("Restore",(d,w)->worker.execute(this::completeRestore)).show();});
@@ -538,7 +711,7 @@ public class MainActivity extends Activity {
                     if(next==null){
                         File source=new File(pendingDir,image.substring(5)),existing=new File(covers,image.substring(5));
                         if(existing.isFile()&&existing.length()==source.length()&&java.security.MessageDigest.isEqual(fileDigest(existing),fileDigest(source)))next=image;
-                        else{File destination=new File(covers,UUID.randomUUID()+".jpg");created.add(destination);
+                        else{File destination=new File(covers,UUID.randomUUID()+(pngCover(image)?".png":".jpg"));created.add(destination);
                             Files.copy(source.toPath(),destination.toPath());next="user/"+destination.getName();}
                         remapped.put(image,next);
                     }
@@ -561,7 +734,7 @@ public class MainActivity extends Activity {
         if(list.length()>20000)throw new IOException("Too many category illustrations");Set<String> names=new HashSet<>();
         for(int i=0;i<list.length();i++){JSONObject art=list.getJSONObject(i);String name=art.getString("name"),image=art.getString("image");
             if(name.trim().isEmpty()||name.length()>100||!names.add(name))throw new IOException("Invalid category illustration");
-            if(image.matches("user/[a-zA-Z0-9-]+\\.jpg")){if(!new File(directory,image.substring(5)).isFile())throw new IOException("Missing category illustration");}
+            if(image.matches(USER_ART)){if(!new File(directory,image.substring(5)).isFile())throw new IOException("Missing category illustration");}
             else if(!image.equals("covers")){if(!image.matches("[a-z-]{1,50}"))throw new IOException("Invalid category illustration");try(InputStream in=getAssets().open("www/portland/"+image+".webp")){} }
         }
     }
@@ -590,7 +763,7 @@ public class MainActivity extends Activity {
         if(list.length()>20000)throw new IOException("Too many app preferences");Set<String> seen=new HashSet<>();
         for(int i=0;i<list.length();i++){JSONObject a=list.getJSONObject(i);String pkg=a.getString("package"),image=a.optString("image");
             if(a.has("packIcon")){JSONObject chosen=a.getJSONObject("packIcon");if(!chosen.optString("pack").matches("[a-zA-Z0-9_.]+")||!chosen.optString("name").matches("[a-zA-Z0-9_]+"))throw new IOException("Invalid pack icon");}
-            if(!pkg.matches("[a-zA-Z0-9_.]+")||!seen.add(pkg)||a.optString("title").length()>250||(!image.isEmpty()&&!image.matches("user/[a-zA-Z0-9-]+\\.jpg")))throw new IOException("Invalid app appearance");
+            if(!pkg.matches("[a-zA-Z0-9_.]+")||!seen.add(pkg)||a.optString("title").length()>250||(!image.isEmpty()&&!image.matches(USER_ART)))throw new IOException("Invalid app appearance");
             if(!allowedSections.contains(a.optString("section","auto")))throw new IOException("Invalid app section");
             if(!Arrays.asList("auto","app","game").contains(a.optString("classification","auto")))throw new IOException("Invalid app classification");
         }

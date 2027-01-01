@@ -1,12 +1,13 @@
 /* Original geometric treatments: one unmodified portrait cover, no theme artwork. */
 .showcase-part{display:none}
+body[data-palette=printnight]:not([data-presentation=abbotsford]){--bg:#21211e;--panel:#292923;--field:#34332d;--hover:#454136;--line:#706856;--text:#fff3d7;--muted:#cdc3a9;--accent:#ff8041;--accent-soft:#68351e;--accent-ink:#201e18;--glow:#ff804133;color-scheme:dark}
 body[data-palette=print]:not([data-presentation=abbotsford]){--bg:#f4efdf;--panel:#f4efdf;--field:#fffbee;--hover:#e5ddca;--line:#b0a791;--text:#171710;--muted:#635e50;--accent:#9d320a;--accent-soft:#f07a32;--accent-ink:#fffbee;--glow:#b4461522;color-scheme:light}
 body[data-palette=enamel]:not([data-presentation=abbotsford]){--bg:#17211f;--panel:#25332d;--field:#1a2721;--hover:#344c3c;--line:#738576;--text:#eef3e9;--muted:#b4c4b5;--accent:#b3dfa9;--accent-soft:#365d42;--accent-ink:#142719;--glow:#a8dfa533;color-scheme:dark}
 body:is([data-presentation=milan],[data-presentation=bellevue]){overflow:hidden}
 body:is([data-presentation=milan],[data-presentation=bellevue]) :is(#sidebar,#scrim,.brand-sub,.mark,#menu){display:none!important}
 body:is([data-presentation=milan],[data-presentation=bellevue]) .topbar{position:relative;height:58px;padding:0 28px;gap:20px;background:transparent;border:0;backdrop-filter:none}
 body:is([data-presentation=milan],[data-presentation=bellevue]) .brand{font:700 18px/1 WayfinderClean,sans-serif;letter-spacing:5px;min-width:0;flex:1}
-body:is([data-presentation=milan],[data-presentation=bellevue]) .brand>span:last-child{display:block}
+body:is([data-presentation=milan],[data-presentation=bellevue]) .brand>.mark+span{display:block}
 body:is([data-presentation=milan],[data-presentation=bellevue]) .app-actions{flex:none}
 body:is([data-presentation=milan],[data-presentation=bellevue]) .app-actions button{height:36px;min-height:36px;background:transparent;color:var(--text);border:1px solid var(--line);box-shadow:none;border-radius:4px}
 body:is([data-presentation=milan],[data-presentation=bellevue]) #settings-button{display:flex;align-items:center;justify-content:center;padding:6px;width:36px}
@@ -31,7 +32,7 @@ body:is([data-presentation=milan],[data-presentation=bellevue]) #showcase-art{gr
 #showcase-cover{display:block;box-sizing:border-box;object-fit:contain;background:var(--field);border:0 solid var(--text);border-radius:var(--art-radius,0);max-width:100%;max-height:100%}
 body[data-art-fit=cover] #showcase-cover{object-fit:cover}
 body[data-cover-border=hairline] #showcase-cover{border-width:1px}
-body[data-cover-border=matte] #showcase-cover{border-width:8px;border-color:var(--field)}
+body[data-cover-border=matte] #showcase-cover{border-width:9px 6px;border-color:var(--field)}
 body:is([data-presentation=milan],[data-presentation=bellevue]) #showcase-caption{grid-column:2;grid-row:3;text-align:center;align-self:center;overflow:hidden}
 #showcase-title{font:var(--game-title-weight,500) 16px/1.2 var(--display-font);color:inherit;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:0}
 body:is([data-presentation=milan],[data-presentation=bellevue]) #showcase-footer{grid-column:1/-1;grid-row:4;display:flex;align-items:center;gap:18px;border-top:1px solid var(--line);z-index:3}
@@ -42,6 +43,10 @@ body:is([data-presentation=milan],[data-presentation=bellevue]) #showcase-footer
 .showcase-page{background:none;color:inherit;font:24px WayfinderClean,sans-serif;min-width:28px;padding:0}
 #showcase-position{font:12px WayfinderClean,sans-serif;white-space:nowrap;min-width:42px;text-align:right}
 body:is([data-presentation=milan],[data-presentation=bellevue]) #grid.search-empty-grid{display:flex;flex-direction:column;overflow:auto}
+body:is([data-presentation=milan],[data-presentation=bellevue]) #main #grid:has(.showcase-empty){
+ grid-template-rows:minmax(0,1fr);padding-block:6px;overflow:auto
+}
+.showcase-empty:has(.first-game-action){justify-self:center;margin:0}
 .showcase-empty{grid-area:1/1/-1/-1;align-self:center;color:inherit;font-size:16px}
 .showcase-tab small{font:11px WayfinderClean,sans-serif;margin-left:8px}
 .showcase-tab-count{display:none}
@@ -214,12 +219,6 @@ body[data-presentation=bellevue][data-palette=enamel] #grid .search-empty button
  body.input-compact[data-presentation=bellevue] .showcase-tab.current{height:44px;padding-top:3px;padding-bottom:3px}
 }
 
-body[data-presentation=milan] .milan-category-text{display:inline-block;white-space:nowrap;padding-right:3px}
-body[data-presentation=milan] #showcase-category.milan-marquee{text-overflow:clip}
-body[data-presentation=milan] .milan-marquee .milan-category-text{animation:milan-category-scroll var(--milan-duration) linear infinite alternate}
-@keyframes milan-category-scroll{0%,15%{transform:translateX(0)}85%,100%{transform:translateX(var(--milan-travel))}}
-body.flourishes-paused .milan-category-text{animation-play-state:paused!important}
-@media(prefers-reduced-motion:reduce){body[data-presentation=milan] .milan-marquee .milan-category-text{animation:none;display:inline}body[data-presentation=milan] #showcase-category.milan-marquee{text-overflow:ellipsis}}
 
 body[data-presentation=bellevue] .bellevue-category-text{display:inline-block;white-space:nowrap;padding-right:3px}
 body[data-presentation=bellevue] .showcase-tab.current.bellevue-marquee .showcase-tab-label{text-overflow:clip}
@@ -227,3 +226,65 @@ body[data-presentation=bellevue] .current.bellevue-marquee .bellevue-category-te
 @keyframes bellevue-category-scroll{0%,15%{transform:translateX(0)}85%,100%{transform:translateX(var(--bellevue-travel))}}
 body.flourishes-paused .bellevue-category-text{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){body[data-presentation=bellevue] .current.bellevue-marquee .bellevue-category-text{animation:none;display:inline}body[data-presentation=bellevue] .showcase-tab.current.bellevue-marquee .showcase-tab-label{text-overflow:ellipsis}}
+
+/* Milan — eight-line catalogue with a direct-access margin. */
+body[data-presentation=milan]{--milan-band:var(--accent-soft)}
+body[data-presentation=milan][data-palette=print]{--milan-band:#ff6329}
+body[data-presentation=milan] .topbar .brand::after{content:attr(data-milan-count);margin-left:2vw;padding-left:2vw;border-left:1px solid;font:600 clamp(11px,2vh,16px) monospace;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+body[data-presentation=milan] #showcase-tabs,body[data-presentation=milan] #showcase-count{display:none}
+body[data-presentation=milan] #showcase-heading{height:100%;padding:0;align-items:center;outline:none;cursor:pointer}
+body[data-presentation=milan] #showcase-category{flex:1}
+body[data-presentation=milan] .milan-category-text{display:inline-block;white-space:nowrap}
+body[data-presentation=milan] .two-lines .milan-category-text{display:block;white-space:normal;text-wrap:balance;overflow-wrap:anywhere}
+body[data-presentation=milan][data-showcase-pane=tabs] #showcase-heading{box-shadow:inset 0 -5px var(--accent)}
+body[data-presentation=milan][data-showcase-pane=tabs] #grid .presentation-selected{opacity:.65}
+body[data-presentation=milan] #main .showcase-category-arrow{display:flex;gap:1vw;align-items:center;justify-self:stretch;margin:0;height:49%;min-width:0;width:auto;font:500 clamp(12px,2.65vh,25px)/1.2 Oswald,sans-serif}
+body[data-presentation=milan] #main #showcase-category-prev{align-self:start;border-bottom:1px solid var(--line)}
+.milan-neighbor{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-presentation=milan] .showcase-shoulder{font:600 clamp(10px,1.85vh,16px)/1 monospace;white-space:nowrap}
+body[data-presentation=milan] #main #grid{touch-action:none;padding:0;border-block:2px solid var(--text);--number-width:calc(2.5vw + var(--digits)*.75em)}
+body[data-presentation=milan] #grid .showcase-row{padding:0;gap:1vw;font-size:clamp(14px,2.45vh,24px)}
+body[data-presentation=milan] #grid .showcase-row:not(.presentation-selected):not(:last-child)::after{content:'';display:block;position:absolute;inset:auto 0 0 var(--number-width);height:1px;background:currentColor;opacity:.17;pointer-events:none}
+body[data-presentation=milan] #grid .showcase-number{font:600 1em monospace;display:grid;place-items:center;flex:0 0 var(--number-width);height:100%;text-decoration:none}
+body[data-presentation=milan] #main #grid .presentation-selected{background:var(--milan-band);box-shadow:none}
+body[data-presentation=milan] #grid .presentation-selected .showcase-number{color:var(--bg);background:var(--text)}
+body[data-presentation=milan] #grid .favorite-badge{margin-right:1vw;font-size:clamp(16px,3.6vh,30px)}
+body[data-presentation=milan] #showcase-print{position:relative}
+body[data-presentation=milan] #showcase-cover{position:relative}
+.milan-old{position:absolute;inset:0;object-fit:contain;border-radius:var(--art-radius,0);box-sizing:border-box;background:var(--field)}
+body[data-art-fit=cover] .milan-old{object-fit:cover}
+body[data-presentation=milan] #showcase-footer{border:0;gap:1.4vw}
+body[data-presentation=milan] .showcase-hint{font:600 clamp(12px,2.1vh,18px) WayfinderClean,sans-serif}
+body[data-presentation=milan] .showcase-key{background:var(--text);color:var(--bg);box-shadow:none;border:0;font:600 14px monospace}
+body[data-presentation=milan] .showcase-control-group:first-child,body[data-presentation=milan] .one-page :is(.showcase-page,.showcase-page-help,#showcase-position){display:none}
+body[data-presentation=milan] #showcase-position{order:1;text-align:center;font:600 clamp(11px,2vh,16px) monospace;text-transform:uppercase}
+body[data-presentation=milan] #showcase-next{order:2}
+body[data-presentation=milan] #showcase-prev{margin-left:auto}
+#milan-index{display:none}
+body[data-presentation=milan]:not(.input-compact) #milan-index:not([hidden]){display:block;position:fixed;inset:0 auto 0 12px;width:var(--print-stripe);touch-action:none;cursor:ns-resize;z-index:4;user-select:none}
+#milan-tab{position:absolute;right:-5%;transform:translateY(-50%);width:106%;height:10%;display:grid;place-content:center;padding-left:10%;background:var(--text);color:var(--bg);clip-path:polygon(16% 0,100% 0,100% 100%,16% 100%,0 50%);font:clamp(18px,5vh,48px) Anton,sans-serif}
+#milan-tab.wide{font-size:min(2.3vw,3.4vh,28px)}
+@media(min-width:601px) and (min-height:451px){
+ body[data-presentation=milan] #main{grid-template-columns:minmax(0,1fr) min(28vw,44vh);grid-template-rows:15.5vh minmax(0,1fr) 0 8.5vh;column-gap:3.6vw}
+ body[data-presentation=milan] .topbar{height:9vh}
+ body[data-presentation=milan] .shell{height:91dvh;padding-bottom:1vh}
+ body[data-presentation=milan] #showcase-art{padding:0}
+ body[data-presentation=milan] #main #grid{grid-template-rows:repeat(8,minmax(0,1fr))}
+ body[data-presentation=milan] #grid .game-title{font-size:min(2.7vw,4.5vh)}
+ body[data-presentation=milan] #grid .presentation-selected .game-title.milan-wrap{white-space:normal;font-size:min(2.15vw,3.2vh);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+}
+@media(max-width:600px){
+ body[data-presentation=milan] #main .showcase-category-arrow{grid-area:2/1;width:48%;height:100%;align-self:center;border:none}
+ body[data-presentation=milan] #main #showcase-category-next{justify-self:end}
+ body[data-presentation=milan] .topbar .brand::after{display:none}
+ body[data-presentation=milan]:not(.input-compact) #milan-index:not([hidden]){left:0;width:25px}
+ #milan-tab{display:none}
+ body[data-presentation=milan] #showcase-footer{gap:2px}
+ body[data-presentation=milan] #showcase-position{margin-left:0;font-size:10px}
+}
+
+/* The bright band needs dark ink, while the number block reverses it. */
+body[data-presentation=milan][data-palette=printnight]{--milan-band:#ff8041}
+body[data-presentation=milan][data-palette=printnight] #main #grid .presentation-selected{color:#201e18}
+body[data-presentation=milan][data-palette=printnight] #grid .presentation-selected .showcase-number,
+body[data-presentation=milan][data-palette=printnight] #milan-tab{color:#fff3d7;background:#151512}

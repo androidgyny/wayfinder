@@ -147,3 +147,5 @@ body[data-presentation=dashboard][data-dashboard-collapsed=true] :is(#dashboard-
 body[data-presentation=dashboard][data-dashboard-collapsed=true] #dashboard-toggle svg{transform:scaleX(-1)}
 body[data-presentation=dashboard][data-dashboard-collapsed=true] #dashboard-title{margin-left:30px}
 @media(max-width:800px){body[data-presentation=dashboard][data-dashboard-collapsed=true] #dashboard-title{margin-left:20px}}
+
+body[data-art-fit=contain] .dashboard-recent img{object-fit:contain}

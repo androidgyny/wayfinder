@@ -28,7 +28,16 @@ const fixture=Array.from({length:1200},(_,i)=>({id:'g'+i,title:i===0?'Tengami':'
  await page.evaluate(()=>setTypography('outfit'));assert.equal(await page.evaluate(()=>presentation),'redmond');
  assert.match(await page.locator('#grid .game-title').first().evaluate(n=>getComputedStyle(n).fontFamily),/Outfit/);
  await page.evaluate(()=>setTypography('winetahoma'));
- assert.equal(await page.locator('#grid .game').count(),1200);assert.equal(await page.locator('#grid img').count(),0);
+ // Keep the full 1,200-game scroll extent without creating every row.
+ const list=await page.evaluate(()=>{
+  const grid=$('#grid'),row=grid.querySelector('.game');
+  return [filtered.length,grid.scrollHeight,row.offsetHeight,grid.querySelectorAll('.game').length,row.getAttribute('aria-setsize')];
+ });
+ assert.equal(list[0],1200);
+ assert.equal(list[1],1200*list[2]);
+ assert.ok(list[3]>0&&list[3]<50);
+ assert.equal(list[4],'1200');
+ assert.equal(await page.locator('#grid img').count(),0);
  assert.equal(await page.locator('#redmond-categories .folder').count(),8);
  assert.equal(await page.locator('#settings-button').evaluate(n=>getComputedStyle(n).borderTopStyle),'solid');
  assert.equal(await page.locator('#redmond-favorite .star').count(),1);
@@ -36,7 +45,7 @@ const fixture=Array.from({length:1200},(_,i)=>({id:'g'+i,title:i===0?'Tengami':'
  await page.evaluate(()=>{filtered.find(g=>g.id===presentationId).lastPlayed=Date.now();renderRedmond()});
  assert.equal(await page.locator('#grid .presentation-selected .redmond-date').textContent(),'Today');
  assert.equal(await page.locator('#redmond-played-value').count(),0);assert.equal(await page.locator('#redmond-type-value').textContent(),'Android app · test.app');assert.equal(await page.evaluate(()=>redmondTarget({kind:'shortcut',intentUri:'https://example.com/game'})),'Shortcut · https://example.com/game');
- const colors=await page.locator('#redmond-categories .folder').evaluateAll(nodes=>nodes.map(n=>n.style.getPropertyValue('--folder-color')));assert.equal(new Set(colors).size,6);assert.equal(colors[0],colors[6]);
+ const colors=await page.locator('#redmond-categories .folder').evaluateAll(nodes=>nodes.map(n=>n.style.getPropertyValue('--folder-color')));assert.equal(new Set(colors).size,1);assert.equal(colors[0],'#e7ad24');
  for(const [width,height] of [[1097,592],[1920,1080],[640,592],[960,400]]){
   await page.setViewportSize({width,height});await page.waitForTimeout(120);
   const boxes=await page.evaluate(()=>['redmond-sidebar','grid','redmond-preview','redmond-actions','redmond-footer','redmond-cover'].map(id=>{const n=document.getElementById(id),r=n.getBoundingClientRect();return {id,w:r.width,h:r.height,inside:r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1}}));
@@ -47,11 +56,29 @@ const fixture=Array.from({length:1200},(_,i)=>({id:'g'+i,title:i===0?'Tengami':'
  await page.evaluate(()=>controller('pageDown'));assert.ok(await page.evaluate(()=>filtered.findIndex(g=>g.id===presentationId)>1));
  await page.evaluate(()=>controller('left'));assert.equal(await page.evaluate(()=>document.activeElement.closest('#redmond-categories')!==null),true);
  await page.evaluate(()=>controller('down'));assert.equal(await page.evaluate(()=>favoritesOnly),true);
- for(const action of ['down','down','up','down']){const before=await page.evaluate(()=>sectionIndex());await page.evaluate(a=>controller(a),action);assert.equal(await page.evaluate(()=>sectionIndex()),before+(action==='up'?-1:1));assert.equal(await page.evaluate(()=>redmondBrowser.state.pane),'categories');assert.equal(await page.evaluate(()=>document.activeElement.closest('#redmond-categories')!==null),true);}
+ for(const action of ['down','down','up','down']){const before=await page.evaluate(()=>librarySections().active);await page.evaluate(a=>controller(a),action);assert.equal(await page.evaluate(()=>librarySections().active),before+(action==='up'?-1:1));assert.equal(await page.evaluate(()=>redmondBrowser.state.pane),'categories');assert.equal(await page.evaluate(()=>document.activeElement.closest('#redmond-categories')!==null),true);}
+ await page.evaluate(()=>controller('right'));
+ const entered=await page.evaluate(()=>genre);
+ await page.locator('#redmond-undo').click();assert.equal(await page.evaluate(()=>librarySections().active),0);
+ await page.locator('#redmond-redo').click();assert.equal(await page.evaluate(()=>genre),entered);
+ assert.ok(await page.locator('#redmond-view svg').isVisible());
+ assert.ok(await page.locator('#redmond-hint-view').isVisible());
+ const beforeFilm=await page.evaluate(()=>presentationId);
+ await page.evaluate(()=>controller('right'));
+ assert.equal(await page.locator('#redmond-film .current').getAttribute('data-id'),beforeFilm);
+ assert.match(await page.locator('#redmond-hint-back').innerText(),/Details/);
+ await page.evaluate(()=>controller('right'));
+ const frame=await page.locator('#redmond-film .current').getAttribute('data-id');
+ assert.equal(frame,await page.evaluate(()=>filtered[1].id));
+ assert.ok(await page.locator('#redmond-film img').count()<=11);
+ await page.evaluate(()=>controller('back'));
+ assert.equal(await page.evaluate(()=>[xpFilm,document.activeElement.dataset.id].join()),'false,'+frame);
+ await page.locator('#redmond-view').click();await page.locator('#redmond-view').click();
+ assert.equal(await page.evaluate(()=>presentationId),frame);
  await page.evaluate(()=>redmondOpen(1,'categories'));
  await page.evaluate(()=>controller('right'));assert.equal(await page.evaluate(()=>document.activeElement.closest('#grid')!==null),true);
  await page.evaluate(()=>controller('favorite'));assert.equal(await page.evaluate(()=>filtered.length),2);
- await page.locator('#redmond-toolbar button').first().click();assert.equal(await page.locator('#redmond-toolbar button').first().innerText(),'Categories');assert.equal(await page.evaluate(()=>redmondBrowser.state.pane),'categories');
+ await page.locator('#redmond-folders').click();assert.equal(await page.locator('#redmond-folders').innerText(),'Folders');assert.equal(await page.evaluate(()=>redmondBrowser.state.pane),'categories');
  await page.evaluate(()=>controller('right'));
  assert.equal(await page.locator('#redmond-edit').evaluate(n=>getComputedStyle(n).webkitTapHighlightColor),'rgba(0, 0, 0, 0)');
  assert.equal(await page.locator('#redmond-titlebar').evaluate(n=>getComputedStyle(n).borderTopLeftRadius),'0px');
@@ -74,9 +101,15 @@ const fixture=Array.from({length:1200},(_,i)=>({id:'g'+i,title:i===0?'Tengami':'
  await page.evaluate(()=>{redmondOpen(0,'games');redmondSelect(filtered[60].id,true);$('#grid').scrollTop=2200;persist()});const scroll=await page.locator('#grid').evaluate(n=>n.scrollTop);
  await page.evaluate(()=>{redmondOpen(2,'categories');redmondOpen(0,'categories')});assert.ok(Math.abs(await page.locator('#grid').evaluate(n=>n.scrollTop)-scroll)<2);
  // A launch moves the title to the top of Recent and updates its date.
- await page.evaluate(()=>{sort='recent';update();nativeEvent('launched',{id:'g1199'})});assert.equal(await page.locator('#grid .game').first().getAttribute('data-id'),'g1199');assert.equal(await page.locator('#grid .game').first().locator('.redmond-date').textContent(),'Today');
+ await page.evaluate(()=>{sort='recent';update();nativeEvent('launched',{id:'g1199'})});
+ assert.equal(await page.evaluate(()=>filtered[0].id),'g1199');
+ // The reading position is still around row 60. Scroll to the first game
+ // to check the newly played date on its actual rendered row.
+ await page.evaluate(()=>{$('#grid').scrollTop=0});
+ await page.waitForSelector('#grid .game[aria-posinset="1"]');
+ assert.equal(await page.locator('#grid .game').first().getAttribute('data-id'),'g1199');assert.equal(await page.locator('#grid .game').first().locator('.redmond-date').textContent(),'Today');
  await page.evaluate(()=>{setAtmosphere('fireflies',selectionStyle)});assert.equal(await page.locator('#custom-backdrop').getAttribute('src'),null);
- await page.evaluate(()=>setPresentation('kyoto'));assert.match(await page.locator('#custom-backdrop').getAttribute('src'),/fireflies/);await page.evaluate(()=>setPresentation('redmond'));
+ await page.evaluate(()=>setPresentation('kyoto'));assert.ok(await page.locator('#live-backdrop[data-scene=fireflies]').isVisible(),'live Fireflies canvas');await page.evaluate(()=>setPresentation('redmond'));
  // Last favorite and completely empty libraries must leave no stale cover or live Play button.
  await page.evaluate(()=>{for(const g of games)g.favorite=false;games[0].favorite=true;update();redmondOpen(1,'games');toggleFavorite(games[0].id)});assert.equal(await page.locator('#redmond-play').isEnabled(),false);assert.equal(await page.locator('#redmond-cover').getAttribute('src'),null);
  await page.evaluate(()=>{games=[];update();redmondOpen(0,'games')});assert.equal(await page.locator('#redmond-play').isEnabled(),false);assert.match(await page.locator('.redmond-empty').innerText(),/library is empty/);

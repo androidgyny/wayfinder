@@ -1,0 +1,111 @@
+const assert=require('node:assert/strict'),path=require('node:path');
+const {chromium}=require('playwright');
+const root=path.resolve(__dirname,'../app/src/main/assets/www');
+const categories=['Action & adventure','Action RPGs','Arcade & reflex','Local multiplayer','A very long custom category name that needs to remain readable'];
+const art='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600"><rect width="400" height="600" fill="#438b81"/><circle cx="200" cy="220" r="130" fill="#efbc63"/></svg>');
+const fixture=Array.from({length:1201},(_,i)=>({id:'p'+i,title:'ABCMXYZ'[i%7]+' Game '+String(i).padStart(4,'0')+(i===0?' with a very long title that should stay within its cover':''),genre:categories[i%categories.length],image:art+'#'+i,package:'test.game',favorite:false}));
+(async()=>{
+ const browser=await chromium.launch({headless:true,...(process.env.BROWSER_EXECUTABLE?{executablePath:process.env.BROWSER_EXECUTABLE}:{channel:process.env.BROWSER_CHANNEL||(process.platform==='win32'?'msedge':undefined)}),args:['--disable-gpu','--no-zygote']}),errors=[];
+ try{
+ const page=await browser.newPage({viewport:{width:1097,height:592},hasTouch:true});page.on('pageerror',e=>errors.push(e.message));
+ await page.addInitScript(g=>{if(!localStorage.getItem('auditGames'))localStorage.setItem('auditGames',JSON.stringify(g));window.Portal={view:()=>localStorage.getItem('view')||'{}',saveView:v=>localStorage.setItem('view',v),library:()=>localStorage.getItem('auditGames'),sound:()=>{},hideKeyboard:()=>{},setThemeColor:()=>{},appsPreferences:()=>'[]',launch:id=>window.launched=id,favorite:(id,on)=>{let d=JSON.parse(localStorage.getItem('auditGames'));d.find(g=>g.id===id).favorite=on;localStorage.setItem('auditGames',JSON.stringify(d));return '{"ok":true}'}};},fixture);
+ await page.goto(require('node:url').pathToFileURL(path.join(root,'index.html')).href);
+ await page.waitForFunction(()=>typeof restoring!=='undefined'&&!restoring);
+ const preset=async name=>{
+  await page.evaluate(name=>{
+   query='';genre='';favoritesOnly=false;
+   applyAppearanceValues(builtinAppearancePresets.find(p=>p.name===name).values);
+   update();document.body.dataset.input='controller';focusStartupGame()
+  },name);
+  await page.waitForTimeout(260)
+ };
+ await preset('Channel Surf');
+ const keys=(...a)=>page.evaluate(a=>a.forEach(k=>controller(k)),a);
+ const state=()=>page.evaluate(()=>osaka.state());
+ assert.equal((await state()).key,'all');
+ const captionY=()=>page.locator('#os-screen .sel .label').evaluate(n=>n.getBoundingClientRect().top);
+ const y=await captionY();
+ await page.waitForSelector('#os-screen .sel .fan img',{timeout:3000});
+ assert.ok(Math.abs(await captionY()-y)<1,'the caption stays in place as covers unfold');
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await keys('right','left');
+ assert.equal(await page.locator('#os-screen').evaluate(n=>n.getAnimations({subtree:true}).length),0);
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ await keys('edit','right','activate','right','back');
+ assert.deepEqual((await state()).order,[]);
+ await keys('edit','right','activate','right','activate');
+ assert.equal((await state()).order[1],'all');
+ await keys('edit','activate','right','activate');
+ assert.ok((await state()).custom[0][1].icon);
+ await keys('edit','down','down','activate','activate');
+ assert.equal(await page.locator('.os-pick[aria-pressed=true]').count(),1);
+ await keys('pageDown');
+ assert.match(await page.locator('.os-command').nth(1).textContent(),/2 \/ 101/);
+ await page.locator('.os-command').nth(1).tap({timeout:2000});
+ await keys('back');
+ assert.equal(await page.locator('.os-pick').count(),12);
+ await page.locator('.os-command').nth(1).tap({timeout:2000});
+ await page.locator('.os-letters button').filter({hasText:/^Z$/}).tap({timeout:2000});
+ assert.match(await page.evaluate(()=>document.activeElement.textContent),/^Z/);
+ await keys('activate');
+ assert.equal(await page.locator('.os-pick[aria-pressed=true]').count(),1);
+ await page.locator('.os-command').nth(1).tap({timeout:2000});
+ assert.equal(await page.locator('.os-bookmark').count(),2);
+ await page.locator('.os-bookmark').last().tap({timeout:2000});
+ await keys('activate');
+ await page.locator('#kyoto-index button').filter({hasText:'Save 1'}).tap({timeout:1500});
+ assert.equal((await state()).custom[0][1].mode,'pins');
+ await keys('activate','pageDown','right');
+ const selected=await page.evaluate(()=>presentationId);
+ assert.equal(selected,await page.evaluate(()=>filtered[13].id));
+ // A cancelled swipe should leave no second active sheet or unintended tap.
+ const cdp=await page.context().newCDPSession(page);
+ const touch=(type,x)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:x?[{x,y:205}]:[]});
+ const swipe=async(x0,x1,cancel=false)=>{
+  await touch('touchStart',x0);
+  for(let k=1;k<=6;k++)await touch('touchMove',x0+(x1-x0)*k/6);
+  await touch(cancel?'touchCancel':'touchEnd');
+  await page.waitForFunction(()=>!document.querySelector('.os-out')&&!document.querySelector('#os-screen').getAnimations().length,null,{timeout:3000});
+ };
+ await page.waitForFunction(()=>!document.querySelector('.os-out'));
+ await swipe(800,340,true);
+ assert.equal(await page.evaluate(()=>presentationId),selected);
+ await swipe(800,340);
+ assert.equal(await page.evaluate(()=>presentationId===filtered[25].id),true);
+ await swipe(220,780);
+ assert.equal(await page.evaluate(()=>presentationId),selected);
+ assert.equal(await page.evaluate(()=>osaka.snapshot().detail||!!window.launched),false);
+ await keys('pageDown','pageUp','pageDown','pageUp','pageDown','pageUp');
+ await page.waitForFunction(()=>!document.querySelector('.os-out'));
+ assert.equal(await page.locator('#os-screen .game').count(),12);
+ assert.equal(await page.evaluate(()=>document.activeElement.dataset.id),selected);
+ await page.evaluate(()=>osaka.select(1197));
+ await keys('pageDown','pageUp');
+ assert.equal(await page.evaluate(()=>presentationId),await page.evaluate(()=>filtered[1197].id));
+ await page.evaluate(()=>osaka.select(13));
+ await keys('activate');
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'os-start');
+ await page.waitForFunction(()=>!document.querySelector('#os-banner').getAnimations().length);
+ await swipe(800,340);
+ assert.equal(await page.evaluate(()=>presentationId===filtered[14].id),true);
+ await swipe(220,780);
+ assert.equal(await page.evaluate(()=>presentationId),selected);
+ await keys('pageDown','pageUp','back','back');
+ assert.equal((await state()).wall,true);
+ await keys('activate');
+ assert.equal(await page.evaluate(()=>presentationId),selected);
+ await keys('search');await page.fill('#search','1199',{timeout:2000});
+ await page.waitForFunction(()=>filtered.length===1,null,{timeout:2000});
+ await keys('back');
+ assert.equal(await page.evaluate(()=>presentationId),selected);
+ await page.evaluate(()=>{osaka.configure({sky:'evening',still:true,quick:true});osaka.render();persist()});
+ await page.reload();await page.waitForFunction(()=>!restoring);
+ assert.equal((await state()).order[1],'all');
+ assert.equal((await state()).custom[0][1].mode,'pins');
+ assert.deepEqual(await page.evaluate(()=>osaka.prefs()),{sky:'evening',quick:true,still:true});
+ await keys('activate');
+ assert.equal(await page.evaluate(()=>window.launched),selected);
+ assert.deepEqual(errors,[]);
+ console.log('PASS Osaka wall, arrangement, emblem, broadcast, banner, search, persistence and quick launch')
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

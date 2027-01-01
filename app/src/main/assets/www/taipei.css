@@ -37,6 +37,7 @@ body[data-presentation=taipei] .topbar input::placeholder{color:var(--bar-ink);o
 body[data-presentation=taipei] .topbar svg{color:var(--bar-ink);stroke:currentColor}
 body[data-presentation=taipei] .topbar .mark{background:var(--bar-ink)!important;color:var(--bar-paper)!important}
 body[data-presentation=taipei] .topbar :is(button:focus-visible,.search:focus-within){outline:2px solid var(--bar-ink)!important;outline-offset:1px}
+body[data-presentation=taipei] .topbar .search:focus-within{outline-offset:-2px}
 body[data-presentation=taipei] #main #grid .taipei-title:focus{outline:none!important;box-shadow:none!important}
 body[data-presentation=taipei] #main #grid .taipei-title:focus-visible{text-decoration:underline;text-decoration-color:var(--taipei-ink);text-decoration-thickness:2px;text-underline-offset:.14em}
 

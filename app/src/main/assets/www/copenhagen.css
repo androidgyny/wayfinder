@@ -1,0 +1,116 @@
+/* Full House • Copenhagen */
+#copenhagen-count,#copenhagen-footer{display:none}
+body[data-palette=claret]{--bg:#301320;--panel:#481e2b;--field:#401a26;--hover:#632536;--line:#894b58;--muted:#ddc1bd;--accent:#ffda8e;--text:#fffae9;--accent-soft:#723340;--accent-ink:#301320;--glow:#ffda8e55;--cloth:#84364b}
+body[data-palette=ink]{--bg:#101e30;--panel:#1c304b;--field:#172941;--hover:#284263;--line:#456585;--muted:#c0d0df;--accent:#ffda8e;--text:#fffae9;--accent-soft:#315678;--accent-ink:#101e30;--glow:#ffda8e55;--cloth:#315678}
+body[data-presentation=copenhagen]{
+ overflow:hidden;--cp-unit:min(1vw,1.86dvh);--cp-head:max(42px,5.7 * var(--cp-unit));--cp-foot:max(52px,7.3 * var(--cp-unit));
+ --cp-size:clamp(12px,1.17vw,20px);--cp-rule:color-mix(in srgb,var(--accent) 34%,transparent);
+ --cp-surface:radial-gradient(ellipse at 44% 35%,var(--cloth,var(--hover)),var(--panel) 90%);
+}
+body[data-presentation=copenhagen][data-palette=felt]{--bg:#062d27;--panel:#07372e;--cloth:#14624e;--accent:#ffda8e;--text:#fffae9;--muted:#c6ded2}
+body[data-presentation=copenhagen] .shell{display:block}
+body[data-presentation=copenhagen] :is(aside,.heading,.toolbar,.load-area,#active-filter,#menu,main>footer){display:none!important}
+body[data-presentation=copenhagen] .topbar{display:flex;align-items:center;height:var(--cp-head);padding:0 3.1vw;gap:1vw;font-size:var(--cp-size);background:var(--bg);border-bottom:1px solid var(--cp-rule)}
+body[data-presentation=copenhagen] .brand{font:normal max(17px,2.25 * var(--cp-unit)) LibreCaslon,serif;color:var(--accent);letter-spacing:-.04em;gap:1vw;white-space:nowrap}
+body[data-presentation=copenhagen] .brand>span:not(.mark){display:none}
+body[data-presentation=copenhagen] .brand::after{content:'Full House'}
+body[data-presentation=copenhagen] .brand .mark{width:1.1em;height:1.38em;font:bold .76em Georgia,serif;transform:rotate(10deg);border-radius:.14em;box-shadow:-.18em .07em var(--bg),-.25em .07em var(--accent),-.41em .13em var(--bg),-.48em .13em var(--accent)}
+body[data-presentation=copenhagen] #copenhagen-count{display:block;margin-left:auto;border:1px solid var(--cp-rule);background:none;color:var(--accent);border-radius:2em;padding:.56em 1em;font-size:inherit;white-space:nowrap}
+body[data-presentation=copenhagen] .topbar .search{flex:0 1 23vw;min-width:0;height:2.65em;border-radius:2em;padding:0 1em;gap:.6em;border-color:var(--line);background:var(--field)}
+body[data-presentation=copenhagen] .topbar .search input{font-size:inherit}
+body[data-presentation=copenhagen] .topbar .app-actions button{background:none;color:var(--text);font-size:inherit;padding:.6em;min-height:0}
+body[data-presentation=copenhagen] main{
+ --copen-cover:min(var(--hand-width),calc((100dvh - var(--cp-head) - var(--cp-foot))/var(--hand-height)),var(--cp-cap,25.3vw));
+ padding:0;height:calc(100dvh - var(--cp-head));display:flex;flex-direction:column;position:relative
+}
+body[data-presentation=copenhagen][data-backdrop=flat] :is(main,#appearance-preview){
+ background-image:url('felt-grain.svg'),var(--cp-surface);background-size:128px 128px,cover
+}
+body[data-presentation=copenhagen] #grid{
+ display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:calc(var(--copen-cover)*.215) calc(var(--copen-cover)*.155);
+ padding:calc(var(--copen-cover)*.12);width:calc(var(--copen-cover)*(var(--hand-span) + .24) + 1px);max-width:100%;margin:auto;flex:none;overflow:visible
+}
+body[data-presentation=copenhagen] #grid .game{flex:none;width:var(--copen-cover);height:calc(var(--copen-cover)*1.5);border-radius:var(--art-radius);overflow:visible}
+body[data-presentation=copenhagen] #grid .cover{height:100%}
+body[data-presentation=copenhagen][data-cover-border=hairline] :is(#grid .cover,#appearance-preview .appearance-sample){border:clamp(1px,.16vw,3px) solid color-mix(in srgb,var(--text) 68%,var(--accent))}
+body[data-presentation=copenhagen] #grid .presentation-selected .cover{outline:clamp(2px,.2vw,4px) solid var(--accent);outline-offset:calc(.024 * var(--copen-cover))}
+body[data-presentation=copenhagen] #grid .game:focus{outline:none}
+body[data-presentation=copenhagen] #grid :is(.game-title,.game-genre,.card-edit,.favorite-badge){display:none!important}
+body[data-presentation=copenhagen] #grid .cover::after{display:none}
+body[data-presentation=copenhagen][data-selection-style=outline] #grid .presentation-selected::after{
+ content:'';position:absolute;left:50%;bottom:calc(-.125 * var(--copen-cover));width:calc(.046 * var(--copen-cover));aspect-ratio:1;transform:translateX(-50%) rotate(45deg);background:var(--accent);pointer-events:none
+}
+body[data-presentation=copenhagen] #grid .copenhagen-origin .cover{outline:2px dashed var(--accent)!important;outline-offset:3px}
+.copenhagen-kept{position:absolute;top:-4%;right:7%;display:grid;place-items:center;width:17%;height:17%;color:#133328;background:linear-gradient(#bb883b 0 8%,#ffe5a5 14%,#f3be5e);clip-path:polygon(0 0,100% 0,100% 100%,50% 81%,0 100%);border-radius:10% 10% 0 0;font:bold calc(var(--copen-cover)*.13) sans-serif;pointer-events:none;z-index:4}
+body[data-presentation=copenhagen] #copenhagen-footer{display:flex;align-items:center;flex:none;gap:.4vw;padding:0 3.1vw;height:var(--cp-foot);font-size:var(--cp-size);background:var(--bg);border-top:1px solid var(--cp-rule)}
+#copenhagen-footer>div{flex:1;min-width:0}
+#copenhagen-title,#copenhagen-category{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#copenhagen-title{font-size:clamp(16px,1.8vw,38px);letter-spacing:-.025em}
+#copenhagen-category{color:var(--muted);margin-top:.22em}
+#copenhagen-category.has-star::before{content:'★';color:var(--accent);margin-right:.47em}
+#copenhagen-footer button:not([hidden]){display:flex;align-items:center;justify-content:center;gap:.58em;white-space:nowrap;min-height:2.9em;padding:0 .86em;border-radius:.6em;font-size:inherit;background:none;color:var(--text)}
+#copenhagen-footer kbd{font:750 .84em/1 sans-serif;display:grid;place-items:center;min-width:2.08em;height:1.68em;border-radius:.41em;background:var(--text);color:var(--bg);padding:0;border:none}
+#copenhagen-footer #copenhagen-shuffle:not([hidden]){background:var(--accent);color:var(--accent-ink);font-weight:700;padding:0 1em}
+#copenhagen-shuffle kbd{background:var(--accent-ink);color:var(--accent)}
+#copenhagen-footer button:disabled{opacity:.45}
+@media(max-width:900px){
+ body[data-presentation=copenhagen] #copenhagen-footer,body[data-presentation=copenhagen] .topbar{padding:0 2.4vw}
+ #copenhagen-footer button:not([hidden]){padding:0 .5em}
+ body[data-presentation=copenhagen] .topbar .app-actions{gap:.25em}
+}
+@media(orientation:portrait){
+ body[data-presentation=copenhagen]{--cp-head:54px;--cp-foot:110px;--cp-cap:43vw}
+ body[data-presentation=copenhagen] #copenhagen-footer{flex-wrap:wrap;justify-content:space-between;padding:6px 2vw}
+ #copenhagen-footer>div{flex-basis:80%}
+}
+@media(max-width:630px){
+ body[data-presentation=copenhagen] .topbar .brand::after{display:none}
+ body[data-presentation=copenhagen] .topbar .search{flex:1;padding:0 .5em}
+ body[data-presentation=copenhagen] .topbar .search:focus-within{position:absolute;inset:auto 3vw;width:94vw;z-index:4}
+ body[data-presentation=copenhagen] #copenhagen-count{padding:.55em}
+ body[data-presentation=copenhagen] .topbar .app-actions button{font-size:11px;padding:.3em}
+ body[data-presentation=copenhagen] #copenhagen-footer{font-size:clamp(10px,2.85vw,12px)}
+ #copenhagen-footer button:not([hidden]){padding:0 .3em}
+ #copenhagen-footer #copenhagen-shuffle:not([hidden]){padding:0 .5em}
+}
+
+#copenhagen-source{display:none}
+body[data-presentation=copenhagen] .topbar .app-actions{margin-left:0}
+body[data-presentation=copenhagen][data-cover-shadow-active=true][data-cover-shadow=crisp]{--cover-depth:0 2px 0 #0006,0 5px 7px #0005}
+body[data-presentation=copenhagen] #grid.search-empty-grid{width:94vw;min-height:min(240px,55dvh);padding:0}
+@media(max-width:720px){
+ body[data-presentation=copenhagen] #copenhagen-source{display:none}
+ body[data-presentation=copenhagen] .topbar .brand{display:flex!important}
+ body[data-presentation=copenhagen] .topbar .brand .mark{display:grid}
+}
+/* Cards enter from the dealer's side of the table. Only their backs face
+   the viewer for the first part of the turn. */
+body[data-presentation=copenhagen] main:has(.copenhagen-flight){overflow:clip}
+body[data-presentation=copenhagen] #grid .game.copenhagen-flight{transform-style:preserve-3d;transition:none}
+body[data-presentation=copenhagen] #grid .copenhagen-flight .cover{backface-visibility:hidden}
+#grid .game.copenhagen-flight::before{
+ content:'W';position:absolute;inset:0;display:grid;place-items:center;
+ transform:rotateY(180deg);backface-visibility:hidden;border-radius:inherit;
+ font:bold calc(var(--copen-cover)*.28) Georgia,serif;color:var(--accent);
+ background:radial-gradient(circle at center,var(--bg) 20%,transparent 21%),
+  repeating-linear-gradient(45deg,var(--cp-rule) 0 1px,transparent 1px 9px),
+  repeating-linear-gradient(-45deg,var(--cp-rule) 0 1px,transparent 1px 9px),var(--panel);
+ border:2px solid var(--accent);box-shadow:inset 0 0 0 4px var(--bg),inset 0 0 0 5px var(--accent),0 7px 12px #0005;
+}
+body[data-presentation=copenhagen] #grid .copenhagen-flight.presentation-selected::after{display:none}
+body[data-presentation=copenhagen] #copenhagen-source{
+ display:flex;align-items:center;justify-content:center;flex:1;min-width:0;gap:.58em;
+ position:relative;padding:1.12em .35em .25em;font:inherit;font-weight:600;color:var(--text);background:none
+}
+#copenhagen-source::before{content:'DEAL FROM';position:absolute;top:0;font-size:.71em;letter-spacing:.14em;color:var(--muted)}
+#copenhagen-source span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#copenhagen-source small{white-space:nowrap;color:var(--accent);font-size:.94em;font-variant-numeric:tabular-nums}
+@media(max-width:900px){
+ body[data-presentation=copenhagen] .topbar .search:not(:focus-within){flex:0 1 16vw}
+}
+@media(max-width:720px){
+ body[data-presentation=copenhagen] .topbar .brand::after{display:none}
+ body[data-presentation=copenhagen] .topbar .search:not(:focus-within){flex:0 0 32px;padding:0 6px;gap:0;position:relative}
+ body[data-presentation=copenhagen] .topbar .search:not(:focus-within) input{position:absolute;inset:0;opacity:0}
+ body[data-presentation=copenhagen] .topbar .search:focus-within{position:absolute;inset:auto 3vw;width:94vw;z-index:4}
+}

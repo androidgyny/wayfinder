@@ -41,7 +41,7 @@ body[data-presentation=bath] #grid .favorite-badge{-webkit-mask-image:url('noteb
 body[data-presentation=bath] #bath-art{grid-column:2;grid-row:1/3;display:flex;align-items:center;justify-content:center;padding:15px 6px 8px;overflow:hidden}
 #bath-print{position:relative;flex:none;line-height:0}
 #bath-print::after{content:'';position:absolute;left:37%;right:37%;top:-8px;height:22px;background:#b9a77d70;box-shadow:inset 0 1px #fff4;transform:rotate(-3deg);pointer-events:none}
-#bath-cover{display:block;box-sizing:border-box;object-fit:contain;background:var(--field);border:8px solid var(--field);border-radius:var(--art-radius,0);max-width:100%;max-height:100%;box-shadow:2px 6px 10px #0003}
+#bath-cover{display:block;box-sizing:border-box;object-fit:contain;background:var(--field);border:9px solid var(--field);border-inline-width:6px;border-radius:var(--art-radius,0);max-width:100%;max-height:100%;box-shadow:2px 6px 10px #0003}
 body[data-presentation=bath][data-art-fit=cover] #bath-cover{object-fit:cover}
 body[data-presentation=bath][data-cover-border=none] #bath-cover{border-width:0}
 body[data-presentation=bath][data-cover-border=hairline] #bath-cover{border-width:1px}
@@ -56,8 +56,9 @@ body[data-presentation=bath] #bath-footer{grid-column:1/-1;grid-row:4;display:fl
 .bath-page{background:none;color:var(--text);font:24px WayfinderClean,sans-serif;min-width:32px;padding:0}
 #bath-position{font:18px WayfinderHand,cursive;white-space:nowrap;min-width:44px;text-align:right}
 body[data-presentation=bath] #grid.search-empty-grid{display:flex;flex-direction:column;overflow:auto}
+.bath-empty:has(.first-game-action){justify-self:center;margin:0}
 .bath-empty{grid-area:1/1/-1/-1;align-self:center;color:var(--muted);font-size:16px}
-body[data-presentation=bath] #appearance-preview .appearance-sample-space::before{content:'';position:absolute;inset:-12px;background:var(--panel);z-index:-1;box-shadow:2px 3px 5px #0003}
+body[data-presentation=bath] #appearance-preview .appearance-sample-space::before{content:'';position:absolute;inset:-12px;background:var(--panel);z-index:-1}
 body[data-presentation=bath] #appearance-preview .appearance-sample::after{content:'';display:block!important;position:absolute;left:30%;right:30%;top:calc(-14px * var(--bath-tape-scale,1));height:calc(34px * var(--bath-tape-scale,1));background:url('notebook-tape.svg') center/100% 100% no-repeat;transform:rotate(var(--bath-tape-angle,-4deg));border:0;border-radius:0;box-shadow:none;pointer-events:none}
 body[data-presentation=bath] #appearance-preview>p{background:var(--panel);color:var(--text);border-radius:3px;padding:4px;margin-bottom:0}
 @media(max-width:900px){.bath-page-help{display:none}#bath-position{margin-left:auto}.bath-tab{font-size:18px;padding-inline:12px}body[data-presentation=bath] #main{gap:0 16px;padding-right:14px;padding-left:24px}body[data-presentation=bath] .topbar{gap:12px;padding-inline:14px}body[data-presentation=bath] .brand{font-size:24px}.bath-hint{font-size:17px}body[data-presentation=bath] #bath-footer{gap:12px}}
@@ -70,7 +71,7 @@ body.input-compact[data-presentation=bath] #grid{grid-column:1;grid-row:2;overfl
 body.input-compact[data-presentation=bath] #bath-category{font-size:24px}
 body.input-compact[data-presentation=bath] #bath-count{display:none}
 /* The Apps world uses paper-colored surfaces, never the dark desk behind the notebook. */
-body[data-palette=notebook] :is(#apps-drawer,#app-appearance,#pack-icon-picker,#artwork-dialog.apps-ui,#controller-choice.apps-ui){--bg:#f4eddf;--panel:#fff9ed;--field:#fff9ed;--hover:#e8dfcc;--line:#b4a68d;--text:#272a2c;--muted:#665d50;--accent:#66501d;--accent-soft:#f4df83;--accent-ink:#fff9ed;background:var(--bg);color:var(--text);color-scheme:light}
+body[data-palette=notebook] :is(#apps-drawer,#app-appearance,#pack-icon-picker,#artwork-dialog.apps-ui,#controller-choice.apps-ui,#app-section-editor,#app-section-manager){--bg:#f4eddf;--panel:#fff9ed;--field:#fff9ed;--hover:#e8dfcc;--line:#b4a68d;--text:#272a2c;--muted:#665d50;--accent:#66501d;--accent-soft:#f4df83;--accent-ink:#fff9ed;--glow:#66501d33;background:var(--bg);color:var(--text);color-scheme:light}
 body[data-palette=notebook] #apps-drawer::backdrop{background:#f4eddf}
 @media(max-width:600px){body[data-presentation=bath] #bath-heading #bath-category{font-size:36px}}
 @media(max-height:450px){body[data-presentation=bath] #bath-heading #bath-category{font-size:30px}}
@@ -157,8 +158,56 @@ body.input-compact[data-presentation=bath] #main{grid-template-columns:1fr}
 body.input-compact[data-presentation=bath] #bath-heading #bath-category{font-size:24px}
 
 /* The name tab stays legible when the shared compact header hides its wordmark. */
-body[data-presentation=bath] .brand>span:last-child{display:block}
+body[data-presentation=bath] .brand>.mark+span{display:block}
 @media(max-width:600px){body[data-presentation=bath] #main{background-image:url('notebook-paper.svg'),linear-gradient(to bottom,transparent calc(100% - 1px),#8a785e17 0);background-size:180px 180px,100% var(--bath-rule-step,48px);background-position:0 0,0 var(--bath-rule-start,68px);background-repeat:repeat,repeat-y}}
 
 /* Leave room for the marker stroke to wrap around the selection arrow. */
 body[data-presentation=bath] #grid{margin-left:-10px;padding-left:10px}
+
+body[data-presentation=bath] #bath-heading{position:relative;display:flex;align-items:center;gap:14px;padding:3px 6px 0 0}
+body[data-presentation=bath] #bath-heading #bath-category{font-size:clamp(25px,min(4vw,8vh),50px);max-width:100%;min-width:0;line-height:1.12;padding-bottom:10px}
+body[data-presentation=bath] #bath-count{flex:none;color:var(--note-ink);font-weight:700;transform:rotate(-4deg);border:1.5px solid currentColor;padding:1px 9px 3px;border-radius:48% 60% 52% 55%;font-size:clamp(15px,1.8vw,21px);white-space:nowrap}
+body[data-presentation=bath][data-palette=notebook] #bath-count{color:#993921}
+body[data-presentation=bath] #grid .bath-row .game-title{font-size:clamp(14px,min(1.84vw,3.5dvh),25px)}
+body[data-presentation=bath] #bath-footer #bath-position{color:var(--note-ink);font-weight:bold;border-bottom:2px solid var(--line)}
+body[data-presentation=bath] #bath-title:not(.long-title){font-size:clamp(18px,min(2.65vw,4.7vh),32px)}
+body[data-presentation=bath] #grid .bath-row.noted .note-number::after{content:'';position:absolute;background:#b23820;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);height:76%;width:clamp(6px,1vw,12px);left:-7px;top:0}
+body[data-presentation=bath] #bath-art #note-ribbon{width:clamp(35px,4.1vw,51px);font:700 clamp(14px,1.6vw,19px) WayfinderHand}
+body[data-presentation=bath] #bath-art #note-ribbon[data-mark=add]{font:700 24px WayfinderClean}
+body[data-presentation=bath] #bath-art #note-ribbon[data-mark=here]{font:700 18px WayfinderClean}
+body[data-presentation=bath] #bath-art #note-ribbon[data-mark=there]{transform:rotate(1deg);height:clamp(52px,12.5vh,80px)}
+body[data-presentation=bath] #grid .bath-row .note-number{font-variant-numeric:tabular-nums}
+body[data-presentation=bath] #bath-art::after{position:absolute;content:attr(data-entry);transform:rotate(4deg);font:600 clamp(14px,1.9vw,24px) WayfinderHand;bottom:5%;right:2%;color:var(--note-ink)}
+@media(max-width:980px),(max-aspect-ratio:5/3){body[data-presentation=bath] #bath-art::after{display:none}}
+@media(max-height:450px){body[data-presentation=bath] #bath-heading #bath-category{font-size:clamp(23px,3.6vw,32px)}body[data-presentation=bath] #bath-count{font-size:15px}}
+
+
+@media(max-width:600px){
+ body[data-presentation=bath] #bath-heading{padding-right:38px;gap:6px}
+ body[data-presentation=bath] #bath-art #note-ribbon[data-mark=there]{height:44px}
+ body[data-presentation=bath] #bath-count{padding-inline:4px;font-size:14px}
+}
+body[data-presentation=bath] #bath-heading #bath-category>span{display:inline-block;white-space:nowrap;padding-inline:.04em .21em}
+body[data-presentation=bath] #bath-heading #bath-category.moving{ text-overflow:clip }
+body[data-presentation=bath] #bath-heading #bath-category.moving span{ animation:journal-read var(--read,8s) .7s linear alternate infinite }
+@keyframes journal-read{0%{transform:translateX(0)}90%,100%{transform:translateX(var(--end))}}
+body[data-presentation=bath] #bath-art #note-ribbon[data-large=true]{font-size:15px}
+body[data-presentation=bath] #bath-art #note-ribbon[data-mark=there]::before{content:'↶';display:block;font:16px/1 WayfinderClean}
+body[data-presentation=bath] #bath-art #note-ribbon[data-mark=there]{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+
+
+
+@media(max-height:410px){
+ body[data-presentation=bath] #grid .bath-row{padding-block:0}
+ body[data-presentation=bath] #grid .bath-row .game-title{font-size:clamp(12px,3.72dvh,15px);line-height:1.14}
+ body[data-presentation=bath] #grid .bath-row.presentation-selected::before{inset-block:1px}
+ body[data-presentation=bath] #grid .bath-row .note-number{font-size:clamp(13px,4.25dvh,17px)}
+ body[data-presentation=bath] #grid :is(.favorite-badge,.bath-unstar){height:clamp(13px,4.4dvh,18px);width:18px;flex-basis:18px}
+ body[data-presentation=bath] #grid .presentation-selected .note-number::before{inset:0 6%;border-width:1px}
+}
+@media(max-width:600px) and (max-height:360px){
+ body[data-presentation=bath]:not(.input-compact) #main{grid-template-rows:46px minmax(0,1fr) 36px}
+ body[data-presentation=bath] #bath-footer .bath-key{height:21px;width:21px}
+ body[data-presentation=bath] #bath-footer{gap:5px}
+}
+@media(prefers-reduced-motion:reduce){body[data-presentation=bath] #bath-heading #bath-category.moving span{animation:none}}

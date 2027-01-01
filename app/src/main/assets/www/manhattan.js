@@ -7,10 +7,20 @@ function manhattanText(node,text){
  // Keep a short final word or sequel number with the preceding word.
  node.textContent=node.matches('#manhattan-category')?text.replace(/\s+(\S{1,3})$/u,'\u00a0$1'):text;
 }
+let issueList=null,issueOrder=[],issueDate='';
 function manhattanElsewhere(items,selectedId){
- const rank=g=>g.lastPlayed>0?0:g.favorite?1:2;
- const variety=g=>{let hash=2166136261;for(const c of String(g.id))hash=Math.imul(hash^c.charCodeAt(0),16777619);return hash>>>0;};
- return items.filter(g=>g.id!==selectedId).sort((a,b)=>rank(a)-rank(b)||(rank(a)===0?(b.lastPlayed-a.lastPlayed):variety(a)-variety(b))||compareTitles(a.title,b.title)).slice(0,30);
+ const day=new Date().toDateString();
+ if(items!==issueList||day!==issueDate){
+  const rank=g=>g.lastPlayed>0?0:g.favorite?1:2;
+  const variety=g=>{let hash=2166136261;for(const c of day+'|'+String(g.id))hash=Math.imul(hash^c.charCodeAt(0),16777619);return hash>>>0};
+  // Rank once per edition and filtered set. Leave an extra entry so
+  // removing the current title always leaves up to thirty links.
+  issueList=items;issueDate=day;
+  issueOrder=items.map(g=>({g,rank:rank(g),order:g.lastPlayed>0?-g.lastPlayed:variety(g)}))
+   .sort((a,b)=>a.rank-b.rank||a.order-b.order||compareTitles(a.g.title,b.g.title))
+   .slice(0,31).map(x=>x.g)
+ }
+ return issueOrder.filter(g=>g.id!==selectedId).slice(0,30)
 }
 function fitManhattanElsewhere(){
  if(presentation!=='manhattan')return;
@@ -35,7 +45,7 @@ function manhattanFocus(){
  const target=manhattanPane==='tabs'?$('#manhattan-tabs .current'):$('#grid .presentation-selected')||$('#grid .show-all-matches')||$('#manhattan-tabs .current');
  controllerFocus(target,true);
  if(manhattanPane==='tabs'&&target)revealCategoryItem(target.parentElement,target,true);
- if(manhattanPane==='games')revealManhattanRow();
+ if(manhattanPane==='games'){revealManhattanRow();$('#manhattan-details').scrollTop=0}
 }
 function revealManhattanRow(){
  if(presentation!=='manhattan')return;
@@ -66,36 +76,67 @@ function renderManhattan(){
  }
  [...tabs.children].forEach((b,i)=>{const on=i===sectionIndex();b.classList.toggle('current',on);b.setAttribute('aria-pressed',String(on));b.tabIndex=on?0:-1});revealCategoryItem(tabs,tabs.querySelector('.current'),true);
  syncManhattanDate();
- $('#manhattan-total').textContent=games.length.toLocaleString()+' games in your collection';
+ $('#manhattan-total').textContent=gameCountLabel(games.length)+' in your collection';
  manhattanText($('#manhattan-category'),sectionLabel().replace('★ ',''));$('#manhattan-count').textContent=filtered.length.toLocaleString()+' '+(filtered.length===1?'game':'games')+(query?' found':'');
  const index=Math.max(0,filtered.findIndex(g=>g.id===presentationId)),game=filtered[index];presentationId=game?.id||null;controllerGameId=presentationId;
  const page=Math.floor(index/8),items=filtered.slice(page*8,page*8+8),grid=$('#grid'),key=JSON.stringify([page,query,items.map(g=>[g.id,g.title,!!g.favorite])]);
  if(key!==manhattanPageKey||!grid.querySelector('.manhattan-row')){
   manhattanPageKey=key;grid.replaceChildren(...items.map((g,i)=>{
-   const b=el('button','game manhattan-row');b.dataset.id=g.id;b.title=g.title;b.append(el('span','game-title',g.title));syncFavoriteCard(b,g);
+   const b=el('button','game manhattan-row');b.dataset.id=g.id;b.dataset.line=String(page*8+i+1).padStart(2,'0');b.title=g.title;b.append(el('span','game-title',g.title));syncFavoriteCard(b,g);
    b.onclick=()=>{manhattanPane='games';manhattanSelect(page*8+i)};
    b.onfocus=()=>{manhattanPane='games';if(presentationId!==g.id)manhattanSelect(page*8+i,false)};
-   b.ondblclick=()=>play(g.id,b);b.oncontextmenu=e=>{e.preventDefault();manhattanSelect(page*8+i,false);editGame(g)};return b;
+   b.ondblclick=()=>play(g.id,b);b.oncontextmenu=e=>{e.preventDefault();manhattanSelect(page*8+i,false);openGame(g.id,b)};return b;
   }));
   if(!game)grid.append(el('p','manhattan-empty',query?'No matching titles.':!games.length?'Add a game to begin your collection.':favoritesOnly?'No favorites yet.':'No games in this category.'));
  }
  for(const row of grid.querySelectorAll('.game')){const on=row.dataset.id===presentationId;row.classList.toggle('presentation-selected',on);row.classList.remove('controller-selected');row.tabIndex=on?0:-1;row.setAttribute('aria-current',String(on));}
+ grid.style.setProperty('--mh-column',Math.max(2,String(filtered.length).length)+'ch');
  const image=$('#manhattan-cover');image.hidden=!game;
- if(game){if(image.getAttribute('src')!==game.image)image.src=game.image;image.alt=game.title+' cover';}else{image.removeAttribute('src');image.alt='';}
+ if(game){if(!gameImageMatches(image,game))loadGameCover(image,game);prepareIllustrations(filtered,index,8);image.alt=game.title+' cover';}else{image.removeAttribute('src');image.alt='';}
  const metadata=$('#manhattan-type'),shortcut=game&&(game.kind==='shortcut'||!!game.intentUri);
  const destination=game?(shortcut?(game.intentUri||game.component||game.package||game.action):(game.package||game.component)):'';
  metadata.replaceChildren();metadata.title=destination||'';
- if(game){metadata.append(el('span','',shortcut?'Shortcut':'Android game'));if(destination)metadata.append(el('small','manhattan-target',destination));}
+ if(game){
+  const kind=shortcut?'Shortcut':genre?'In this issue':game.genre||'Android game';
+  const played=game.lastPlayed>0?'Played '+new Date(game.lastPlayed).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'Unplayed';
+  metadata.append(el('span','mh-byline',kind+' · '+played),el('span','mh-headline',game.title));
+ }else clearIllustrations();
  setFavoriteButton($('#manhattan-favorite'),game);
  $('#manhattan-position').textContent=game?`${index+1} / ${filtered.length}`:'0 / 0';
  for(const b of document.querySelectorAll('[data-manhattan-game]'))b.disabled=!game;
  const recent=manhattanElsewhere(filtered,game?.id),recentKey=JSON.stringify(recent.map(g=>[g.id,g.title]));
  const recentList=$('#manhattan-recent');
  recentList.hidden=!recent.length;$('#manhattan-elsewhere-heading').hidden=!recent.length;
- if(recentList.dataset.key!==recentKey){recentList.dataset.key=recentKey;recentList.replaceChildren(...recent.map(g=>{const b=el('button','',g.title);b.title=g.title;b.onclick=()=>play(g.id,b);return b}));}
+ if(recentList.dataset.key!==recentKey){recentList.dataset.key=recentKey;recentList.replaceChildren(...recent.map(g=>{const b=el('button','',g.title);b.title=g.title;b.onclick=()=>{
+  const at=filtered.findIndex(item=>item.id===g.id);
+  if(at>=0){$('#manhattan-details').scrollTop=0;manhattanPane='games';manhattanSelect(at)}
+ };return b}));}
  $('#empty').hidden=true;$('#load').hidden=true;sizeManhattanCover();fitManhattanElsewhere();
 }
+function manhattanColumn(action){
+ const active=document.activeElement,panel=$('#manhattan-details');
+ const inPanel=panel.contains(active);
+ if(!inPanel&&!(action==='right'&&manhattanPane==='games'&&active?.closest('#grid .game')))return false;
+ if(!panel.getClientRects().length)return false;
+ const actions=[...panel.querySelectorAll('.manhattan-actions button:enabled')];
+ const links=[...panel.querySelectorAll('#manhattan-recent:not([hidden]) button:not([hidden])')];
+ const at=actions.indexOf(active),row=links.indexOf(active);
+ if(!actions.length)return false;
+ let target;
+ if(!inPanel)target=links[0]||actions[0];
+ else if(action==='back'||action==='left'&&at<=0){
+  panel.scrollTop=0;manhattanPane='games';manhattanFocus();return true
+ }else if(action==='left'||action==='right'){
+  if(at<0)return true;
+  target=actions[Math.min(actions.length-1,at+(action==='left'?-1:1))]
+ }else if(action==='down')target=links[Math.min(links.length-1,row+1)]||active;
+ else if(action==='up')target=row>0?links[row-1]:row===0?actions[0]:active;
+ else if(row>=0&&(action==='edit'||action==='favorite')){active.click();return false}
+ else return false;
+ controllerFocus(target,true);revealCategoryItem(panel,target);return true
+}
 function manhattanBack(){
+ if(manhattanColumn('back'))return true;
  if(document.activeElement===$('#search')){native?.hideKeyboard?.();$('#search').blur();if(!query){manhattanFocus();return true;}}
  if(query){query='';$('#search').value='';update();manhattanFocus();persist();return true;}
  if(manhattanPane==='games'){manhattanPane='tabs';manhattanFocus();return true;}return false;
@@ -103,6 +144,7 @@ function manhattanBack(){
 function manhattanController(action){
  if(['search','menu','apps'].includes(action))return false;
  if(action==='back')return manhattanBack();
+ if(manhattanColumn(action))return true;
  const active=document.activeElement;
  if(active?.matches('input,textarea,select')){if(['down','activate'].includes(action)){active.blur();native?.hideKeyboard?.();manhattanPane='games';manhattanFocus();return true;}return false;}
  if(action==='activate'&&active?.matches('.show-all-matches')){active.click();return true;}

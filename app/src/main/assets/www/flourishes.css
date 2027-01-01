@@ -6,7 +6,7 @@ body[data-presentation=sanfrancisco] .sf-category.current::after{content:'';posi
 body.flourishes-paused .sf-category.current::after{animation:none!important;opacity:0}
 @media(prefers-reduced-motion:reduce){body[data-presentation=sanfrancisco] .sf-category.current::after{animation:none!important;opacity:0}}
 body[data-presentation=vienna] .vienna-section.expanded>.vienna-heading::before{content:'';position:absolute;left:18px;top:10px;width:8px;height:15px;background:var(--accent);clip-path:polygon(0 0,100% 0,100% 100%,50% 73%,0 100%);pointer-events:none}
-body[data-presentation=prague] .prague-heading{position:relative;height:94px}
+body[data-presentation=prague] .prague-heading{position:relative;height:100%}
 body[data-presentation=prague] .prague-heading small{position:relative}
 body[data-presentation=prague] .prague-column.expanded>.prague-heading small::after{content:'';position:absolute;bottom:-7px;left:calc(50% - 16px);width:32px;height:2px;background:var(--accent);pointer-events:none}
 #cambridge-cover-frame{position:relative;flex:none;line-height:0}

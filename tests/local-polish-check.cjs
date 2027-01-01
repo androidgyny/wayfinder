@@ -14,7 +14,7 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="80" height="120"><rect
   const page=await browser.newPage({viewport:{width:1097,height:592}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(data=>{window.fixtureDb=data;window.Portal={library:()=>JSON.stringify(fixtureDb),view:()=>localStorage.view||'{}',saveView:v=>localStorage.view=v,sound:()=>{},setThemeColor:()=>{},appsPreferences:()=>'[]'};},fixture);
   await page.goto('http://127.0.0.1:'+server.address().port);await page.waitForFunction(()=>typeof restoring!=='undefined'&&!restoring);
-  for(const layout of ['vienna','prague','cambridge']){await page.evaluate(p=>setPresentation(p),layout);for(const size of [{width:800,height:450},{width:1024,height:768},{width:1280,height:550}]){await page.setViewportSize(size);await page.waitForTimeout(80);if(layout==='cambridge'){await page.evaluate(()=>{setCambridgeArtwork(true);setLightAppearance('hairline','normal','regular')});const box=await page.locator('#cambridge-cover').boundingBox();assert.ok(box&&box.width>0&&box.x>=0&&box.x+box.width<=size.width);assert.equal(await page.locator('#cambridge-cover-frame').evaluate(n=>getComputedStyle(n,'::after').content),'""');}else{const selector=layout==='vienna'?'.vienna-section.expanded>.vienna-heading':'.prague-column.expanded>.prague-heading small';assert.equal(await page.locator(selector).evaluate((n,p)=>getComputedStyle(n,p).content,layout==='vienna'?'::before':'::after'),'""');}}}await page.setViewportSize({width:1097,height:592});
+  for(const layout of ['vienna','prague','cambridge']){await page.evaluate(p=>setPresentation(p),layout);for(const size of [{width:800,height:450},{width:1024,height:768},{width:1280,height:550}]){await page.setViewportSize(size);await page.waitForTimeout(80);if(layout==='cambridge'){await page.evaluate(()=>{setCambridgeArtwork(true);setLightAppearance('hairline','normal','regular')});const box=await page.locator('#cambridge-cover').boundingBox();assert.ok(box&&box.width>0&&box.x>=0&&box.x+box.width<=size.width);assert.equal(await page.locator('#cambridge-cover-frame').evaluate(n=>getComputedStyle(n,'::after').content),'""');}else{const selector=layout==='vienna'?'.vienna-section.expanded>.vienna-heading':'.prague-column.expanded>.pg-header';assert.equal(await page.locator(selector).evaluate((n,p)=>getComputedStyle(n,p).content,'::before'),'""');}}}await page.setViewportSize({width:1097,height:592});
   await page.evaluate(()=>showDialog('#settings-dialog'));
   assert.equal(await page.evaluate(()=>document.activeElement.id),'settings-nav-appearance');
   assert.equal(await page.evaluate(()=>{const backdrop=getComputedStyle($('#settings-dialog'),'::backdrop');return backdrop.backgroundColor===getComputedStyle(document.body).backgroundColor&&backdrop.backdropFilter==='none'}),true,'Settings fully obscures underlying glows');
@@ -53,7 +53,7 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="80" height="120"><rect
   await page.locator('#settings-manage-presets').click();await page.locator('#settings-saved-presets').selectOption('Audit saved look');await page.locator('#preset-delete').click();
   assert.equal(await page.evaluate(()=>appearancePresets.some(p=>p.name==='Audit saved look')),false);
   await page.evaluate(()=>nativeBack());
-  await page.locator('#appearance-presets').selectOption('Smitchish Dark');await page.locator('#preset-preview').click();
+  await page.locator('#appearance-presets').selectOption('Smitchish');await page.locator('#preset-preview').click();
   assert.equal(await page.locator('#settings-dialog').isVisible(),false);await page.evaluate(()=>finishAppearanceAudition(false));
   assert.equal(await page.evaluate(()=>document.activeElement.id),'preset-preview');
   const sectionScroll=await page.evaluate(()=>{
@@ -69,7 +69,9 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="80" height="120"><rect
   await page.evaluate(()=>controller('right'));
   assert.equal(await page.evaluate(()=>document.activeElement.id),'app-icon-pack','Right enters the focused section');
   await page.evaluate(()=>{selectSettingsSection('appearance',true);setPresentation('cambridge');setCambridgeArtwork(false);refreshApplicableAppearanceControls()});
-  assert.equal(await page.evaluate(()=>[...document.querySelectorAll('#settings-appearance .settings-subheading')].find(n=>n.textContent==='Covers & selection').hidden),true,'No empty appearance subsection when artwork is disabled');
+  assert.equal(await page.evaluate(()=>[...document.querySelectorAll('#settings-appearance .settings-subheading')].find(n=>n.textContent==='Covers & selection').hidden),false,'Artwork fit still applies to the options menu');
+  assert.ok(await page.locator('#art-fit').isVisible());
+  assert.equal(await page.locator('#cover-border').isVisible(),false);
   await page.evaluate(()=>{setPresentation('library');refreshApplicableAppearanceControls()});
   for(const [section,button,dialog] of [['library','manage-categories','category-manager'],['library','open-library-info','library-info'],['system','open-help','help-dialog']]){
    await page.evaluate(k=>selectSettingsSection(k,true),section);

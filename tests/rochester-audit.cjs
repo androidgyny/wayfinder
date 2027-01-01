@@ -34,7 +34,22 @@ const fixture=Array.from({length:60},(_,i)=>({id:'g'+i,title:i===0?'Monument Val
   await page.evaluate(()=>document.body.classList.remove('search-active'));
  }
  await page.setViewportSize({width:1097,height:592});await page.waitForTimeout(200);await page.screenshot({path:'output/rochester-browser.png'});
- await page.evaluate(()=>{rochesterPane='tabs';rochesterFocus();controller('right')});assert.equal(await page.evaluate(()=>rochesterPane),'tabs');
+ await page.locator('#rx-sheet').click();
+ await page.evaluate(()=>rochesterSelect(1));
+ assert.deepEqual(await page.evaluate(()=>[rochesterRows,rochesterColumns]),[2,7]);
+ await page.evaluate(()=>{controller('down');controller('down')});
+ assert.deepEqual(await page.evaluate(()=>[rochesterProject,filtered[8].id===presentationId,$('.rx-proofstrip').childElementCount]),[true,true,5]);
+ assert.ok(await page.evaluate(()=>{
+   const art=$('#grid .cover').getBoundingClientRect(),tray=$('.rx-proof').getBoundingClientRect(),first=$('.rx-proofthumb:first-child').getBoundingClientRect(),last=$('.rx-proofthumb:last-child').getBoundingClientRect();
+   return Math.max(Math.abs(art.left-(innerWidth-tray.right)),Math.abs(art.left-(tray.left-art.right)),Math.abs(first.left-tray.left-(tray.right-last.right)))
+ })<1,'projector margins, gap and slide tray are balanced');
+ await page.locator('.rx-proofthumb').last().click();
+ await page.evaluate(()=>controller('back'));
+ assert.deepEqual(await page.evaluate(()=>[rochesterProject,filtered[10].id===presentationId,rochesterOptions.view]),[false,true,'contact']);
+ await page.locator('#rx-mode').click();
+ await page.evaluate(()=>setRochesterOptions({light:'red',view:'table'}));
+ assert.deepEqual(await page.evaluate(()=>[filtered[10].id===presentationId,document.body.dataset.rxLight,appearanceSnapshot().rochesterOptions.light]),[true,'red','red']);
+ await page.evaluate(()=>{setRochesterOptions({});rochesterPane='tabs';rochesterFocus();controller('right')});assert.equal(await page.evaluate(()=>rochesterPane),'tabs');
  const tabFocus=await page.locator('#rochester-tabs .current').evaluate(e=>({outline:getComputedStyle(e).outlineStyle,rim:getComputedStyle(e,'::before').backgroundImage,mask:getComputedStyle(e,'::before').webkitMaskImage}));
  assert.equal(tabFocus.outline,'none');assert.ok(tabFocus.rim.includes('lighttable-tab-focus.svg'));assert.ok(tabFocus.mask.includes('lighttable-tab-mask.svg'));
  await page.screenshot({path:'output/rochester-tab-focus.png'});

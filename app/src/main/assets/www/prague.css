@@ -1,0 +1,136 @@
+/* Cross Reference. The shared shell still owns search, settings and dialogs. */
+#pg-index,#pg-foot,#pg-matches,#sd-overview #pg-pin-hint[hidden]{display:none}
+body[data-presentation=prague]{
+ overflow:hidden;--pg-bar:58px;--pg-head:64px;--pg-foot:46px;--pg-edge:16px;
+ --pg-rule:var(--line);--pg-hl:var(--accent);--pg-sel:var(--accent);--pg-ink:var(--accent-ink,var(--bg));--pg-bg:var(--bg);
+ --pg-panel:var(--panel);--pg-tab:var(--field);--pg-type:15px
+}
+body[data-presentation=prague][data-palette=seaglass]{
+ --pg-rule:#2d483f;--pg-hl:#edbd78;--pg-sel:#fff1cf;--pg-ink:#182b25;--pg-bg:#0e201f;--pg-panel:#152d29;--pg-tab:#16332e
+}
+body[data-presentation=prague][data-prague-paper=on]{
+ --pg-dye:var(--accent);--pg-rule:#cec5af;--pg-hl:#9e4326;--pg-sel:#17423a;--pg-ink:#fff7e0;--pg-bg:#efe9da;--pg-panel:#faf5e8;--pg-tab:#e0cfb4
+}
+/* Keep the ivory stock, and tint the print and tabs with the chosen scheme. */
+body[data-presentation=prague][data-prague-paper=on]:not([data-palette=seaglass]){
+ --pg-sel:color-mix(in srgb,var(--pg-dye) 39%,#141419);
+ --pg-hl:color-mix(in srgb,var(--pg-dye) 47%,#17131a);
+ --pg-tab:color-mix(in srgb,var(--pg-dye) 30%,#f6eedc);
+ --pg-bg:color-mix(in srgb,var(--pg-dye) 10%,#f8f4e8)
+}
+body[data-presentation=prague][data-prague-paper=on] :is(.topbar,#main,#sendai-side,#sd-overview){
+ color-scheme:light;--bg:#efe9da;--panel:#f8f3e6;--field:#e8e0ce;--line:#c9c4b4;--muted:#435954;--accent:var(--pg-sel);--text:#1c3734;--hover:#dcd6c6;--accent-ink:#fff7e0;--accent-soft:#e0cfb4;color:var(--text)
+}
+body[data-presentation=prague] .shell{display:block}
+body[data-presentation=prague] :is(aside,.heading,.toolbar,.load-area,#active-filter,#menu,main>footer,.brand-sub){display:none!important}
+body[data-presentation=prague] .topbar{height:var(--pg-bar);min-height:0;padding:0 var(--pg-edge);gap:14px;border-bottom:1px solid var(--pg-rule);background:var(--panel);align-items:center}
+body[data-presentation=prague] .topbar .brand{min-width:0;width:auto;gap:10px;font-size:0}
+body[data-presentation=prague] .brand>span:not(.mark){display:none}
+body[data-presentation=prague] .brand::after{content:"Wayfinder";font:700 22px/1 var(--display-font);letter-spacing:-.8px;text-transform:none}
+body[data-presentation=prague] .brand .mark{font:800 22px/1 var(--display-font);height:35px;width:31px;min-width:31px}
+body[data-presentation=prague] #pg-index{display:flex;align-items:center;gap:8px;padding:0 4px 0 15px;border-radius:0;border:0;border-left:1px solid var(--pg-rule);background:transparent;color:var(--accent);height:40px;font-size:14px;font-weight:600}
+body[data-presentation=prague] #pg-index::before{content:'';width:17px;height:14px;border:1.5px solid;box-sizing:border-box;background:linear-gradient(90deg,transparent 28%,currentColor 28% 37%,transparent 37% 63%,currentColor 63% 72%,transparent 72%)}
+body[data-presentation=prague] .topbar .search{height:38px;flex:1;min-width:0;max-width:none;display:flex;margin:0;background:var(--pg-bg);border-color:var(--pg-rule)}
+body[data-presentation=prague] .topbar .app-actions{gap:5px}
+body[data-presentation=prague] #pg-matches:not(:empty){display:block;white-space:nowrap;color:var(--accent);font:500 12px WayfinderClean,sans-serif}
+body[data-presentation=prague] .app-actions :is(#open-apps,#add-game){color:var(--text);background:transparent;border:0;padding:0 10px;height:40px;font-size:14px;white-space:nowrap}
+body[data-presentation=prague] #main{padding:0 var(--pg-edge);height:calc(100dvh - var(--pg-bar));min-height:0;position:relative}
+body[data-presentation=prague][data-backdrop=flat] #main{background:var(--pg-bg)}
+body[data-presentation=prague] #main #grid{
+ display:flex;position:relative;gap:0;height:calc(100% - var(--pg-foot));overflow-x:auto;overflow-y:hidden;align-items:stretch;
+ padding:0;scrollbar-width:none;touch-action:pan-x pan-y;overscroll-behavior:contain;overflow-anchor:none
+}
+.prague-column{flex:0 0 var(--pg-width);min-width:0;display:flex;flex-direction:column;position:relative;border-right:1px solid var(--pg-rule);contain:layout style;--pg-hue:var(--pg-hl)}
+.prague-column.expanded{background:var(--pg-panel)}
+.prague-column.pg-pinned{position:sticky;left:0;background:var(--pg-bg);z-index:4;box-shadow:2px 0 var(--pg-rule)}
+.pg-header{height:var(--pg-head);flex:none;position:relative;display:flex;align-items:center;padding:0 4px 0 12px;gap:2px;border-bottom:1px solid var(--pg-rule)}
+.pg-header::before{content:'';position:absolute;inset:0 0 auto;height:3px;background:var(--pg-hue);opacity:0}
+.expanded>.pg-header{background:var(--pg-tab)}
+.expanded>.pg-header::before,[data-prague-accents=on] .pg-header::before{opacity:1}
+.pg-header button{display:flex;align-items:center;justify-content:center;gap:1px;background:none;border:0;height:100%;padding:0;border-radius:0;color:var(--muted)}
+.pg-header .prague-heading{flex:1;flex-direction:column;align-items:flex-start;min-width:0;text-align:left;font:650 17px/1.14 var(--display-font);letter-spacing:-.35px}
+.prague-heading span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;max-width:100%}
+.prague-heading small{color:var(--muted);font:500 12px/1.15 WayfinderClean,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0}
+.expanded .prague-heading{color:var(--pg-hue)}
+.pg-pin{width:40px;opacity:.65;flex:none}
+.pg-pin svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.expanded .pg-pin,.pg-pin:hover,.pg-pinned .pg-pin{opacity:1}
+.pg-pinned .pg-pin svg{fill:var(--accent);stroke:var(--accent)}
+.prague-list{flex:1;min-height:0;display:flex;flex-direction:column;gap:0;position:relative;overflow-y:auto;overflow-x:hidden;padding:0 6px;scrollbar-width:none;touch-action:pan-x pan-y;overscroll-behavior-y:contain;overflow-anchor:none}
+.prague-list::-webkit-scrollbar,body[data-presentation=prague] #grid::-webkit-scrollbar{display:none}
+body[data-presentation=prague] #main #grid .game{
+ flex:none;left:6px;right:6px;width:auto;height:calc(var(--pg-pitch) - 4px);margin:2px 0;display:flex;align-items:center;gap:12px;padding:0 9px;
+ border:0;border-radius:5px;background:transparent;outline:none;box-shadow:none;color:var(--text);transform:none;position:absolute;text-align:left
+}
+body[data-presentation=prague][data-cover-border=none] #grid .cover{border:0}
+body[data-presentation=prague] #main #grid .game .cover{width:var(--pg-art);height:calc(var(--pg-art)*1.5);aspect-ratio:2/3;flex:none;outline:none;transform:none}
+body[data-presentation=prague] #grid .game .cover::after,body[data-presentation=prague] #grid :is(.game-genre,.pg-favorite .favorite-badge){display:none!important}
+body[data-presentation=prague] #grid .game-title{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:var(--pg-type);line-height:1.2;letter-spacing:-.15px;margin:0;min-width:0;flex:1;overflow-wrap:anywhere;text-align:left;color:inherit;padding:0}
+body[data-presentation=prague] #main #grid .game.pg-match{box-shadow:inset 0 0 0 1px var(--pg-hl);background:var(--pg-tab)}
+body[data-presentation=prague] #main #grid .game.presentation-selected{background:var(--pg-sel);color:var(--pg-ink);box-shadow:none}
+body[data-presentation=prague] #grid .game-title{font-weight:var(--game-title-weight,600)}
+body[data-presentation=prague][data-selection-style=outline] #main #grid .game.presentation-selected{box-shadow:inset 0 0 0 2px var(--pg-hue)}
+body[data-presentation=prague][data-selection-style=underline] #main #grid .game.presentation-selected{box-shadow:inset 0 -4px var(--pg-hue)}
+body[data-presentation=prague][data-selection-style=glow] #main #grid .game.presentation-selected{box-shadow:inset 0 0 12px 2px var(--pg-hue)}
+body[data-presentation=prague][data-interface-contrast=crisp] #main{--pg-rule:color-mix(in srgb,var(--text) 55%,var(--pg-bg));--muted:var(--text)}
+body[data-presentation=prague][data-prague-accents=on] .pg-header::before{height:4px}
+body[data-presentation=prague][data-prague-accents=on] .prague-heading{color:var(--pg-hue)}
+body[data-presentation=prague] #main #grid .game,body[data-presentation=prague] #main #grid .cover{transition:none}
+body[data-presentation=prague] #main #grid .game{contain:layout style}
+body[data-presentation=prague] #grid .presentation-selected::after{content:'▶  PLAY';font:700 11px/1.1 var(--display-font);letter-spacing:.05em;position:absolute;left:calc(var(--pg-art) + 21px);bottom:calc(50% - 19px);color:var(--pg-ink);pointer-events:none}
+body[data-presentation=prague] #grid .presentation-selected .game-title{padding:0;position:relative;top:-8px;-webkit-line-clamp:2}
+body[data-presentation=prague] #grid .presentation-selected.pg-long .game-title{font-size:13px;line-height:1.13;top:0;-webkit-line-clamp:3}
+body[data-presentation=prague] #grid .presentation-selected.pg-long::after{display:none}
+body[data-presentation=prague] .favorite-badge{left:3px;top:3px;font-size:10px;padding:2px}
+body[data-presentation=prague][data-menu-buttons=selected] #main #grid .game:not(.presentation-selected) .card-edit{display:none!important}
+body[data-presentation=prague] #main #grid .game .card-edit{display:grid!important;position:static;align-self:stretch;place-items:center;transform:none;background:none;color:inherit;font-size:13px;opacity:1;margin:0 -8px 0 -10px;width:38px;height:auto;padding:0;flex:none}
+.prague-empty{font-size:14px;line-height:1.6;color:var(--muted);text-align:center}
+body[data-presentation=prague] #pg-foot{
+ display:flex;gap:14px;align-items:center;height:var(--pg-foot);margin:0 calc(-1 * var(--pg-edge));padding:0 var(--pg-edge);
+ border-top:1px solid var(--pg-rule);color:var(--text);background:var(--panel)
+}
+#pg-foot button{color:inherit;display:flex;background:none;border:0;align-items:center;gap:7px;font:550 13px WayfinderClean,sans-serif;padding:0;justify-content:center;min-height:40px;white-space:nowrap}
+#pg-foot button[hidden]{display:none}
+#pg-foot kbd{display:grid;place-items:center;height:21px;min-width:21px;font:700 12px/1 var(--display-font);background:var(--text);color:var(--panel);border-radius:50%}
+#pg-browse kbd{padding:0 6px;font-size:10px;border-radius:5px}
+#pg-foot :is(#pg-prev,#pg-next){font-size:24px;width:38px}
+#pg-prev{margin-left:auto}
+#pg-meter i{display:flex;align-items:center;gap:3px}
+#pg-meter em{display:block;width:4px;height:7px;background:var(--pg-rule);border-radius:1px}
+#pg-meter em.vis{background:var(--muted)}
+#pg-meter em.sel{height:14px;background:var(--pg-hl)}
+body[data-prague-density=folio] .prague-column{--pg-type:17px}
+body[data-presentation=prague][data-prague-paper=on]:not([data-backdrop=flat]) #grid{background:color-mix(in srgb,var(--pg-bg) 73%,transparent)}
+[data-prague-paper=on] .pg-header{background:#f8f3e6;box-shadow:inset 0 -3px #f8f3e6,inset 0 -4px var(--pg-rule)}
+[data-prague-paper=on] .expanded>.pg-header{background:var(--pg-tab)}
+[data-prague-paper=on] .pg-header .prague-heading{font-family:LibreCaslon,serif}
+[data-prague-paper=on] .prague-heading small{text-transform:uppercase;letter-spacing:.07em;font-size:11px}
+body[data-presentation=prague][data-prague-paper=on] #pg-foot{--text:#fff8e4;--panel:var(--pg-sel);--pg-hl:#edbe76;--pg-rule:#3a574d;--muted:#72998b}
+body[data-presentation=prague][data-prague-paper=on] #grid .presentation-selected::before{content:'';position:absolute;right:0;top:0;border:6px solid #dfaf65;border-left-color:transparent;border-bottom-color:transparent}
+@media(max-width:900px){
+ body[data-presentation=prague] .brand::after,#pg-meter i{display:none}
+ body[data-presentation=prague] .topbar{gap:6px}
+ body[data-presentation=prague] #pg-index{padding:0 4px;border:0}
+ body[data-presentation=prague] .app-actions :is(#open-apps,#add-game){padding:0 5px;font-size:13px}
+ body[data-presentation=prague] #pg-foot{gap:8px}
+ #pg-foot button{font-size:12px;gap:4px}
+ .pg-header .prague-heading{font-size:16px}
+}
+@media(max-height:445px){
+ body[data-presentation=prague]{--pg-bar:48px;--pg-head:53px;--pg-foot:40px;--pg-edge:8px;--pg-type:14px}
+ .pg-header .prague-heading{font-size:15px;line-height:1.06}
+ .prague-heading small{font-size:11px}
+}
+@media(max-width:570px){
+ body[data-presentation=prague] #pg-browse,body[data-presentation=prague] #add-game{display:none!important}
+ body[data-presentation=prague] #pg-foot{gap:5px}
+ body[data-presentation=prague] #pg-index{font-size:0;gap:0;width:34px}
+}
+body.input-compact[data-presentation=prague] #main{height:calc(var(--input-height) - var(--pg-bar));--pg-foot:0px}
+body.input-compact[data-presentation=prague] #pg-foot{display:none}
+
+
+/* Controller movement sets offsets directly. Avoid maintaining a native
+   gesture scroller for every column while the board is in motion. */
+body[data-presentation=prague] #main #grid.pg-tracking,
+body[data-presentation=prague] #grid.pg-tracking .prague-list{overflow:hidden}

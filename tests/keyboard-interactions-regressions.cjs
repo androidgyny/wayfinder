@@ -35,8 +35,10 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900"><rec
  await page.setViewportSize({width:640,height:360});await page.waitForTimeout(80);
  await check('Closing the keyboard on a short display must restore its controller controls',!await page.locator('body').evaluate(e=>e.classList.contains('input-compact')));
  await page.setViewportSize({width:1097,height:700});
+ await page.waitForFunction(()=>document.documentElement.style.getPropertyValue('--visible-height')==='700px');
  await page.evaluate(()=>{document.activeElement.blur();setPresentation('library');editGame(games[0]);$('#edit-title').focus();});
- await page.setViewportSize({width:1097,height:260});await page.waitForTimeout(80);
+ await page.setViewportSize({width:1097,height:260});
+ await page.waitForFunction(()=>document.body.classList.contains('input-compact'));
  // Controller moves off an input while the IME takes another frame to dismiss.
  await page.evaluate(()=>$('#cancel-editor').focus());await page.waitForTimeout(80);
  await check('Dialog keyboard state must survive focus moving to Cancel',await page.locator('body').evaluate(e=>e.classList.contains('input-compact')));

@@ -61,7 +61,7 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="80" height="120"><rect
   await page.locator('#settings-manage-presets').click();await page.locator('#settings-saved-presets').selectOption('Audit saved look');await page.locator('#preset-delete').click();
   assert.equal(await page.evaluate(()=>appearancePresets.some(p=>p.name==='Audit saved look')),false);
   await page.evaluate(()=>nativeBack());
-  await page.locator('#appearance-presets').selectOption('Smitchish Dark');await page.locator('#preset-preview').click();
+  await page.locator('#appearance-presets').selectOption('Smitchish');await page.locator('#preset-preview').click();
   assert.equal(await page.locator('#settings-dialog').isVisible(),false);await page.evaluate(()=>finishAppearanceAudition(false));
   assert.equal(await page.evaluate(()=>document.activeElement.id),'preset-preview');
   const sectionScroll=await page.evaluate(()=>{
@@ -77,7 +77,9 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="80" height="120"><rect
   await page.evaluate(()=>controller('right'));
   assert.equal(await page.evaluate(()=>document.activeElement.id),'app-icon-pack','Right enters the focused section');
   await page.evaluate(()=>{selectSettingsSection('appearance',true);setPresentation('cambridge');setCambridgeArtwork(false);refreshApplicableAppearanceControls()});
-  assert.equal(await page.evaluate(()=>[...document.querySelectorAll('#settings-appearance .settings-subheading')].find(n=>n.textContent==='Covers & selection').hidden),true,'No empty appearance subsection when artwork is disabled');
+  assert.equal(await page.evaluate(()=>[...document.querySelectorAll('#settings-appearance .settings-subheading')].find(n=>n.textContent==='Covers & selection').hidden),false,'Artwork fit still applies to the options menu');
+  assert.ok(await page.locator('#art-fit').isVisible());
+  assert.equal(await page.locator('#cover-border').isVisible(),false);
   await page.evaluate(()=>{setPresentation('library');refreshApplicableAppearanceControls()});
   for(const [section,button,dialog] of [['library','manage-categories','category-manager'],['library','open-library-info','library-info'],['system','open-help','help-dialog']]){
    await page.evaluate(k=>selectSettingsSection(k,true),section);

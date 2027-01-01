@@ -12,14 +12,14 @@ const fixture=Array.from({length:1200},(_,i)=>({id:'g'+i,title:i===0?'Monument V
  await page.addInitScript(g=>{window.auditGames=g;window.Portal={view:()=>localStorage.getItem('view')||'{}',saveView:v=>localStorage.setItem('view',v),library:()=>JSON.stringify(auditGames),sound:()=>{},hideKeyboard:()=>window.keyboardDismissals=(window.keyboardDismissals||0)+1,setThemeColor:c=>window.themeColor=c,appsPreferences:()=>'[]',launch:id=>window.launched=id,favorite:(id,on)=>{auditGames.find(g=>g.id===id).favorite=on;return '{"ok":true}'}}},fixture);
  await page.goto('http://127.0.0.1:'+server.address().port);await page.waitForFunction(()=>typeof restoring!=='undefined'&&!restoring);
  await page.evaluate(()=>{applyAppearanceValues(builtinAppearancePresets.find(p=>p.name==='Hyperstack').values);genre='';query='';update();paloaltoSelect(0)});
- assert.equal(await page.locator('#paloalto-page-flash').evaluate(n=>n.getAnimations().length),0,'no entrance flash');
- await page.evaluate(()=>paloaltoSelect(1));assert.equal(await page.locator('#paloalto-page-flash').evaluate(n=>n.getAnimations().length),0,'no effect per row');
- await page.evaluate(()=>paloaltoSelect(8));assert.equal(await page.locator('#paloalto-page-flash').evaluate(n=>n.getAnimations().length),1,'page turn animates');
- await page.evaluate(()=>{paloaltoSelect(16);paloaltoSelect(24)});assert.equal(await page.locator('#paloalto-page-flash').evaluate(n=>n.getAnimations().length),1,'rapid turns do not stack');
- assert.equal(await page.locator('#paloalto-page-flash').evaluate(n=>getComputedStyle(n).pointerEvents),'none');
- await page.evaluate(()=>showDialog('#settings-dialog'));assert.equal(await page.locator('#paloalto-page-flash').evaluate(n=>n.getAnimations().length),0,'dialog cancels turn');await page.evaluate(()=>hideDialog('#settings-dialog'));
- await page.emulateMedia({reducedMotion:'reduce'});await page.evaluate(()=>paloaltoSelect(32));assert.equal(await page.locator('#paloalto-page-flash').evaluate(n=>n.getAnimations().length),0);await page.emulateMedia({reducedMotion:'no-preference'});
- for(const [width,height]of [[1097,592],[1024,768],[800,450],[1280,550]]){await page.setViewportSize({width,height});await page.evaluate(()=>{paloaltoSelect(0);paloaltoSelect(8)});const bounds=await page.locator('#paloalto-page-flash').boundingBox(),main=await page.locator('#main').boundingBox();assert.ok(bounds.x>=main.x&&bounds.y>=main.y&&bounds.x+bounds.width<=main.x+main.width+1&&bounds.y+bounds.height<=main.y+main.height+1);}
+ assert.equal(await page.locator('#grid').evaluate(n=>n.getAnimations().length),0,'no entrance flash');
+ await page.evaluate(()=>paloaltoSelect(1));assert.equal(await page.locator('#grid').evaluate(n=>n.getAnimations().length),0,'no effect per row');
+ await page.evaluate(()=>paloaltoSelect(8));assert.equal(await page.locator('#grid').evaluate(n=>n.getAnimations().length),1,'page turn animates');
+ await page.evaluate(()=>{paloaltoSelect(16);paloaltoSelect(24)});assert.equal(await page.locator('#grid').evaluate(n=>n.getAnimations().length),0,'rapid turns do not stack');
+ assert.equal(await page.locator('#paloalto-page-flash').count(),0);
+ await page.evaluate(()=>showDialog('#settings-dialog'));assert.equal(await page.locator('#grid').evaluate(n=>n.getAnimations().length),0,'dialog cancels turn');await page.evaluate(()=>hideDialog('#settings-dialog'));
+ await page.emulateMedia({reducedMotion:'reduce'});await page.evaluate(()=>paloaltoSelect(32));assert.equal(await page.locator('#grid').evaluate(n=>n.getAnimations().length),0);await page.emulateMedia({reducedMotion:'no-preference'});
+ for(const [width,height]of [[1097,592],[1024,768],[800,450],[1280,550]]){await page.setViewportSize({width,height});await page.evaluate(()=>{paloaltoSelect(0);paloaltoSelect(8)});const bounds=await page.locator('#grid').boundingBox(),main=await page.locator('#main').boundingBox();assert.ok(bounds.x>=main.x&&bounds.y>=main.y&&bounds.x+bounds.width<=main.x+main.width+1&&bounds.y+bounds.height<=main.y+main.height+1);}
  await page.setViewportSize({width:1097,height:592});const cdp=await page.context().newCDPSession(page);await cdp.send('Performance.enable');
  const read=async()=>Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(m=>[m.name,m.value]));const results=[];
  for(const enabled of [false,true,true,false]){

@@ -15,7 +15,7 @@ const fixture=Array.from({length:60},(_,i)=>({id:'g'+i,title:i===0?'Monument Val
 
 
  const shortcut={id:'pin_test',title:'Imported game',genre:'Puzzles',kind:'shortcut',package:'test.emulator',shortcutId:'game:one',image:'audit.svg',lastPlayed:0};
- await page.evaluate(()=>{Portal.cancelShortcut=id=>window.cancelledShortcut=id;Portal.save=raw=>{const g=JSON.parse(raw),i=auditGames.findIndex(x=>x.id===g.id);if(i<0)auditGames.push(g);else auditGames[i]=g;return '{"ok":true}'};genre='Puzzles';favoritesOnly=false;query='';update()});
+ await page.evaluate(()=>{Portal.cancelShortcut=id=>window.cancelledShortcut=id;Portal.save=raw=>{const g=JSON.parse(raw),i=auditGames.findIndex(x=>x.id===g.id);if(i<0)auditGames.push(g);else auditGames[i]=g;return '{"ok":true}'};genre='Puzzles';favoritesOnly=false;query='';tacomaPageTo(2);tacomaOpenCategory('Puzzles')});
  await page.evaluate(g=>nativeEvent('newShortcut',{game:g}),shortcut);
  assert.equal(await page.locator('#editor-heading').textContent(),'Add game');
  await page.locator('#edit-image').evaluate(i=>i.decode());

@@ -18,7 +18,16 @@ const fixture=Array.from({length:1200},(_,i)=>({id:'g'+i,title:i===0?'Tengami':'
  await page.evaluate(()=>setTypography('outfit'));assert.equal(await page.evaluate(()=>presentation),'sanfrancisco');
  assert.match(await page.locator('#grid .game-title').first().evaluate(n=>getComputedStyle(n).fontFamily),/Outfit/);
  await page.evaluate(()=>setTypography('oswald'));
- assert.equal(await page.locator('#grid .game').count(),1200);assert.equal(await page.locator('#grid img').count(),0);
+ // Keep the full 1,200-game scroll extent without creating every row.
+ const list=await page.evaluate(()=>{
+  const grid=$('#grid'),row=grid.querySelector('.game');
+  return [filtered.length,grid.scrollHeight,row.offsetHeight,grid.querySelectorAll('.game').length,row.getAttribute('aria-setsize')];
+ });
+ assert.equal(list[0],1200);
+ assert.equal(list[1],1200*list[2]);
+ assert.ok(list[3]>0&&list[3]<50);
+ assert.equal(list[4],'1200');
+ assert.equal(await page.locator('#grid img').count(),0);
  assert.equal(await page.locator('#settings-button').evaluate(n=>getComputedStyle(n).borderTopStyle),'solid');
  await page.evaluate(()=>{filtered.find(g=>g.id===presentationId).lastPlayed=Date.now();renderSanfrancisco()});
  for(const [width,height] of [[1097,592],[1920,1080],[640,592],[960,400]]){
@@ -49,7 +58,7 @@ const fixture=Array.from({length:1200},(_,i)=>({id:'g'+i,title:i===0?'Tengami':'
  await page.evaluate(()=>{$('#settings-button').focus();controller('activate')});assert.equal(await page.locator('#settings-dialog').isVisible(),true);await page.evaluate(()=>nativeBack());
  await page.evaluate(()=>{sanfranciscoOpen(0,'games');controller('left')});assert.match(await page.locator('#sf-command-activate').innerText(),/Open/);
  await page.locator('#sf-command-activate').click();assert.equal(await page.evaluate(()=>sanfranciscoPane),'games');
- await page.evaluate(()=>controller('left'));await page.evaluate(()=>controller('edit'));assert.equal(await page.locator('#detail').isVisible(),true);await page.evaluate(()=>nativeBack());
+ await page.evaluate(()=>controller('left'));await page.evaluate(()=>controller('edit'));assert.equal(await page.locator('#editor').isVisible(),true);await page.evaluate(()=>nativeBack());
  // Remember the actual reading position, not just the selected title.
  await page.evaluate(()=>{sanfranciscoOpen(0,'games');sanfranciscoSelect(filtered[60].id,true);$('#grid').scrollTop=2500;persist()});const scroll=await page.locator('#grid').evaluate(n=>n.scrollTop);
  await page.evaluate(()=>{sanfranciscoOpen(2,'categories');sanfranciscoOpen(0,'categories')});assert.ok(Math.abs(await page.locator('#grid').evaluate(n=>n.scrollTop)-scroll)<2);
@@ -59,7 +68,7 @@ const fixture=Array.from({length:1200},(_,i)=>({id:'g'+i,title:i===0?'Tengami':'
  await page.evaluate(()=>{setPalette('starship');setLightAppearance(coverBorder,interfaceContrast,'bold')});assert.equal(await page.locator('#sf-game-title').evaluate(n=>getComputedStyle(n).fontWeight),'700');
 
  await page.evaluate(()=>{setAtmosphere('fireflies',selectionStyle)});assert.equal(await page.locator('#custom-backdrop').getAttribute('src'),null);await page.evaluate(()=>setAtmosphere('gradient',selectionStyle));assert.equal(await page.locator('#soft-gradient').isVisible(),false);await page.evaluate(()=>setAtmosphere('fireflies',selectionStyle));
- await page.evaluate(()=>setPresentation('kyoto'));assert.match(await page.locator('#custom-backdrop').getAttribute('src'),/fireflies/);await page.evaluate(()=>setPresentation('sanfrancisco'));
+ await page.evaluate(()=>setPresentation('kyoto'));assert.ok(await page.locator('#live-backdrop[data-scene=fireflies]').isVisible(),'live Fireflies canvas');await page.evaluate(()=>setPresentation('sanfrancisco'));
  // Last favorite and completely empty libraries must leave no stale cover or live Play button.
  await page.evaluate(()=>{for(const g of games)g.favorite=false;games[0].favorite=true;update();sanfranciscoOpen(1,'games');toggleFavorite(games[0].id)});assert.equal(await page.locator('#sf-command-activate').isEnabled(),false);assert.equal(await page.locator('#sanfrancisco-cover').getAttribute('src'),null);
  await page.evaluate(()=>{games=[];update();sanfranciscoOpen(0,'games')});assert.equal(await page.locator('#sf-command-activate').isEnabled(),false);assert.match(await page.locator('.sanfrancisco-empty').innerText(),/library is empty/);

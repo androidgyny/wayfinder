@@ -37,13 +37,19 @@ const fixture=Array.from({length:60},(_,i)=>({id:'g'+i,title:i===0?'Monument Val
   const count=await page.evaluate(()=>controllerControlList().length);
   for(let i=0;i<count;i++){
    const state=await page.evaluate(()=>{
-    const e=document.activeElement,r=e.getBoundingClientRect(),s=getComputedStyle(e);let clip={left:0,top:0,right:innerWidth,bottom:innerHeight};
+    const e=document.activeElement,icon=e.matches('#kyoto-functions button')&&e.querySelector('svg');
+    const field=e.id==='search'&&e.closest('.search');
+    const frame=icon||field||e,r=frame.getBoundingClientRect(),s=getComputedStyle(e),ring=getComputedStyle(frame);
+    let clip={left:0,top:0,right:innerWidth,bottom:innerHeight};
     for(let p=e.parentElement;p&&p!==document.body;p=p.parentElement){const c=getComputedStyle(p),b=p.getBoundingClientRect();if(/auto|scroll|hidden|clip/.test(c.overflowX)){clip.left=Math.max(clip.left,b.left);clip.right=Math.min(clip.right,b.right)}if(/auto|scroll|hidden|clip/.test(c.overflowY)){clip.top=Math.max(clip.top,b.top);clip.bottom=Math.min(clip.bottom,b.bottom)}}
-    const edge=Math.max(0,parseFloat(s.outlineOffset)+parseFloat(s.outlineWidth));
+    const edge=Math.max(0,parseFloat(ring.outlineOffset)+parseFloat(ring.outlineWidth));
     const cut=r.left-edge<clip.left-1||r.right+edge>clip.right+1||r.top-edge<clip.top-1||r.bottom+edge>clip.bottom+1;
-    return {id:e.id||e.className,label:e.textContent.slice(0,35),cut,outline:s.outlineStyle,shaped:e.matches('.rochester-tab')&&getComputedStyle(e,'::before').backgroundImage.includes('lighttable-tab-focus.svg'),rect:r.toJSON(),clip};
+    const roundFocus=icon&&ring.outlineStyle==='solid'&&ring.borderRadius==='50%'&&parseFloat(ring.outlineWidth)>=2;
+    const searchFocus=field&&(ring.outlineStyle==='solid'||ring.boxShadow!=='none');
+    const shaped=roundFocus||searchFocus||(e.matches('.taipei-title')&&s.textDecorationLine.includes('underline')&&parseFloat(s.textDecorationThickness)>=2)||e.matches('.rochester-tab')&&getComputedStyle(e,'::before').backgroundImage.includes('lighttable-tab-focus.svg');
+    return {id:e.id||e.className,label:e.textContent.slice(0,35),cut,outline:s.outlineStyle,duplicate:!!(icon||field)&&s.outlineStyle!=='none',shaped,rect:r.toJSON(),clip};
    });
-   if(state.cut||(state.outline==='none'&&!state.shaped))findings.push({mode,...state});
+   if(state.cut||state.duplicate||(state.outline==='none'&&!state.shaped))findings.push({mode,...state});
    await page.evaluate(()=>controller('down'));
   }
  }

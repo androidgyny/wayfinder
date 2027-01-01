@@ -94,3 +94,91 @@ body[data-presentation=brussels] .brand{background-size:100% 100%}
 
 /* Keep comic lettering readable when the keyboard leaves only a short list. */
 body.input-compact[data-presentation=brussels] #grid{grid-template-rows:repeat(var(--comic-rows,6),minmax(38px,1fr));overflow-y:auto}
+/* The empty message belongs to the comic panel, clear of tabs and shortcuts. */
+body[data-presentation=brussels] #main #grid.search-empty-grid{position:relative;grid-column:1/-1;display:block}
+body[data-presentation=brussels] #grid .search-empty{color:#21180f;padding:8px;gap:6px}
+body[data-presentation=brussels].search-no-results #brussels-art{display:none}
+body[data-presentation=brussels]:is(.search-active,.search-focused) .brand{display:none}
+body[data-presentation=brussels]:is(.search-active,.search-focused) .topbar .search{position:relative;inset:auto;width:auto;flex:1;min-width:0;opacity:1;color:#111;background:#fff1d3;border:2px solid #111}
+body[data-presentation=brussels] .topbar .search input{color:#111}
+body[data-presentation=brussels] .topbar .app-actions{margin-left:auto}
+@media(max-width:620px){
+ body[data-presentation=brussels] #brussels-footer{gap:8px;padding-inline:10px}
+ body[data-presentation=brussels] .brussels-hint{gap:4px;padding-right:6px;font-size:14px}
+ body[data-presentation=brussels] .brussels-key{width:26px;height:26px;font-size:17px}
+ body[data-presentation=brussels] .brussels-shoulders span{display:none}
+}
+@media(max-width:455px){
+ body[data-presentation=brussels] .brussels-hint span{display:none}
+ body[data-presentation=brussels] .brussels-hint{padding:3px}
+}
+
+body[data-presentation=brussels] :is(#brussels-art,.comic-preview)::after{content:'';position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 54%,#0e111620 0 .5deg,transparent .65deg 4deg,#fff9c955 4deg 4.8deg,transparent 5deg 8deg);pointer-events:none;opacity:var(--comic-strength,.58)}
+body[data-presentation=brussels] #brussels-print{box-shadow:5px 5px #111;outline:2px solid #fbebc9}
+body[data-presentation=brussels] #grid .brussels-row:nth-child(even):not(.presentation-selected){background:#5636190c}
+body[data-presentation=brussels] #grid .brussels-row.presentation-selected{background:radial-gradient(#b2771230 .8px,transparent 1px) 0 0/4px 4px,#ffe43a;box-shadow:inset 0 2px #111,inset 0 -2px #111!important}
+body[data-presentation=brussels] #grid .brussels-row:not(.presentation-selected) .game-title{font-weight:650;font-style:normal}
+body[data-presentation=brussels] #grid .brussels-row.presentation-selected::before{color:#ef392f;left:8px;font-size:19px}
+
+body[data-presentation=brussels] #grid .brussels-row .game-title{font-size:clamp(15px,min(2vw,calc(48dvh / var(--comic-rows,8))),28px);padding-right:.2em}
+body[data-presentation=brussels] #grid .brussels-row.presentation-selected .game-title{font-weight:900;letter-spacing:.1px}
+body[data-presentation=brussels] #grid .brussels-row .game-title>span{display:inline-block;min-width:100%;padding-right:.2em}
+body[data-presentation=brussels] #grid .brussels-row.show-title .game-title{text-overflow:clip}
+body[data-presentation=brussels] #brussels-footer .issue-nav{flex:none;display:flex;align-items:center;justify-content:center;margin-left:auto;background:#ffe43b;transform:skewX(-8deg);border:2px solid #111;box-shadow:3px 3px #111;color:#111;white-space:nowrap;min-height:34px}
+body[data-presentation=brussels] #brussels-footer .brussels-page{display:block;height:34px;min-width:36px;padding:0 7px;background:transparent;color:#111;line-height:1;font:900 22px/1 WayfinderClean;border:0;border-radius:0}
+body[data-presentation=brussels] #brussels-footer .brussels-page:disabled{opacity:.38}
+body[data-presentation=brussels] #brussels-footer #brussels-position{font:900 15px/1 WayfinderClean;display:block;min-width:77px;text-align:center;margin:0;padding:0 6px}
+body[data-presentation=brussels] #brussels-footer .brussels-shoulders{margin-left:auto}
+body[data-presentation=brussels] #brussels-footer{gap:clamp(7px,1.2vw,17px)}
+body[data-presentation=brussels] #brussels-footer .brussels-hint{font-size:clamp(14px,1.67vw,19px)}
+body[data-presentation=brussels] #brussels-footer .brussels-page:first-child{border-right:2px solid #111}
+body[data-presentation=brussels] #brussels-footer .brussels-page:last-child{border-left:2px solid #111}
+body[data-presentation=brussels] .comic-edition{background:#fff3cd;box-shadow:3px 3px #111;transform:rotate(-3deg);border:3px solid #111;font:italic 900 16px/1.1 WayfinderClean;color:#111;display:grid;flex:none;width:max-content;text-align:center;padding:0;text-transform:uppercase;margin-left:2vw}
+.comic-edition strong{background:#111;color:#ffe43b;font-size:12px;letter-spacing:.8px;padding:2px 6px 3px}
+.comic-edition span{padding:4px 12px 5px;font-variant-numeric:tabular-nums}
+body:not([data-presentation=brussels]) .comic-edition,body[data-presentation=brussels]:is(.search-active,.search-focused) .comic-edition{display:none}
+@media(max-width:950px){
+ body[data-presentation=brussels] .comic-edition{display:none}
+ body[data-presentation=brussels] #brussels-footer .brussels-hint{padding-right:3px}
+ body[data-presentation=brussels] #brussels-footer .brussels-hint span{display:none}
+ body[data-presentation=brussels] #brussels-footer .brussels-shoulders span{font-size:14px;padding-inline:6px}
+}
+@media(max-height:440px){
+ body[data-presentation=brussels] #brussels-footer .issue-nav{min-height:28px}
+ body[data-presentation=brussels] #brussels-footer .brussels-page{height:26px}
+ body[data-presentation=brussels] #grid .brussels-row{padding-block:0;padding-left:27px}
+ body[data-presentation=brussels] #grid .brussels-row.presentation-selected::before{left:4px;font-size:16px}
+}
+@media(max-width:580px){
+ body[data-presentation=brussels] #brussels-footer .brussels-shoulders span{display:none}
+ body[data-presentation=brussels] .topbar{padding-inline:6px;gap:5px}
+ body[data-presentation=brussels] .topbar .brand{margin-left:4px;width:clamp(120px,36vw,190px)}
+ body[data-presentation=brussels] .topbar .app-actions button{padding-inline:7px}
+}
+body[data-presentation=brussels] #brussels-footer :is(#brussels-prev,#brussels-next){display:block}
+body[data-presentation=brussels] .comic-edition{min-width:116px;white-space:nowrap}
+body[data-presentation=brussels] #brussels-footer #brussels-position{min-width:90px}
+body[data-presentation=brussels] #brussels-footer .brussels-shoulders{white-space:nowrap}
+body[data-presentation=brussels] #brussels-footer .brussels-shoulders button{padding-inline:2px}
+body[data-presentation=brussels] :is(#brussels-art,.comic-preview)::after{opacity:calc(var(--comic-strength,.58) * .9)}
+@media(max-width:690px){
+ body[data-presentation=brussels] #brussels-footer .brussels-page{min-width:29px}
+ body[data-presentation=brussels] #brussels-footer #brussels-position{min-width:0;font-size:13px}
+ body[data-presentation=brussels] #brussels-footer{padding-inline:9px}
+}
+@media(max-width:580px){
+ body[data-presentation=brussels] #brussels-footer .brussels-hint{padding:1px}
+ body[data-presentation=brussels] #brussels-footer{gap:5px}
+ body[data-presentation=brussels] #brussels-footer .brussels-key{width:22px;height:22px;font-size:14px}
+}
+@media(max-height:440px){body[data-presentation=brussels] .comic-edition{font-size:13px}body[data-presentation=brussels] .comic-edition strong{font-size:11px}}
+
+
+#appearance-preview .comic-preview{display:none}
+body[data-presentation=brussels] #appearance-preview{isolation:isolate}
+body[data-presentation=brussels] #appearance-preview .comic-preview{display:block;position:absolute;inset:0;background:#fff1d3;z-index:-1}
+body[data-presentation=brussels] #appearance-preview .comic-preview::before{content:'';position:absolute;inset:0;background:var(--comic-scene) center/var(--comic-scene-size,cover);opacity:var(--comic-strength,.58);filter:var(--comic-scene-filter,none)}
+body[data-presentation=brussels] #settings-appearance #appearance-preview>p{background:#fff1d3;color:#111;padding:2px 3px;border:1px solid #111;text-shadow:none}
+body[data-presentation=brussels] #grid .brussels-row.show-title .game-title>span{animation:brussels-read-title var(--marquee-duration,8s) linear infinite alternate}
+@keyframes brussels-read-title{0%{transform:translateX(0)}95%,100%{transform:translateX(var(--marquee-distance))}}
+@media(prefers-reduced-motion:reduce){body[data-presentation=brussels] #grid .brussels-row.show-title .game-title>span{animation:none}}

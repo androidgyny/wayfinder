@@ -1,94 +1,170 @@
-/* Original rental-shop materials: layered, static gradients; no per-frame lighting. */
-.bend-part{display:none}
-body[data-presentation=bend]{--rental-wood:linear-gradient(0deg,#170c08cc,transparent 24%,#e5a56529 31%,#130a0744 40%,transparent 70%),linear-gradient(#190b08a0,#190b0850),url('rental-wood.svg');overflow:hidden;background:#102b29;color:#f6e2b8}
-body[data-presentation=bend] .topbar{height:72px;min-height:72px;padding:8px 24px;gap:18px;background-color:#4b2716;background-image:var(--rental-wood);border-bottom:5px ridge #a16c40;backdrop-filter:none}
-body[data-presentation=bend] .brand{position:relative;display:flex;flex-direction:column;gap:0;justify-content:center;padding:3px 26px 4px;background:linear-gradient(110deg,#fff5d4,#dfbd7c 6%,#fff1cc 17%,#ecd4a2 65%,#fff1d0);border:3px double #a87c3b;border-radius:12px 4px;box-shadow:0 2px 5px #000b,inset 0 0 0 2px #fff2c870;color:#42170b;flex-shrink:0}
-body[data-presentation=bend] .brand>*{display:none}
-body[data-presentation=bend] .brand::before{content:'WAYFINDER';font:700 clamp(19px,2.9vw,36px)/1.1 LibreCaslon,Georgia,serif;letter-spacing:1px;text-shadow:0 1px #fff6da}
-body[data-presentation=bend] .brand::after{content:'VIDEO CLUB';font:700 10px/1.4 var(--display-font);letter-spacing:5px;text-align:center}
-body[data-presentation=bend] :is(#sidebar,#scrim,#menu){display:none!important}
-body[data-presentation=bend] .app-actions{margin-left:auto;gap:16px}
-body[data-presentation=bend] .app-actions button,.bend-tab{color:#2a1b0c;background:linear-gradient(115deg,#fff1ce 0%,#e4c591 22%,#fff0c8 49%,#eed5a0 75%,#d7b577);border:3px double #b48d50;border-radius:7px;box-shadow:inset 0 1px 2px #fff9e9,0 3px 5px #0009;font:700 16px var(--display-font);text-shadow:0 1px #fff3d5;padding:6px 16px}
-body[data-presentation=bend] #settings-button{width:38px;height:38px;padding:0}
-body[data-presentation=bend] .topbar .search{position:absolute;inset:10px 26%;width:auto;min-width:0;height:44px;max-width:none;z-index:20;opacity:0;pointer-events:none;background:#102b29;border:2px solid #dfbd7c}
-body[data-presentation=bend]:is(.search-focused,.search-active) .topbar .search,body[data-presentation=bend] .topbar .search:focus-within{opacity:1;pointer-events:auto}
-body[data-presentation=bend] .shell{display:block;height:calc(var(--input-height,100dvh) - 72px);padding:0}
-body[data-presentation=bend] #main{display:grid;grid-template-rows:64px minmax(0,1fr) 46px;height:100%;padding:0;gap:0;min-height:0;background:radial-gradient(ellipse at 50% 0,#28625c55,transparent 75%),#102b29;font-family:var(--display-font);color:#f6e2b8;isolation:isolate}
+/* Wayfinder Video. The aisle sign shares the top bar with Search. */
+@font-face{font-family:BendSign;src:url('fonts/Anton-Regular.ttf');font-display:swap}
+.bend-part,.bend-logo,#bend-find{display:none}
+body:not([data-presentation=bend]) :is(#bend-find,.bend-logo,#bend-tabs,#bend-desk,#bend-footer){display:none!important}
+body[data-presentation=bend][data-bend-light] :is(#sendai-side,#sd-overview)[open] :is(#sendai-actions,#sd-categories,#option-nav) button:is(:focus,:hover):enabled{color:#101428;background:var(--bend-gold)}
+
+body[data-presentation=bend] #bend-footer button.bend-more:before{content:'·';font-weight:850;margin-right:1px}
+body[data-presentation=bend]{
+ --bend-neon:#ff436a;--bend-aqua:#45eee6;--bend-gold:#ffcc42;--bend-dark:#101428;--bend-text:#fff9e3;
+ --bend-shelf:#8f4d25;--bend-slats:#35283a;--bend-glow:#ffbb62;--bend-muted:#c6cad5;
+ --bend-grain:url('rental-wood.svg');--bend-head:80px;--bend-desk:57px;--bend-foot:41px;--bend-lip:21px;
+ background:var(--bend-dark);color:var(--bend-text);overflow:hidden
+}
+body[data-presentation=bend] :is(#sidebar,#scrim,#menu),body[data-presentation=bend] .brand>span{display:none!important}
+body[data-presentation=bend] .topbar{display:grid;grid-template-columns:252px minmax(0,1fr) 237px;align-items:center;gap:18px;background:repeating-linear-gradient(0deg,#ffffff04 0px 1px,#11121b08 1px 4px),linear-gradient(180deg,#30314c,#14162c 60%,#1c1f32);padding:0 20px 7px 12px;position:relative;box-shadow:inset 0 -2px #000,0 4px 8px #080513aa;z-index:3;display:grid;grid-template-columns:min(23vw,252px) minmax(0,1fr) min(22vw,237px);height:var(--bend-head);min-height:var(--bend-head);border:0;backdrop-filter:none;color:var(--bend-text);font-family:WayfinderClean,sans-serif}
+body[data-presentation=bend] .topbar:after{position:absolute;content:"";inset:auto 0 2px;height:5px;background:linear-gradient(#643126,#db9767 24%,#97552e 65%,#3a1912 90%);box-shadow:0 2px 3px #0009,0 5px 14px #ffb24f6e;pointer-events:none}
+body[data-presentation=bend] .topbar .brand{width:245px;filter:drop-shadow(0 2px 2px #050719);margin-top:-2px;width:100%;max-width:245px;height:100%;padding:0;display:grid;place-content:center;min-width:0}
+body[data-presentation=bend] .bend-logo{display:block;max-width:100%;height:auto}
+body[data-presentation=bend] .bend-tube{filter:drop-shadow(0 0 3px var(--bend-neon))}
+body[data-presentation=bend] #bend-tabs{height:56px;background:#191621;display:flex;min-width:0;border-radius:6px;padding:5px;gap:4px;box-shadow:inset 0 1px 1px #ffffff47,inset 0 0 0 2px #4c4751,0 3px 4px #0009;grid-area:1/2;min-width:0}
+body[data-presentation=bend] .bend-chevron{display:flex;align-items:center;justify-content:center;flex:none;width:51px;border-radius:3px;background:linear-gradient(#3c4151,#222632);color:#fff9e9;box-shadow:inset 0 1px #fff3,0 1px 1px #000;font:700 12px WayfinderClean;gap:1px;font-size:14px}
+body[data-presentation=bend] .bend-tab{flex:1;display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(0deg,transparent 0 10px,#71421518 10px 11px),linear-gradient(#f6dbab,#fffbe4 45%,#ffeabb);box-shadow:inset 0 0 7px #82532086,0 0 10px #ffc4613f;color:#161728;border-radius:2px;min-width:0;padding:0;gap:0}
+body[data-presentation=bend] #bend-number{display:grid;place-content:center;background:linear-gradient(#ffc949,#ffb324);box-shadow:inset 0 0 5px #d1760e;width:56px;height:100%;border-right:3px solid #2e2324;flex:none;border-radius:2px 0 0 2px}
+body[data-presentation=bend] #bend-number small{font:900 9px/1 WayfinderClean;letter-spacing:1px}
+body[data-presentation=bend] #bend-number b{font:23px/1.13 BendSign}
+body[data-presentation=bend] #bend-sign-name{font:24px/1.1 BendSign;letter-spacing:1.15px;flex:1;text-transform:uppercase;padding:0 5px;overflow-wrap:anywhere;font-size:clamp(16px,2.25vw,25px);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+body[data-presentation=bend] #bend-sign-name.bend-long{font-size:clamp(14px,1.85vw,21px)}
+body[data-presentation=bend] .bend-arrow{width:10px;height:10px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 16px 5px 4px;flex:none}
+body[data-presentation=bend] .bend-tab:focus-visible,body[data-presentation=bend] .bend-chevron:focus-visible{outline:3px solid var(--bend-aqua)!important;outline-offset:1px!important}
+body[data-presentation=bend] .topbar .app-actions{display:flex;justify-content:space-between;align-items:center;grid-area:1/3;margin:0;gap:0;min-width:0}
+body[data-presentation=bend] .topbar .app-actions :is(button,#settings-button,#bend-find){font:610 11px WayfinderClean;color:#f9efd8;display:grid;justify-items:center;align-content:center;gap:5px;min-width:46px;min-height:50px;background:none;padding:0;border:0;border-radius:4px;min-width:0;width:24%;height:auto;box-shadow:none;white-space:nowrap}
+body[data-presentation=bend] .topbar .app-actions button:before{content:'';width:22px;height:22px;background:currentColor;-webkit-mask:var(--bend-mask) center/contain no-repeat}
+body[data-presentation=bend] .app-actions #bend-find{--bend-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%226.9%22%2F%3E%3Cpath%20d%3D%22m15.5%2015.5%205%205%22%2F%3E%3C%2Fsvg%3E")}
+body[data-presentation=bend] .app-actions #open-apps{--bend-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%227%22%20height%3D%227%22%20rx%3D%221%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%223%22%20width%3D%227%22%20height%3D%227%22%20rx%3D%221%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%2214%22%20width%3D%227%22%20height%3D%227%22%20rx%3D%221%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%2214%22%20width%3D%227%22%20height%3D%227%22%20rx%3D%221%22%2F%3E%3C%2Fsvg%3E")}
+body[data-presentation=bend] .app-actions #add-game{--bend-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%2012h14M12%205v14%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210%22%2F%3E%3C%2Fsvg%3E")}
+body[data-presentation=bend] .app-actions #settings-button{--bend-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M10%202h4l.7%202.7%202.1.9%202.5-1.2%202.2%203.5-2%202%20.1%203.1%202%202-2.3%204-2.8-.9-2%201.2L14%2022h-4l-.7-2.7-2.1-1-2.8.9-2-3.8%202-2.1v-2.8l-2-2.1%202-3.8%202.6%201%202.3-1Z%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223.5%22%2F%3E%3C%2Fsvg%3E")}
+body[data-presentation=bend] .topbar .app-actions #add-game,body[data-presentation=bend] .topbar .app-actions #settings-button{font-size:0}
+body[data-presentation=bend] #settings-button svg{display:none}
+body[data-presentation=bend] .app-actions #settings-button:after,body[data-presentation=bend] .app-actions #add-game:after{content:'Settings';font:610 11px WayfinderClean}
+body[data-presentation=bend] .app-actions #add-game:after{content:'Add'}
+body[data-presentation=bend] .topbar .search{grid-area:1/2;width:100%;max-width:none;min-width:0;position:relative;inset:auto;opacity:0;pointer-events:none;background:#101521;color:#fff9e3;border:2px solid var(--bend-aqua);height:43px;z-index:3}
+body[data-presentation=bend] .topbar .search input{color:inherit;min-width:0;width:100%}
+body[data-presentation=bend] .topbar .search input::placeholder{color:#d8dce7}
+body[data-presentation=bend] :is(.topbar:focus-within) .search:focus-within,body[data-presentation=bend]:is(.search-active,.search-focused,.input-compact) .topbar .search{opacity:1;pointer-events:auto}
+body[data-presentation=bend]:is(.search-active,.search-focused,.input-compact) #bend-tabs{visibility:hidden}
+body[data-presentation=bend] .shell{display:block;height:calc(var(--input-height,100dvh) - var(--bend-head));padding:0}
+body[data-presentation=bend] #main{display:grid;grid-template-rows:minmax(0,1fr) var(--bend-desk) var(--bend-foot);height:100%;padding:0;gap:0;min-height:0;min-width:0;background:var(--bend-dark);font-family:WayfinderClean,sans-serif;color:var(--bend-text);isolation:isolate}
 body[data-presentation=bend] #main>:not(.bend-part):not(#grid){display:none!important}
-body[data-presentation=bend] .bend-part{display:flex;min-width:0;min-height:0}
-body[data-presentation=bend] #bend-tabs{grid-row:1;align-items:center;gap:26px;overflow:auto;scrollbar-width:none;padding:12px 26px 10px;border-bottom:7px ridge #92562c;background:linear-gradient(#0006,transparent)}
-#bend-tabs::-webkit-scrollbar{display:none}
-.bend-tab{position:relative;flex:1 0 auto;max-width:260px;min-width:110px;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:6px;overflow:visible}
-.bend-tab span{overflow:hidden;text-overflow:ellipsis}
-.bend-tab::before,.bend-tab::after{content:'';position:absolute;top:-13px;width:4px;height:15px;border:1px solid #d8b56b;border-radius:4px;background:linear-gradient(90deg,#36200e,#fce3a2,#6a401b);box-shadow:1px 1px 2px #0008}
-.bend-tab::before{left:12px}.bend-tab::after{right:12px}
-.bend-tab.current{background:radial-gradient(ellipse at 50% 10%,#fff6a6 0%,#ffc84d 42%,#e8941b 85%,#b76912);border-color:#ffcf72;box-shadow:inset 0 0 0 1px #fff4b7,0 0 9px #ffb52c99,0 3px 5px #000b}
-.bend-tab.search-no-match{opacity:.65}.bend-tab small{font:11px Roboto,sans-serif}
-body[data-presentation=bend] #grid{grid-row:2;display:grid;grid-template-rows:repeat(var(--bend-rows,2),minmax(0,1fr));grid-template-columns:minmax(0,1fr);gap:0;position:relative;padding:0 10px;margin:0;overflow:hidden;min-height:0;max-height:none;height:100%;width:100%;border-inline:10px ridge #754322}
-.bend-shelf{display:grid;grid-template-columns:repeat(var(--bend-cols,5),minmax(0,1fr));position:relative;align-items:end;justify-items:center;min-height:0;padding:15px 12px 24px;isolation:isolate}
-.bend-shelf::before{content:'';position:absolute;inset:0 0 25px;background:radial-gradient(ellipse at 50% 0,#f5c66f28,transparent 66%),linear-gradient(#0006,transparent 40%,#0005);z-index:-1;pointer-events:none}
-.bend-shelf::after{content:'';position:absolute;bottom:0;left:-10px;right:-10px;height:25px;background-color:#754322;background-image:var(--rental-wood);border-top:3px ridge #c18a4e;border-bottom:4px ridge #472719;box-shadow:0 7px 7px #0009,inset 0 4px 4px #e6b67460;z-index:-1;pointer-events:none}
-body[data-presentation=bend] #grid .game{position:relative;display:block;width:calc(var(--bend-cover,120px) + 8px);height:auto;min-height:0;margin:0;padding:4px;border:0;border-radius:4px;background:linear-gradient(115deg,#080b0d,#5a5e5a 2%,#151b1d 4%,#030608 93%,#535755 98%,#090c0d);box-shadow:0 4px 6px #000b,inset 0 0 0 1px #959a9170;transform:none;opacity:1;overflow:visible;color:#2a1b0c;transition:transform 110ms ease-out;align-self:end;text-align:center;flex:none}
-body[data-presentation=bend] #grid .game .cover{display:block;width:var(--bend-cover,120px);height:calc(var(--bend-cover,120px)*1.5);aspect-ratio:2/3;padding:0;margin:0;border:0;border-radius:0;overflow:hidden;background:#081514;box-shadow:none;transform:none}
-body[data-presentation=bend] #grid .game img{display:block;position:static;width:100%;height:100%;max-width:none;max-height:none;aspect-ratio:2/3;object-fit:cover;border:0;border-radius:0;box-shadow:none;opacity:1;filter:none;transform:none}
-body[data-presentation=bend] #grid .game :is(.game-title,.game-genre,.card-edit,.card-favorite,.favorite-badge){display:none!important}
-body[data-presentation=bend] #grid .game::before,body[data-presentation=bend] #grid .game::after,body[data-presentation=bend] #grid .cover::after{display:none!important}
-body[data-presentation=bend] #grid .game.presentation-selected{transform:translateY(-3px);outline:2px solid #ffcc65;outline-offset:1px;box-shadow:0 0 5px #fff1ac,0 0 13px #ffb52c88,0 6px 7px #000a}
-body[data-presentation=bend] #grid .game:focus{outline:2px solid #ffcc65;outline-offset:1px}
-.bend-label{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);display:block;max-width:calc(100% + 18px);min-width:30px;padding:1px 10px;border:2px ridge #d8b475;border-radius:4px;background:linear-gradient(110deg,#fff3ce,#e5c796 40%,#fff0c5 75%,#cfab70);box-shadow:0 2px 3px #0008;color:#291b10;font:700 10px/1.35 var(--display-font);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.presentation-selected .bend-label{min-width:100%;border-color:#ffcb6c;box-shadow:0 0 5px #ffc05266,0 2px 3px #0008}
-body[data-presentation=bend] #bend-footer{grid-row:3;align-items:center;gap:20px;padding:0 22px;background:linear-gradient(#173c37,#0b2220);border-top:1px solid #b78945;font-size:14px}
-.bend-hint{display:flex;align-items:center;gap:7px;padding:4px 7px;margin:0 -7px;background:none;color:#fff0ce;font:700 14px var(--display-font);white-space:nowrap}
-.bend-hint b{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;border:1px solid #faedba;box-shadow:inset 0 1px 2px #fff9,0 2px 3px #000a;font:700 18px Georgia,serif;color:#fff9df;text-shadow:0 1px 2px #000}
-.bend-hint .a{background:radial-gradient(circle at 35% 20%,#a8d971,#268a26 54%,#0a3b10)}
-.bend-hint .b{background:radial-gradient(circle at 35% 20%,#ff9479,#bd2323 54%,#580b0b)}
-.bend-hint .x{background:radial-gradient(circle at 35% 20%,#90deff,#077fb6 54%,#07394c)}
-.bend-hint .y{background:radial-gradient(circle at 35% 20%,#fff0a2,#e4a016 54%,#8b4c06)}
-.bend-categories{display:flex;align-items:center;gap:7px;margin-left:auto;white-space:nowrap}.bend-categories button{padding:2px 9px;background:linear-gradient(#fff5d8,#cfb485);color:#302414;border:2px ridge #e1c794;border-radius:6px;font:bold 11px Roboto,sans-serif;box-shadow:0 2px 2px #0009}
-#bend-position{min-width:65px;text-align:right;font-variant-numeric:tabular-nums}
-.bend-empty{position:absolute;inset:20px;display:grid;place-items:center;color:#f6e2b8;text-align:center}
-body[data-presentation=bend] #grid.search-empty-grid{display:flex;align-items:center;justify-content:center;color:#f6e2b8}
-body[data-presentation=bend] .search-empty-grid .bend-shelf{display:none}
-@media(max-width:800px){body[data-presentation=bend] .topbar{padding-inline:12px;gap:8px}.bend-tab{font-size:13px;min-width:100px}body[data-presentation=bend] #bend-tabs{gap:16px;padding-inline:16px}.bend-categories>span{display:none}body[data-presentation=bend] #bend-footer{gap:14px;padding-inline:14px}.bend-hint{font-size:12px}body[data-presentation=bend] .app-actions{gap:7px}body[data-presentation=bend] .app-actions button{font-size:12px;padding:6px 9px}}
-@media(max-height:480px){body[data-presentation=bend] .topbar{height:54px;min-height:54px}body[data-presentation=bend] .shell{height:calc(var(--input-height,100dvh) - 54px)}body[data-presentation=bend] #main{grid-template-rows:54px minmax(0,1fr) 38px}body[data-presentation=bend] .brand::before{font-size:22px}body[data-presentation=bend] .brand::after{font-size:8px}body[data-presentation=bend] #bend-tabs{padding-block:12px 7px}}
-@media(max-width:600px){.bend-hint span{display:none}body[data-presentation=bend] .brand{padding-inline:10px}body[data-presentation=bend] .brand::before{font-size:18px}body[data-presentation=bend] #bend-footer{gap:18px}.bend-label{font-size:9px}}
-body[data-presentation=bend].input-compact #main{grid-template-rows:48px minmax(0,1fr)}
-body[data-presentation=bend].input-compact #bend-footer{display:none}
-@media(prefers-reduced-motion:reduce){body[data-presentation=bend] #grid .game{transition:none}}
-
+body[data-presentation=bend] #grid{grid-row:1;display:grid;grid-template-rows:repeat(var(--bend-rows,2),minmax(0,1fr));grid-template-columns:minmax(0,1fr);gap:0;position:relative;padding:0;margin:0;overflow:hidden;min-height:0;max-height:none;height:100%;width:100%;touch-action:pan-y;isolation:isolate}
+body[data-presentation=bend] #grid[data-bend-rows="1"]{--bend-lip:27px}
+body[data-presentation=bend] .bend-shelf{display:grid;grid-template-columns:repeat(var(--bend-cols),1fr);align-items:end;padding:0 23px 21px;height:50%;position:relative;isolation:isolate;background:linear-gradient(180deg,#0e0a18aa 0%,#190e2122 19%,#0b0a1550 65%,#07061199 91%,#000 100%),repeating-linear-gradient(0deg,#0005 0 2px,#fff1 2px 3px,transparent 3px 24px),linear-gradient(90deg,#1b1d2a,var(--bend-slats) 45%,#1b1d2a);height:100%;justify-items:center;min-height:0;padding-bottom:var(--bend-lip)}
+body[data-presentation=bend] .bend-shelf:before{content:'';position:absolute;inset:0 8px 20px;background:radial-gradient(ellipse at top,color-mix(in srgb,var(--bend-glow) 46%,transparent),transparent 65%),linear-gradient(0deg,#9e5b31 0%,#542915 3%,#250f1170 7%,transparent 11%);z-index:-1;box-shadow:inset 0 6px 16px #0009,inset 0 1px var(--bend-glow);bottom:var(--bend-lip);pointer-events:none}
+body[data-presentation=bend] .bend-shelf:after{content:'';position:absolute;bottom:0;left:0;right:0;height:21px;z-index:1;background:linear-gradient(#ffce8b 0,#c8884a 9%,#ab643a 17%,transparent 32%,#300f1150 75%,#34150e 92%,#17070b 100%),var(--bend-grain),var(--bend-shelf);box-shadow:0 -1px 1px #441a08,0 3px 5px #120815cc;pointer-events:none;height:var(--bend-lip);z-index:-1;background-size:auto,768px 192px,auto}
+body[data-presentation=bend] #grid .bend-shelf .game{display:block;position:relative;box-sizing:content-box;width:110px;height:165px;padding:5px 5px 5px 8px;background:linear-gradient(90deg,#090b11,#45434a 2%,#23212a 4%,#100e12 6%,#28262a 9%,#18191b 86%,#111019 96%,#302f33 98%,#121016);box-shadow:0 3px 5px #000c,4px 1px 8px #03020acc,-4px 0 6px #100a15ae,0 -1px #ffffff52,inset 0 1px 1px #ffffff45,inset 0 -2px #060405;border-radius:6px 5px 5px 6px;transform-origin:50% 100%;transition:transform 105ms cubic-bezier(.18,.69,.29,1);isolation:isolate;display:block;width:var(--bend-cover,110px);height:auto;min-height:0;margin:0;border:none;outline:none;overflow:visible;align-self:end;text-align:center;transform:none;opacity:1;color:#171624}
+body[data-presentation=bend] #grid[data-bend-rows="1"] .game{padding:8px 8px 8px 13px;border-radius:9px}
+body[data-presentation=bend] #grid .game .cover{display:block;width:100%;height:calc(var(--bend-cover,110px)*1.5);aspect-ratio:2/3;padding:0;margin:0;border:0;border-radius:2px;overflow:hidden;background:#081514;box-shadow:0 0 0 1px #08070b;transform:none}
 body[data-presentation=bend][data-art-fit=contain] #grid .game img{object-fit:contain}
-body[data-presentation=bend] .bend-shelf::before{background:radial-gradient(ellipse 40% 5px at 50% 0,#fff4bf 5%,#ffcf6c99 38%,transparent 100%) 0 0/calc(100% / var(--bend-cols,5)) 100% repeat-x,radial-gradient(ellipse at 50% 0,#f1bc5a24,transparent 65%),linear-gradient(#0003,transparent 50%,#0005)}
-body[data-presentation=bend].input-compact .topbar{height:54px;min-height:54px}
-body[data-presentation=bend].input-compact .shell{height:calc(var(--input-height,100dvh) - 54px)}
-body[data-presentation=bend].input-compact .topbar .search{inset:6px 12px;width:auto;height:42px}
+body[data-presentation=bend] #grid .game img{display:block;position:static;width:100%;height:100%;max-width:none;max-height:none;aspect-ratio:2/3;object-fit:cover;border:0;border-radius:0;box-shadow:none;opacity:1;filter:none;transform:none}
+body[data-presentation=bend] #grid .game :is(.game-title,.game-genre,.card-edit,.card-favorite),body[data-presentation=bend] #grid .cover::after{display:none!important}
+body[data-presentation=bend] #grid .game:before{content:"";position:absolute;left:2px;width:3px;height:90%;top:5%;border-left:1px solid #fff3;border-right:1px solid #020204;background:repeating-linear-gradient(#ffffff10 0px 1px,#0002 1px 3px);border-radius:1px;pointer-events:none}
+body[data-presentation=bend] #grid .game .bend-sleeve-reflection{content:"";position:absolute;inset:3px 3px 4px 6px;border-radius:4px;pointer-events:none;background:linear-gradient(116deg,#fff2 0%,#fff0 16%,#fff1 19%,#fff0 22%,#fff0 55%,#fff1 62%,#fff0 71%),linear-gradient(90deg,#fbe7da38,transparent 4%,transparent 95%,#fff2 99%,#0003);box-shadow:inset 0 1px #fff3,inset 0 -1px #fff2;inset:0;width:auto;max-width:none;opacity:1;z-index:1}
+body[data-presentation=bend] #grid .bend-shelf .game.presentation-selected{transform:translateY(2px) scale(1.045);box-shadow:0 0 0 2.6px var(--bend-gold),0 0 15px #ffc83d78,0 7px 14px #050213ee,inset 0 1px 1px #ffffff65;outline:none!important;transition-duration:115ms;z-index:3}
+body[data-presentation=bend] #grid[data-bend-rows="1"] .game.presentation-selected{transform:translateY(2px) scale(1.034)}
+body[data-presentation=bend] #grid .game .favorite-badge{position:absolute;right:4px;top:3px;color:#211721;background:var(--bend-gold);font-size:15px;width:23px;height:23px;display:grid;place-items:center;border-radius:50%;box-shadow:0 2px 4px #0006,0 0 0 1px #fff6;z-index:1;left:auto;bottom:auto;padding:0;z-index:3}
+body[data-presentation=bend] .bend-label{position:absolute;bottom:-18.5px;min-width:42px;padding:0 7px;height:14px;line-height:14px!important;font:700 10px WayfinderComputer;color:#2a1d1b;letter-spacing:1px;box-shadow:0 1px 3px #3c0b06aa,inset 0 1px #fff9;background:linear-gradient(#ebd1a4,#ffe9b8 52%,#d8b98e);border-radius:1.5px;display:block;left:50%;transform:translateX(-50%);top:calc(100% + 3px);bottom:auto;font-size:11px}
+body[data-presentation=bend] .presentation-selected .bend-label{background:var(--bend-gold);min-width:65px;box-shadow:0 0 4px #ffb300bf;color:#1c1211}
+body[data-presentation=bend] .presentation-selected .bend-label:before{content:'▲ ';font-size:9px}
+body[data-presentation=bend] #grid[data-bend-rows="1"] .bend-label{top:calc(100% + 5px);height:17px;line-height:17px!important;font-size:12px}
+body[data-presentation=bend] .bend-empty{grid-area:1/1/-1/-1;place-self:center;max-width:85%;text-align:center;color:var(--bend-text);z-index:4}
+/* Keep aisle label and sleeve changes local. Only the fixed-size artwork
+   clips paint; lifted cases and their shelf labels extend beyond the box. */
+body[data-presentation=bend] #grid :is(.bend-case,.bend-shelf){contain:layout style}
+body[data-presentation=bend] #grid .bend-case .cover{contain:strict}
+body[data-presentation=bend] :is(#bend-tabs,#bend-desk){contain:layout style;will-change:transform}
+/* Only visible slots are mounted. Keep the changing bitmap separate from
+   the sleeve and its shadows while paging or lifting a case. */
+body[data-presentation=bend] #grid .bend-case,
+body[data-presentation=bend] #grid .bend-case img{will-change:transform}
+body[data-presentation=bend] #grid .bend-case img,
+body[data-presentation=bend] #grid .bend-case .cover{transition:none!important}
+body[data-presentation=bend] #grid.bend-quick .bend-shelf .game{transition:none}
+body[data-presentation=bend] #bend-desk{display:flex;padding:7px 24px;align-items:center;gap:14px;color:var(--bend-text);background:linear-gradient(#323249,#1a1d31);border-top:2px solid #545569;box-shadow:inset 0 -1px #ffffff1a;grid-row:2;min-width:0}
+body[data-presentation=bend] .bend-card{font:700 11.5px WayfinderComputer;text-transform:uppercase;letter-spacing:.6px;color:#131722;background:var(--bend-gold);display:flex;align-items:center;justify-content:center;height:30px;min-width:78px;white-space:nowrap;gap:6px;border-radius:2px;transform:skewX(-7deg);transform:none;min-width:103px;height:31px;letter-spacing:0;font-size:13px;padding-inline:9px}
+body[data-presentation=bend] #bend-title{background:none;flex:1;min-width:0;text-align:left;font:750 22px/1.1 WayfinderClean;letter-spacing:-.45px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;font-family:var(--display-font);font-weight:var(--game-title-weight,700);font-size:23px;line-height:1.17;padding:0}
+body[data-presentation=bend] #bend-title.bend-long{white-space:normal;font-size:16px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+body[data-presentation=bend] .bend-pages{display:flex;align-items:center;gap:13px;justify-content:end;font:600 15px WayfinderComputer;font-variant-numeric:tabular-nums;color:var(--bend-muted);white-space:nowrap}
+body[data-presentation=bend] #bend-page{color:var(--bend-aqua)}
+body[data-presentation=bend] .bend-pages button{width:36px;height:33px;display:grid;place-items:center;border:1px solid #ffffff2b;background:linear-gradient(#363b50,#202235);box-shadow:0 2px 1px #0006;border-radius:4px;font:24px/1 WayfinderClean;color:var(--bend-text);padding:0}
+body[data-presentation=bend] .bend-pages button:disabled{opacity:.35}
+body[data-presentation=bend] #bend-footer{background:var(--bend-dark);display:flex;align-items:center;gap:20px;padding:0 24px;white-space:nowrap;color:var(--bend-text);grid-row:3}
+body[data-presentation=bend] #bend-footer button{display:flex;align-items:center;gap:7px;height:39px;font:570 13.5px WayfinderClean;background:none;border:none;padding:0;color:inherit}
+body[data-presentation=bend] .bend-hint b{font:850 13px WayfinderClean;color:var(--bend-dark);background:var(--bend-text);width:21px;height:21px;display:inline-grid;place-content:center;border-radius:50%}
+body[data-presentation=bend] .bend-hint:first-child b{background:var(--bend-gold)}
+body[data-presentation=bend] .bend-hint b.bend-shoulder{border-radius:5px;width:auto;font-size:11px;font-weight:800;height:17px;padding:0 5px}
+body[data-presentation=bend] .bend-push{margin-left:auto}
+body[data-presentation=bend] #bend-footer button.bend-more{color:var(--bend-muted);margin-left:-12px;font-size:12px}
 
-.bend-pages{display:flex;gap:4px}.bend-pages button{background:none;color:#f6e2b8;font:24px/1 Georgia,serif;padding:2px 8px}.bend-pages button:disabled{opacity:.35}
-body[data-presentation=bend] #grid{touch-action:pan-y}
-body[data-presentation=bend] #appearance-preview{background:#102b29}
+body[data-presentation=bend] #appearance-preview{background:#2d2632}
+body[data-presentation=bend][data-bend-light=day]{--bend-dark:#103a40;--bend-aqua:#99f8dd;--bend-neon:#ed3042;--bend-slats:#498c86;--bend-shelf:#b2784c;--bend-glow:#fff4ac;--bend-muted:#ffeace}
+body[data-presentation=bend][data-bend-light=day] .topbar{background:linear-gradient(100deg,#155151,#0e6a64 45%,#105453);border-top:1px solid #6ab6ad}
+body[data-presentation=bend][data-bend-light=day] .topbar:after{box-shadow:0 1px #143938,0 3px 4px #122b2b8c;background:linear-gradient(#ffd984 15%,#fcb642 16% 45%,#ff7148 46% 75%,#f14a3b 76%)}
+body[data-presentation=bend][data-bend-light=day] .bend-shelf{background:linear-gradient(180deg,#1d221f88 0%,#fff1 15%,transparent 48%,#0816166e 92%,#301410 100%),repeating-linear-gradient(0deg,#001b1980 0 3px,#fff5 3px 4px,transparent 4px 26px),linear-gradient(90deg,#589a90,#93bcb0 45%,#50988d)}
+body[data-presentation=bend][data-bend-light=day] .bend-shelf:before{background:linear-gradient(105deg,#f6f2bf4c,#fff9d639 21%,transparent 21.2% 43%,#f9ffd527 43.2% 61%,transparent 61.2%),linear-gradient(0deg,#dd9757 0%,#864730 4%,transparent 8%);box-shadow:inset 0 5px 12px #031e1e94}
+body[data-presentation=bend][data-bend-light=day] .bend-shelf:after{background:linear-gradient(#ffe3b3 0,#e2a369 16%,transparent 32%,#531a0e32 75%,#653324 92%,#260e0b 100%),var(--bend-grain),#c6874e}
+body[data-presentation=bend][data-bend-light=day] #grid .bend-shelf .game{background:linear-gradient(90deg,#453e32,#f8f0d7 2%,#948d80 4%,#6a6259 6%,#e2d8c1 8%,#eee6d5 95%,#b4a895 98%,#68645d);box-shadow:inset 0 2px 4px #ffffee66,0 4px 5px #2a1717af,5px 0 8px #060e1e6e}
+body[data-presentation=bend][data-bend-light=day] #grid .game.presentation-selected{box-shadow:0 0 0 3px #ffd443,0 0 0 5px #301922,0 7px 12px #170910ce}
+body[data-presentation=bend][data-bend-light=day] #bend-desk{background:linear-gradient(#fffbde,#ffe9b5);color:#142c33;border-color:#f1ad53}
+body[data-presentation=bend][data-bend-light=day] .bend-card{background:#be2e19;color:white}
+body[data-presentation=bend][data-bend-light=day] .bend-pages,body[data-presentation=bend][data-bend-light=day] #bend-page{color:#153036}
+body[data-presentation=bend][data-bend-light=day] .bend-pages button{background:#104a4a;color:#fff2da}
+body[data-presentation=bend][data-bend-light=day] .bend-chevron{background:linear-gradient(#265b5d,#102f37)}
+body[data-presentation=bend][data-bend-light=day] .bend-tube{filter:none}
+body[data-presentation=bend][data-bend-light=day] #appearance-preview{background:#8cb1a6}
+body[data-presentation=bend][data-bend-light=day] #settings-appearance #appearance-preview>p{color:#103133}
 
-/* Keep the shop fittings compact so the artwork owns the screen. */
-body[data-presentation=bend] .topbar{height:54px;min-height:54px;padding-block:4px}
-body[data-presentation=bend] .brand{padding:2px 22px 3px}
-body[data-presentation=bend] .brand::before{font-size:clamp(18px,2.5vw,28px)}
-body[data-presentation=bend] .brand::after{font-size:8px;letter-spacing:4px}
-body[data-presentation=bend] .shell{height:calc(var(--input-height,100dvh) - 54px)}
-body[data-presentation=bend] #main{grid-template-rows:50px minmax(0,1fr) 38px}
-body[data-presentation=bend] #bend-tabs{padding-top:10px;padding-bottom:6px;border-bottom-width:5px}
-body[data-presentation=bend] .bend-tab{padding-block:3px}
-body[data-presentation=bend] .bend-shelf{padding:10px 8px 20px}
-body[data-presentation=bend] .bend-shelf::after{height:20px;border-top-width:2px;border-bottom-width:2px}
-body[data-presentation=bend] .bend-shelf::before{bottom:20px}
-body[data-presentation=bend] .bend-label{top:calc(100% + 2px);padding-block:0;font-size:10px}
-body[data-presentation=bend] #bend-footer{font-size:12px}
-body[data-presentation=bend].input-compact #main{grid-template-rows:46px minmax(0,1fr)}
-
-body[data-presentation=bend]:not(.input-compact) .topbar{height:60px;min-height:60px}
-body[data-presentation=bend]:not(.input-compact) .shell{height:calc(var(--input-height,100dvh) - 60px)}
-body[data-presentation=bend] .brand::before{font-size:clamp(18px,2.3vw,25px);line-height:1}
-
-/* Search takes the available header space instead of covering adjacent controls. */
-body[data-presentation=bend] .topbar .search{position:relative;inset:auto;flex:1 1 0;width:auto;min-width:0;height:38px;max-width:none}
-body[data-presentation=bend] .app-actions{flex:0 0 auto;margin-left:0}
-body[data-presentation=bend].input-compact .topbar .search{position:relative;inset:auto;height:38px;width:auto}
-body[data-presentation=bend].input-compact .brand{display:none}
-@media(max-width:800px){body[data-presentation=bend]:is(.search-focused,.search-active) .brand{display:none}}
+@media(max-width:960px),(max-height:465px){
+ body[data-presentation=bend]{--bend-head:57px;--bend-desk:41px;--bend-foot:33px;--bend-lip:15px}
+ body[data-presentation=bend] .topbar{padding:0 8px 5px 4px;grid-template-columns:min(21vw,175px) minmax(0,1fr) min(23vw,202px);gap:8px}
+ body[data-presentation=bend] #bend-tabs{height:43px;gap:2px;padding:3px}
+ body[data-presentation=bend] .bend-chevron{width:34px;font-size:11px}
+ body[data-presentation=bend] #bend-number{width:41px}
+ body[data-presentation=bend] #bend-number b{font-size:17px}
+ body[data-presentation=bend] #bend-number small{font-size:8px}
+ body[data-presentation=bend] #bend-sign-name{font-size:18px;letter-spacing:.5px}
+ body[data-presentation=bend] #bend-sign-name.bend-long{font-size:13px}
+ body[data-presentation=bend] .bend-arrow{margin-right:8px;width:8px;height:8px}
+ body[data-presentation=bend] .topbar .app-actions :is(button,#settings-button,#bend-find){gap:2px;min-height:40px}
+ body[data-presentation=bend] .topbar .app-actions :is(button,#bend-find),body[data-presentation=bend] .app-actions #settings-button:after,body[data-presentation=bend] .app-actions #add-game:after{font-size:9px}
+ body[data-presentation=bend] .topbar .app-actions button:before{width:18px;height:18px}
+ body[data-presentation=bend] #bend-footer{gap:12px;padding-inline:12px}
+ body[data-presentation=bend] #bend-footer button{font-size:11px;gap:4px;height:31px}
+ body[data-presentation=bend] #bend-footer button.bend-more{margin-left:-7px;font-size:10px}
+ body[data-presentation=bend] .bend-hint b{width:17px;height:17px;font-size:11px}
+ body[data-presentation=bend] .bend-hint b.bend-shoulder{font-size:9px}
+ body[data-presentation=bend] #bend-desk{gap:10px;padding:0 13px}
+ body[data-presentation=bend] .bend-card{min-width:64px;height:24px;font-size:11px}
+ body[data-presentation=bend] .bend-card svg{display:none}
+ body[data-presentation=bend] #bend-title{font-size:17px}
+ body[data-presentation=bend] #bend-title.bend-long{font-size:13px}
+ body[data-presentation=bend] .bend-pages{gap:8px;font-size:12px}
+ body[data-presentation=bend] .bend-pages button{width:30px;height:28px}
+}
+@media(max-width:809px),(max-height:465px){
+ body[data-presentation=bend] .bend-shelf{padding-inline:13px}
+ body[data-presentation=bend] #grid .bend-shelf .game{padding:3px 3px 3px 6px}
+ body[data-presentation=bend] #grid .bend-shelf .game.presentation-selected{transform:translateY(1px) scale(1.024)}
+ body[data-presentation=bend] #grid .game .favorite-badge{width:17px;height:17px;font-size:11px}
+ body[data-presentation=bend] .bend-label{height:11px;top:calc(100% + 2px);line-height:11px!important;font-size:9px}
+ body[data-presentation=bend] #grid[data-bend-rows="1"]{--bend-lip:20px}
+ body[data-presentation=bend] #grid[data-bend-rows="1"] .game{padding:5px 5px 5px 9px}
+ body[data-presentation=bend] #grid[data-bend-rows="1"] .bend-label{height:13px;line-height:13px!important;top:calc(100% + 4px)}
+}
+@media(max-width:665px){body[data-presentation=bend] #bend-footer .bend-more{display:none}body[data-presentation=bend] .topbar .app-actions :is(button,#bend-find),body[data-presentation=bend] .app-actions #settings-button:after,body[data-presentation=bend] .app-actions #add-game:after{font-size:0}body[data-presentation=bend] #bend-sign-name{font-size:14px}}
+@media(max-width:550px){body[data-presentation=bend] .topbar .brand{display:none}body[data-presentation=bend] .topbar{grid-template-columns:0 minmax(0,1fr) 120px}body[data-presentation=bend] #bend-footer{gap:5px}body[data-presentation=bend] .bend-hint.bend-push span,body[data-presentation=bend] .bend-pages>span{display:none}}
+body[data-presentation=bend].input-compact{--bend-desk:0px;--bend-foot:0px}
+body[data-presentation=bend].input-compact :is(#bend-desk,#bend-footer){display:none}
+@media(prefers-reduced-motion:reduce){body[data-presentation=bend] #grid .game{transition:none!important}}
+/* The two side sheets share a counter finish with the membership card. */
+body[data-presentation=bend][data-bend-light] :is(#sendai-side,#sd-overview)[open],body[data-presentation=bend] #kyoto-index.bend-club{
+ --sheet-bg:var(--bend-dark);--sheet-ink:var(--bend-text);--sheet-accent:var(--bend-gold);
+ background:linear-gradient(90deg,#ff545a 0 33%,#ff923f 33% 66%,#ffcf47 66%) top/100% 5px no-repeat,var(--bend-dark);
+ color:var(--bend-text);font-family:WayfinderClean,sans-serif
+}
+body[data-presentation=bend] #kyoto-index.bend-club{width:min(430px,94vw);border:1px solid #fff5;box-shadow:0 12px 30px #0009;border-radius:12px}
+body[data-presentation=bend] #kyoto-index.bend-club #kyoto-index-title{font:26px BendSign,sans-serif;text-transform:uppercase;letter-spacing:1.5px}
+body[data-presentation=bend] #kyoto-index.bend-club button{border:1px solid #fff2;background:#ffffff0e;color:var(--bend-text);border-radius:5px}
+body[data-presentation=bend] #kyoto-index.bend-club button:is(:hover,:focus){background:var(--bend-gold);color:#161624;outline:none!important}
+body[data-presentation=bend] #kyoto-index.bend-club:after{content:'WAYFINDER   /   VIDEO CLUB';display:block;text-align:center;color:var(--bend-aqua);margin-top:14px;letter-spacing:3px;font:700 11px WayfinderComputer}
+body[data-presentation=bend] #bend-desk #bend-title:disabled{opacity:1}
+body[data-presentation=bend] #bend-tabs .bend-tab:focus{outline:2px solid var(--bend-aqua)!important;outline-offset:1px}

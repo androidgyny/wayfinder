@@ -23,7 +23,7 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900"><rec
  const modes=['library','berlin','seattle','vienna','prague','copenhagen','oxford','ulm','cambridge','kyoto','cupertino','venice'];
  for(const mode of modes){
   await page.evaluate(mode=>{setPresentation(mode);setUlmArtwork(true);setCambridgeArtwork(true);setCoverGlow(false);setCoverShadow('soft');$('#settings-dialog').showModal();refreshApplicableAppearanceControls()},mode);
-  const expected=!['kyoto','cupertino','venice'].includes(mode);
+  const expected=!['seattle','kyoto','cupertino','venice'].includes(mode);
   assert.equal(await page.locator('#cover-shadow').isVisible(),expected,mode+' visibility');
   if(expected){
    for(const border of ['none','hairline','matte'])for(const selection of ['outline','underline','glow'])for(const halo of [false,true]){

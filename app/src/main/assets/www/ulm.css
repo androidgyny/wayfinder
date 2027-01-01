@@ -1,0 +1,66 @@
+/* Minuet. Measure the hit target by row, but paint only the label. */
+body[data-presentation=ulm]{
+ --ulm-edge:clamp(12px,3.15vw,54px);--ulm-pad:clamp(14px,1.95vw,32px);
+ --ulm-small:clamp(14px,1.65vw,26px);--ulm-face:var(--text);--ulm-ink:var(--bg)
+}
+body[data-presentation=ulm] #main{
+ padding:clamp(8px,2.4dvh,26px) var(--ulm-edge);gap:clamp(4px,1.7dvh,24px);
+ grid-template-rows:clamp(40px,8.1dvh,76px) minmax(0,1fr) clamp(40px,8dvh,78px)
+}
+body[data-presentation=ulm][data-ulm-preview=true] #main{grid-template-columns:minmax(0,1fr) min(31vw,42dvh);column-gap:2.5vw}
+body[data-presentation=ulm] #ulm-preview{padding:0;min-width:0}
+body[data-presentation=ulm] #ulm-cover{cursor:pointer}
+body[data-presentation=ulm] #ulm-header{
+ flex-wrap:nowrap;gap:clamp(8px,1.55vw,30px);padding:0 var(--ulm-pad);color:var(--muted);
+ font:750 var(--ulm-small)/1.12 var(--display-font)
+}
+body[data-presentation=ulm] #ulm-heading{font:inherit;font-size:1.09em;color:inherit;flex:0 1 auto;min-width:0}
+body[data-presentation=ulm] #ulm-header button{
+ min-width:38px;min-height:38px;display:grid;place-items:center;background:none;border:none;padding:0;
+ font:inherit;color:var(--text);box-shadow:none
+}
+body[data-presentation=ulm] #ulm-header #ulm-back{margin-left:-12px;margin-right:-1em;color:inherit}
+body[data-presentation=ulm] #ulm-header svg{width:1.25em;height:1.25em;stroke:currentColor;stroke-width:2.15;stroke-linecap:round;stroke-linejoin:round;fill:none}
+body[data-presentation=ulm] #ulm-header #ulm-position{margin:0 auto 0 0;font-size:.88em;font-variant-numeric:tabular-nums}
+body[data-presentation=ulm] #ulm-header:has(#ulm-search:not([hidden])) :is(#ulm-heading,#ulm-search-button){display:none}
+body[data-presentation=ulm] #ulm-search{flex:1;min-width:0;width:auto;border-radius:2em;padding:.5em 1em;border:0;outline:none!important;box-shadow:inset 0 0 0 1px var(--line)}
+body[data-presentation=ulm] #grid{padding:0;scroll-padding:0;scrollbar-width:none;overscroll-behavior:contain;overflow-anchor:none}
+body[data-presentation=ulm] #grid .ulm-row,
+body[data-presentation=ulm] #grid .ulm-row:is(.ulm-selected,:focus-visible,:focus,:hover){
+ height:var(--ulm-pitch,54px);min-height:0;padding:0;justify-content:flex-start;
+ outline:none!important;box-shadow:none!important;background:none!important;color:var(--ulm-face)!important;border:0!important
+}
+body[data-presentation=ulm][data-controller-navigation=controls] #grid .ulm-category:focus{outline:2px solid var(--ulm-face)!important;outline-offset:-2px}
+body[data-presentation=ulm] .ulm-label{
+ display:flex;align-items:center;gap:.43em;min-width:0;max-width:100%;height:88%;padding:0 var(--ulm-pad);border-radius:999px;
+ font:790 var(--ulm-size,30px)/1.15 var(--display-font);letter-spacing:-.023em
+}
+body[data-presentation=ulm] #grid .ulm-selected .ulm-label{color:var(--ulm-ink);background:var(--ulm-face)}
+body[data-presentation=ulm] #grid .ulm-row .ulm-text{
+ display:block;flex:0 1 auto;font:inherit;letter-spacing:inherit;line-height:1.25;min-width:0;max-width:100%;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0
+}
+body[data-presentation=ulm] #grid .ulm-row .ulm-running{text-overflow:clip}
+body[data-presentation=ulm] .ulm-running>span{display:inline-block}
+body[data-presentation=ulm] .ulm-count{display:none}
+body[data-presentation=ulm] .ulm-selected .ulm-count{display:inline;font-size:.6em;opacity:.68}
+body[data-presentation=ulm] #grid .ulm-row .favorite-badge{position:static;flex:none;width:auto;height:auto;padding:0;margin:0;font-size:.5em;line-height:1;background:none;color:inherit;opacity:.75}
+body[data-presentation=ulm] #ulm-footer{padding:0 var(--ulm-pad)}
+body[data-presentation=ulm] #ulm-hints{width:100%;height:100%;gap:1.65em;flex-wrap:nowrap;font:850 clamp(12px,1.32vw,21px)/1.1 var(--display-font)}
+body[data-presentation=ulm] #ulm-hints .ulm-hint{background:none;color:var(--text);padding:0;border:0;box-shadow:none;font:inherit;text-transform:uppercase;letter-spacing:.035em;height:100%;min-height:0;gap:.6em}
+body[data-presentation=ulm] #ulm-hints .ulm-hint:first-child{margin-right:auto;opacity:.8}
+body[data-presentation=ulm] #ulm-hints .ulm-key{display:grid;place-items:center;height:1.85em;border:0;background:var(--ulm-face);color:var(--ulm-ink);font-size:.96em;font-weight:950}
+body[data-presentation=ulm] #ulm-hints .ulm-key-round{width:1.85em;min-width:0;padding:0;border-radius:50%}
+body[data-presentation=ulm] .ulm-hint-label{color:inherit;font:inherit}
+body[data-presentation=ulm] :is(#sendai-side,#sd-overview)[open]{font-family:var(--display-font);--sheet-bg:var(--panel);--sheet-ink:var(--text)}
+@media(max-width:580px){
+ body[data-presentation=ulm] :is(#ulm-header,#ulm-footer){padding:0 5px}
+ body[data-presentation=ulm] #ulm-hints{gap:1em}
+}
+@media(max-height:345px){body[data-presentation=ulm] #main{row-gap:2px}}
+@media(max-height:230px){body[data-presentation=ulm] #main{grid-template-rows:38px minmax(0,1fr);padding-block:4px}body[data-presentation=ulm] #ulm-footer{display:none}}
+
+body[data-presentation=ulm][data-palette=graphite]{--bg:#09090a;--text:#fafafa;--muted:#a5a5a9}
+body[data-presentation=ulm][data-title-weight=bold] #grid .ulm-text{font-weight:790!important}
+body[data-presentation=ulm][data-ulm-preview=true] #ulm-preview{margin-right:var(--ulm-pad)}
+body[data-presentation=ulm] #ulm-header [hidden]{display:none!important}

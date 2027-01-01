@@ -17,6 +17,16 @@ const fixture=Array.from({length:60},(_,i)=>({id:'g'+i,title:i===0?'Monument Val
 
 
  await page.evaluate(()=>{applyAppearanceValues(builtinAppearancePresets.find(p=>p.values.presentation==='bend').values);genre='';favoritesOnly=false;query='';update()});
+ const recycled=await page.evaluate(()=>{
+  bendSelect(0);
+  const first=$('#grid .presentation-selected'),count=bendColumns*bendRows;
+  bendSelect(count);
+  const target=filtered[count].id;
+  window.launched=null;
+  first.click();
+  return [first===$('#grid .presentation-selected'),first.dataset.id===target,window.launched===target]
+ });
+ assert.deepEqual(recycled,[true,true,true],'A reused case launches its current game');
  for(const [w,h] of [[1097,592],[800,600],[960,600],[900,600],[1260,540],[640,360]]){
  await page.setViewportSize({width:w,height:h});
  for(const rows of [1,2]){

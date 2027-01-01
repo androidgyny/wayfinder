@@ -17,14 +17,52 @@ const fixture=Array.from({length:1200},(_,i)=>({id:'g'+i,title:i===0?'Tengami':'
  await page.evaluate(async()=>{for(const weight of [400,500,600,700])await document.fonts.load(weight+' 16px WayfinderGo');await document.fonts.ready});
  assert.deepEqual(await page.evaluate(()=>[...document.fonts].filter(f=>f.family==='WayfinderGo').map(f=>f.status)),['loaded','loaded','loaded']);
  assert.match(await page.locator('#grid .game-title').first().evaluate(n=>getComputedStyle(n).fontFamily),/WayfinderGo/);
+ for(const [width,height] of [[640,360],[1097,592]]){
+   await page.setViewportSize({width,height});
+   await page.waitForFunction(()=>document.fonts.status==='loaded');
+   const fits=await page.locator('#atlantis-brand').evaluate(mark=>{
+     const search=document.querySelector('#atlantis-window-title').getBoundingClientRect();
+     return mark.clientWidth>0 && mark.scrollWidth<=mark.clientWidth && mark.getBoundingClientRect().right<=search.left;
+   });
+   assert.ok(fits,'Full Atlantis wordmark must fit before search at '+width);
+ }
 
  assert.equal(await page.evaluate(()=>typography),'go');await page.waitForFunction(()=>document.querySelector('#custom-backdrop').complete&&document.querySelector('#custom-backdrop').naturalWidth>0);assert.equal(await page.evaluate(()=>backdrop),'tidal');
  await page.evaluate(()=>setTypography('outfit'));assert.equal(await page.evaluate(()=>presentation),'atlantis');
  assert.match(await page.locator('#grid .game-title').first().evaluate(n=>getComputedStyle(n).fontFamily),/Outfit/);
  await page.evaluate(()=>setTypography('go'));
- assert.equal(await page.locator('#grid .game').count(),1200);assert.equal(await page.locator('#grid img').count(),0);
+ // Keep the full 1,200-game scroll extent without creating every row.
+ const list=await page.evaluate(()=>{
+  const grid=$('#grid'),row=grid.querySelector('.game');
+  return [filtered.length,grid.scrollHeight,row.offsetHeight,grid.querySelectorAll('.game').length,row.getAttribute('aria-setsize')];
+ });
+ assert.equal(list[0],1200);
+ assert.equal(list[1],1200*list[2]);
+ assert.ok(list[3]>0&&list[3]<50);
+ assert.equal(list[4],'1200');
+ assert.equal(await page.locator('#grid img').count(),0);
  assert.equal(await page.locator('#atlantis-categories .folder').count(),8);
- const folderColors=await page.locator('#atlantis-categories .folder').evaluateAll(nodes=>nodes.map(n=>n.style.getPropertyValue('--folder-color')));assert.equal(new Set(folderColors).size,6);assert.equal(folderColors[0],folderColors[6]);
+ const folderColors=await page.locator('#atlantis-categories .folder').evaluateAll(nodes=>nodes.map(n=>n.style.getPropertyValue('--folder-color')));assert.equal(new Set(folderColors).size,1);assert.equal(folderColors[0],'#70b8f2');
+ await page.evaluate(()=>{atlantisOpen(0,'games');atlantisSelect(filtered[4].id,true);controller('left')});
+ assert.match(await page.locator('#atlantis-hint-view').innerText(),/Toolbar/);
+ const activeId=await page.evaluate(()=>presentationId);
+ await page.evaluate(()=>controller('left'));
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'atlantis-folders');
+ await page.evaluate(()=>controller('right'));
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'atlantis-games');
+ await page.evaluate(()=>controller('back'));
+ assert.ok(await page.evaluate(()=>document.activeElement.matches('#atlantis-categories .current')));
+ await page.evaluate(()=>controller('right'));
+ assert.equal(await page.evaluate(()=>presentationId),activeId);
+ await page.evaluate(()=>{atlantisSelect(filtered[0].id,true);controller('up')});
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'atlantis-games');
+ await page.evaluate(()=>controller('down'));
+ assert.ok(await page.evaluate(()=>document.activeElement.matches('#grid .presentation-selected')));
+ await page.evaluate(()=>{controller('up');for(let i=0;i<6&&!document.activeElement.matches('.search');i++)controller('right')});
+ assert.ok(await page.evaluate(()=>document.activeElement.matches('.topbar .search')));
+ await page.evaluate(()=>controller('activate'));
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'search');
+ await page.evaluate(()=>dismissLibrarySearch());
  const selectedStyles=[];for(const index of [0,1]){await page.evaluate(i=>atlantisSelect(filtered[i].id),index);selectedStyles.push(await page.locator('#grid .presentation-selected').evaluate(n=>{const s=getComputedStyle(n);return [s.backgroundColor,s.backgroundImage,s.color]}));}assert.deepEqual(selectedStyles[0],selectedStyles[1],'selection must override both alternating backgrounds');assert.equal(selectedStyles[0][0],'rgb(8, 96, 189)');assert.equal(selectedStyles[0][2],'rgb(255, 255, 255)');await page.evaluate(()=>atlantisSelect(filtered[0].id));
  assert.equal(await page.locator('#settings-button').evaluate(n=>getComputedStyle(n).borderTopStyle),'solid');
  assert.equal(await page.locator('#atlantis-favorite .star').count(),1);
@@ -32,7 +70,10 @@ const fixture=Array.from({length:1200},(_,i)=>({id:'g'+i,title:i===0?'Tengami':'
  await page.evaluate(()=>{filtered.find(g=>g.id===presentationId).lastPlayed=Date.now();renderAtlantis()});
  assert.equal(await page.locator('#grid .presentation-selected .atlantis-date').textContent(),'Today');
  for(const [width,height] of [[1097,592],[1920,1080],[640,592],[960,400]]){
-  await page.setViewportSize({width,height});await page.waitForTimeout(120);
+  await page.setViewportSize({width,height});
+  // The cover is sized by ResizeObserver between layout and paint. Wait for
+  // the next frame after that delivery, even on a busy test host.
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
   const boxes=await page.evaluate(()=>['atlantis-sidebar','grid','atlantis-preview','atlantis-actions','atlantis-footer','atlantis-cover'].map(id=>{const n=document.getElementById(id),r=n.getBoundingClientRect();return {id,w:r.width,h:r.height,inside:r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1}}));
   assert.ok(boxes.every(b=>b.inside&&b.w>0&&b.h>0),JSON.stringify(boxes));await page.screenshot({path:path.join(out,'layout-'+width+'x'+height+'.png')});
  }
@@ -41,11 +82,13 @@ const fixture=Array.from({length:1200},(_,i)=>({id:'g'+i,title:i===0?'Tengami':'
  await page.evaluate(()=>controller('pageDown'));assert.ok(await page.evaluate(()=>filtered.findIndex(g=>g.id===presentationId)>1));
  await page.evaluate(()=>controller('left'));assert.equal(await page.evaluate(()=>document.activeElement.closest('#atlantis-categories')!==null),true);
  await page.evaluate(()=>controller('down'));assert.equal(await page.evaluate(()=>favoritesOnly),true);
- for(const action of ['down','down','up','down']){const before=await page.evaluate(()=>sectionIndex());await page.evaluate(a=>controller(a),action);assert.equal(await page.evaluate(()=>sectionIndex()),before+(action==='up'?-1:1));assert.equal(await page.evaluate(()=>atlantisBrowser.state.pane),'categories');assert.equal(await page.evaluate(()=>document.activeElement.closest('#atlantis-categories')!==null),true);}
+ for(const action of ['down','down','up','down']){const before=await page.evaluate(()=>librarySections().active);await page.evaluate(a=>controller(a),action);assert.equal(await page.evaluate(()=>librarySections().active),before+(action==='up'?-1:1));assert.equal(await page.evaluate(()=>atlantisBrowser.state.pane),'categories');assert.equal(await page.evaluate(()=>document.activeElement.closest('#atlantis-categories')!==null),true);}
  await page.evaluate(()=>atlantisOpen(1,'categories'));
  await page.evaluate(()=>controller('right'));assert.equal(await page.evaluate(()=>document.activeElement.closest('#grid')!==null),true);
  await page.evaluate(()=>controller('favorite'));assert.equal(await page.evaluate(()=>filtered.length),2);
  await page.evaluate(()=>controller('right'));
+ assert.equal(await page.evaluate(()=>document.body.hasAttribute('data-aqua-zoom')),true);
+ await page.evaluate(()=>controller('back'));
  assert.equal(await page.locator('#atlantis-edit').evaluate(n=>getComputedStyle(n).webkitTapHighlightColor),'rgba(0, 0, 0, 0)');
  await page.locator('#atlantis-edit').click();assert.equal(await page.locator('#editor').isVisible(),true);await page.evaluate(()=>nativeBack());
  await page.evaluate(()=>{atlantisBrowser.state.pane='games';atlantisFocus();controller('activate')});assert.equal(await page.evaluate(()=>window.launched),await page.evaluate(()=>presentationId));
@@ -65,16 +108,22 @@ const fixture=Array.from({length:1200},(_,i)=>({id:'g'+i,title:i===0?'Tengami':'
  await page.evaluate(()=>{atlantisOpen(0,'games');atlantisSelect(filtered[60].id,true);$('#grid').scrollTop=2200;persist()});const scroll=await page.locator('#grid').evaluate(n=>n.scrollTop);
  await page.evaluate(()=>{atlantisOpen(2,'categories');atlantisOpen(0,'categories')});assert.ok(Math.abs(await page.locator('#grid').evaluate(n=>n.scrollTop)-scroll)<2);
  // A launch moves the title to the top of Recent and updates its date.
- await page.evaluate(()=>{sort='recent';update();nativeEvent('launched',{id:'g1199'})});assert.equal(await page.locator('#grid .game').first().getAttribute('data-id'),'g1199');assert.equal(await page.locator('#grid .game').first().locator('.atlantis-date').textContent(),'Today');
- await page.evaluate(()=>{setAtmosphere('fireflies',selectionStyle)});assert.match(await page.locator('#custom-backdrop').getAttribute('src'),/fireflies/);
- await page.evaluate(()=>setPresentation('kyoto'));assert.match(await page.locator('#custom-backdrop').getAttribute('src'),/fireflies/);await page.evaluate(()=>setPresentation('atlantis'));
+ await page.evaluate(()=>{sort='recent';update();nativeEvent('launched',{id:'g1199'})});
+ assert.equal(await page.evaluate(()=>filtered[0].id),'g1199');
+ // The reading position is still around row 60. Scroll to the first game
+ // to check the newly played date on its actual rendered row.
+ await page.evaluate(()=>{$('#grid').scrollTop=0});
+ await page.waitForSelector('#grid .game[aria-posinset="1"]');
+ assert.equal(await page.locator('#grid .game').first().getAttribute('data-id'),'g1199');assert.equal(await page.locator('#grid .game').first().locator('.atlantis-date').textContent(),'Today');
+ await page.evaluate(()=>{setAtmosphere('fireflies',selectionStyle)});assert.ok(await page.locator('#live-backdrop[data-scene=fireflies]').isVisible(),'live Fireflies canvas');
+ await page.evaluate(()=>setPresentation('kyoto'));assert.ok(await page.locator('#live-backdrop[data-scene=fireflies]').isVisible(),'live Fireflies canvas');await page.evaluate(()=>setPresentation('atlantis'));
  // Shared browser instances must rebuild the shared grid and retain independent pane state.
  for(const layout of ['redmond','atlantis','redmond','atlantis']){
   const result=await page.evaluate(layout=>{
    setPresentation(layout);const current=layout==='redmond'?redmondBrowser:atlantisBrowser,other=layout==='redmond'?atlantisBrowser:redmondBrowser;
    const otherPane=other.state.pane;current.open(0,'games');current.select(filtered[5].id,true);controller('down');
    const selected=filtered[6],row=$('#grid .presentation-selected');
-   const result={row:row.classList.contains(layout+'-row'),selected:row.dataset.id===selected.id,cover:$('#'+layout+'-cover').alt===selected.title+' cover',isolated:other.state.pane===otherPane};
+   const result={row:row.classList.contains(layout+'-row'),selected:row.dataset.id===selected.id,cover:$('#'+layout+'-cover').getAttribute('aria-label')===selected.title+' cover'&&gameImageMatches($('#'+layout+'-cover'),selected)&& (layout==='redmond'||!!row.querySelector('.aqua-pad')),isolated:other.state.pane===otherPane};
    controller('left');result.categoryFocus=!!document.activeElement.closest('#'+layout+'-categories');return result;
   },layout);
   assert.ok(Object.values(result).every(Boolean),'shared browser switching: '+layout+' '+JSON.stringify(result));

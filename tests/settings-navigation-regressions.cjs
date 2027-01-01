@@ -52,7 +52,7 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="80" height="120"><rect
   await page.locator('#settings-manage-presets').click();await page.locator('#settings-saved-presets').selectOption('Audit saved look');await page.locator('#preset-delete').click();
   assert.equal(await page.evaluate(()=>appearancePresets.some(p=>p.name==='Audit saved look')),false);
   await page.evaluate(()=>nativeBack());
-  await page.locator('#appearance-presets').selectOption('Smitchish Dark');await page.locator('#preset-preview').click();
+  await page.locator('#appearance-presets').selectOption('Smitchish');await page.locator('#preset-preview').click();
   assert.equal(await page.locator('#settings-dialog').isVisible(),false);await page.evaluate(()=>finishAppearanceAudition(false));
   assert.equal(await page.evaluate(()=>document.activeElement.id),'preset-preview');
   const sectionScroll=await page.evaluate(()=>{
@@ -68,7 +68,7 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="80" height="120"><rect
   await page.evaluate(()=>controller('right'));
   assert.equal(await page.evaluate(()=>document.activeElement.id),'app-icon-pack','Right enters the focused section');
   await page.evaluate(()=>{selectSettingsSection('appearance',true);setPresentation('cambridge');setCambridgeArtwork(false);refreshApplicableAppearanceControls()});
-  assert.equal(await page.evaluate(()=>[...document.querySelectorAll('#settings-appearance .settings-subheading')].find(n=>n.textContent==='Covers & selection').hidden),true,'No empty appearance subsection when artwork is disabled');
+  assert.equal(await page.evaluate(()=>[...document.querySelectorAll('#settings-appearance .settings-subheading')].find(n=>n.textContent==='Covers & selection').hidden||$('#art-fit').closest('.settings-row').hidden),false,'Covers & selection retains scaling for options artwork');
   await page.evaluate(()=>{setPresentation('library');refreshApplicableAppearanceControls()});
   for(const [section,button,dialog] of [['library','manage-categories','category-manager'],['library','open-library-info','library-info'],['system','open-help','help-dialog']]){
    await page.evaluate(k=>selectSettingsSection(k,true),section);
@@ -97,6 +97,59 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="80" height="120"><rect
    await page.evaluate(()=>selectSettingsSection('appearance',true));
    await page.screenshot({path:path.resolve(__dirname,'../output/settings-navigation/settings-'+width+'.png')});
   }
+  await page.setViewportSize({width:1097,height:592});
+  await page.evaluate(()=>{
+   if(!$('#settings-dialog').open)showDialog('#settings-dialog');
+   selectSettingsSection('appearance',true);controller('search')
+  });
+  assert.equal(await page.evaluate(()=>topDialog()?.id),'settings-index-dialog');
+  const position=()=>page.evaluate(()=>[...$('#settings-index-list').children].indexOf(document.activeElement));
+  const start=await position();
+  await page.evaluate(()=>controller('pageDown'));
+  assert.ok((await position())>start||start===await page.locator('#settings-index-list button').count()-1);
+  await page.evaluate(()=>{controller('back');controller('genreNext')});
+  assert.equal(await page.evaluate(()=>settingsSection),'library');
+  await page.locator('#settings-jump').click();
+  await page.locator('#settings-index-list button').filter({hasText:'Categories'}).first().click();
+  assert.equal(await page.evaluate(()=>!!document.activeElement.closest('#settings-library')),true);
+  await page.evaluate(()=>controller('genrePrev'));
+  assert.equal(await page.evaluate(()=>settingsSection),'appearance');
+  const covers=await page.evaluate(async()=>{
+   $('#appearance-presets').value='Niagaramond';refreshPresetButtons();$('#preset-browse').click();
+   finishAppearanceAudition(false,availableAppearancePresets().find(p=>p.name==='Launchbiz'));
+   window.scrollTo({top:64,behavior:'instant'});
+   alexandria.layout();
+   await new Promise(requestAnimationFrame);
+   const top=$('.topbar').getBoundingClientRect().bottom,bottom=$('#lb-bar').getBoundingClientRect().top;
+   const images=[...document.querySelectorAll('#grid .cover img')];
+   const onscreen=images.filter(i=>{const r=i.getBoundingClientRect();return r.bottom>top&&r.top<bottom});
+   const selected=$('#grid .presentation-selected').getBoundingClientRect();
+   const result=[selected.top>=top,onscreen.length>0,onscreen.every(i=>i.loading==='eager'),images.some(i=>i.loading==='lazy')];
+   controller('back');
+   return result
+  });
+  assert.deepEqual(covers,[true,true,true,true],'Launchbiz should frame the selection and prioritize visible covers only');
+  const tour=await page.evaluate(()=>{
+   const snapshot=()=>[presentation,genre,presentationId,JSON.stringify(appearanceSnapshot())];
+   const before=snapshot();
+   $('#appearance-presets').value='Graphic Content';refreshPresetButtons();$('#preset-browse').click();
+   const tab=$('#audition-group').textContent;
+   controller('pageDown');
+   const switched=tab!==$('#audition-group').textContent;
+   controller('genreNext');controller('genrePrev');controller('search');
+   const above=$('#preset-audition').classList.contains('preview-above');
+   controller('back');
+   return {before,after:snapshot(),switched,above,focus:document.activeElement.id}
+  });
+  assert.deepEqual(tour.after,tour.before,'A tour must restore the original look and game');
+  assert.ok(tour.switched&&tour.above);
+  assert.equal(tour.focus,'preset-browse');
+  await page.evaluate(()=>{
+   $('#appearance-presets').value='Niagaramond';refreshPresetButtons();$('#preset-browse').click();
+   $('#audition-next').click();$('#audition-prev').click();$('#audition-keep').click()
+  });
+  assert.equal(await page.evaluate(()=>presentation),'oxford');
+  assert.equal(await page.evaluate(()=>palette),'parchment');
   assert.deepEqual(errors,[]);console.log('PASS settings sections, controller enter/back/focus memory, submenus, saved presets, preview/Revert and responsive geometry');
 
  }finally{await browser.close();await new Promise(r=>server.close(r));}

@@ -1,5 +1,6 @@
 
 const taipeiPalettes={
+ daybreak:['#F8E8CA','#472415','#92481A'],nightfall:['#11152A','#FAE5B5','#99B9FF'],
  gameboy:['#8DB401','#1E4809','#43620A'],mono:['#111111','#F2F2F2','#B8B8B8'],
  amber:['#2A1C12','#FFE2A3','#EAA95C'],ice:['#D9ECF1','#173947','#3C7182'],
  indigo:["#202647", "#EDF0FF", "#ABB8FA"],
@@ -9,7 +10,7 @@ const taipeiPalettes={
  midnightteal:["#112F36", "#DEF8F2", "#80C9BE"],
  parchment:["#F0E4C8", "#413527", "#776347"]
 };
-const taipeiSurfaces={oled:'#000000',dark:'#121212'};
+const taipeiSurfaces={oled:'#000000',dark:'#121212',umber:'#21150F',navy:'#101426'};
 const taipeiAccents={
  yellow:["#FFB300", "#000000"],
  purple:["#9C27B0", "#FFFFFF"],
@@ -34,14 +35,15 @@ function setTaipeiOptions(value,save=true){
  const gridDim=Math.max(0,Math.min(100,Number.isFinite(value?.gridDim)?value.gridDim:backgroundDim));
  const surface=Object.hasOwn(taipeiSurfaces,value?.surface)?value.surface:'oled';
  const accent=Object.hasOwn(taipeiAccents,value?.accent)?value.accent:'yellow';
- taipeiOptions={palette,font,surface,accent,gridBackdrop,gridColor,gridDim};
+ taipeiOptions={palette,font,surface,accent,gridBackdrop,gridColor,gridDim,...readShelfOptions('taipei',value)};
+ for(const k of ['rows','captions','motion','continuity','immersive'])document.body.dataset['dawn'+k[0].toUpperCase()+k.slice(1)]=taipeiOptions[k];
  $('#taipei-surface').value=surface;
  $('#taipei-accent').value=accent;
  document.body.style.setProperty('--taipei-grid-surface',taipeiSurfaces[surface]);
  document.body.style.setProperty('--taipei-logo',taipeiAccents[accent][0]);
  document.body.style.setProperty('--taipei-logo-ink',taipeiAccents[accent][1]);
  $('#taipei-gridColor').value=gridColor;$('#taipei-gridDim').value=gridDim;
- $('#taipei-gridDim-value').textContent=gridDim+'%';
+ setLabelText($('#taipei-gridDim-value'),gridDim+'%');
  const colors=taipeiPalettes[palette];
  document.body.style.setProperty('--taipei-toolbar-text',palette==='gameboy'||palette==='ice'?'#000000':colors[1]);
  for(const [i,key] of ['paper','title','ink'].entries())document.body.style.setProperty('--taipei-'+key,colors[i]);
@@ -49,11 +51,14 @@ function setTaipeiOptions(value,save=true){
  const tint='Tint with '+$('#taipei-palette option[value='+palette+']').textContent+' colors';
  $('#taipei-gridColor option[value=palette]').textContent=tint;
  $('#taipei-font').value=font;$('#taipei-palette').value=palette;
- if(presentation==='taipei'){$('#background-color option[value=palette]').textContent=tint;updateBackgroundPalette();syncCustomBackground();syncSystemBarColor();}
- if(save)persist();
+ if(presentation==='taipei'){$('#background-color option[value=palette]').textContent=tint;updateBackgroundPalette();syncCustomBackground();syncSystemBarColor();sendaiClock(true);dawnHeader();}
+ if(save){
+  if(presentation==='taipei'){sendaiClock();renderTaipei();updateAppearancePreview()}
+  persist();
+ }
 }
-function taipeiNames(){return ['all','favorites',...genres.map(name=>'genre:'+name)];}
-function taipeiLabel(key=taipeiCategory){return key==='all'?'All Games':key==='favorites'?'Favorites':key.slice(6);}
+function taipeiNames(){return ['all','favorites','recent',...genres.map(name=>'genre:'+name)];}
+function taipeiLabel(key=taipeiCategory){return key==='all'?'All Games':key==='favorites'?'Favorites':key==='recent'?'Recently played':key.slice(6);}
 function taipeiKey(){return taipeiCategory;}
 function taipeiState(){return {category:taipeiCategory,shelf:taipeiShelf,places:[...taipeiPlaces],art:[...taipeiAssignments]};}
 function taipeiRestore(value){
@@ -73,13 +78,14 @@ function taipeiFilters(){
  favoritesOnly=taipeiShelf&&taipeiCategory==='favorites';
 }
 function taipeiOpen(key){
+ const entering=!taipeiShelf;
  taipeiCategory=key;taipeiShelf=true;presentationId=taipeiPlaces.get(key)||null;
- update();taipeiFocus();persist();
+ update();taipeiFocus();if(entering)dawnEnter();persist();
 }
 function taipeiStep(delta){
  const names=taipeiNames();
  taipeiCategory=names[(names.indexOf(taipeiCategory)+names.length+delta)%names.length];
- renderTaipei();taipeiFocus();queueCarouselSave();
+ renderTaipei();dawnSlide(delta);taipeiFocus();queueCarouselSave();
 }
 function taipeiBack(){
  if(query){query='';$('#search').value='';native?.hideKeyboard?.();}
@@ -89,7 +95,7 @@ function taipeiBack(){
 }
 
 const taipeiMasks=["Action & adventure", "Action RPGs", "All Games", "Arcade & reflex", "Arena & twin-stick shooters", "Board games", "City builders", "Collections & game libraries", "Deckbuilders & card games", "Detective mysteries", "Farming & life sims", "Favorites", "Fighting & beat em ups", "First & third person shooters", "Flight & space combat", "Local multiplayer", "Metroidvanias", "Party games", "Pinball & brick breakers", "Platformers", "Point-and-click adventures", "Puzzle platformers", "Puzzles", "RPGs", "Racing", "Rhythm & music", "Roguelikes & dungeon crawlers", "Run & gun", "SHMUPS", "Simulation & sandbox", "Sports", "Stealth", "Story adventures", "Strategy & tactics", "Survival & crafting", "Survival horror", "Tower defense", "Visual novels & choices", "Word & matching puzzles"];
-function taipeiFocus(){const target=$('#grid .presentation-selected')||$('#grid .show-all-matches');if(document.body.dataset.input==='controller')controllerFocus(target,true);else target?.focus({preventScroll:true});}
+function taipeiFocus(){const target=(!games.length&&$('#grid .dawn-open'))||$('#grid .presentation-selected')||$('#grid .show-all-matches');if(document.body.dataset.input==='controller')controllerFocus(target,true);else target?.focus({preventScroll:true});}
 const taipeiPlayDate=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric'});
 const taipeiTime=new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 function taipeiUpdateClock(){
@@ -108,12 +114,14 @@ function taipeiFooter(game){
  $('#taipei-play-hint').hidden=!game;
  taipeiUpdateClock();
 }
-function taipeiSelect(i,focus=false){
+let dawnColumn=null;
+function taipeiSelect(i,focus=false,vertical=false){
+ if(!vertical)dawnColumn=null;
  if(!filtered.length)return;
  i=Math.max(0,Math.min(i,filtered.length-1));
  const game=filtered[i];
- taipeiFooter(game);
- presentationId=controllerGameId=game.id;taipeiPlaces.set(taipeiKey(),game.id);
+ taipeiFooter(game);dawnPosition(i,game);
+ presentationId=controllerGameId=game.id;if(!query)taipeiPlaces.set(taipeiKey(),game.id);
  const grid=$('#grid'),{columns,rowHeight}=taipeiGridMetrics();
  if(taipeiTrack)taipeiTrack.style.height=(12+Math.ceil(filtered.length/columns)*rowHeight)+'px';
  const top=Math.floor(i/columns)*rowHeight;
@@ -130,27 +138,37 @@ function taipeiSelect(i,focus=false){
 }
 function taipeiGridMetrics(){
  const grid=$('#grid'),width=Math.max(1,grid.clientWidth-24),gap=12;
+ const labels=taipeiOptions.captions!=='selected';
+ if(taipeiOptions.rows==='two'){
+  const rowHeight=Math.max(40,Math.floor((grid.clientHeight-14)/2));
+  const max=Math.max(30,Math.floor((rowHeight-(labels?66:24))/1.5)+18);
+  const columns=Math.max(1,Math.ceil((width+gap)/(max+gap)-.35));
+  const cellWidth=(width+gap)/columns;
+  return {columns,cellWidth,rowHeight,cardWidth:Math.min(max,cellWidth-gap)};
+ }
  const target={compact:120,comfortable:164,large:225}[size]||164;
  const columns=Math.max(1,Math.round((width+gap)/(target+gap)));
  const cellWidth=(width+gap)/columns;
  const cardWidth=Math.max(1,Math.floor(Math.min(cellWidth-gap,(grid.clientHeight-60)/1.5)));
- return {columns,cellWidth,cardWidth,rowHeight:Math.ceil((cardWidth-18)*1.5)+69};
+ return {columns,cellWidth,cardWidth,rowHeight:Math.ceil((cardWidth-18)*1.5)+(labels?66:24)};
 }
 function taipeiPaint(){
  const grid=$('#grid');if(!taipeiTrack||!taipeiTrack.isConnected)return;
  const {columns,cellWidth,cardWidth,rowHeight}=taipeiGridMetrics();
  const first=Math.max(0,Math.floor(grid.scrollTop/rowHeight)-1)*columns;
  const end=Math.min(filtered.length,(Math.ceil((grid.scrollTop+grid.clientHeight)/rowHeight)+1)*columns);
+ if(!gridWindowChanged(taipeiTrack,first,end,columns,cellWidth,cardWidth,rowHeight))return;
  const cards=new Map([...taipeiTrack.children].map(b=>[b.dataset.id,b]));
  for(let i=first;i<end;i++){
   const game=filtered[i];let b=cards.get(game.id);
-  if(!b){b=card(game);b.onclick=null;
+  if(!b){b=card(game);b.shelfIndex=i;b.onclick=null;
    b.addEventListener('click',e=>{e.stopImmediatePropagation();if(game.id===presentationId)play(game.id,b);else taipeiSelect(i);},true);
    taipeiTrack.append(b);}
   cards.delete(game.id);
   b.style.left=(12+(i%columns)*cellWidth+(cellWidth-12-cardWidth)/2)+'px';
   b.style.width=cardWidth+'px';b.style.top=(8+Math.floor(i/columns)*rowHeight)+'px';
-  const on=game.id===presentationId;b.classList.toggle('presentation-selected',on);b.tabIndex=on?0:-1;b.setAttribute('aria-current',String(on));
+  const on=game.id===presentationId;
+  if(b.getAttribute('aria-current')!==String(on)){b.classList.toggle('presentation-selected',on);b.tabIndex=on?0:-1;b.setAttribute('aria-current',String(on))}
  }
  for(const b of cards.values())b.remove();
 }
@@ -168,7 +186,7 @@ function taipeiController(action){
   }
  }
  if(!taipeiShelf){
-  if(action==='activate')taipeiOpen(taipeiCategory);
+  if(action==='activate'){if(games.length)taipeiOpen(taipeiCategory);else appPicker()}
   else if(action==='edit')openTaipeiArtPicker();
   
   else if(['left','right','pageUp','pageDown','genrePrev','genreNext'].includes(action)){taipeiStep(['left','pageUp','genrePrev'].includes(action)?-1:1);}
@@ -185,7 +203,8 @@ function taipeiController(action){
  const steps={up:-1,down:1,pageUp:-pageRows,pageDown:pageRows};
  if(action in steps){
   const nextRow=Math.max(0,Math.min(lastRow,row+steps[action]));
-  taipeiSelect(nextRow*columns+column,true);return true;
+  dawnColumn??=column;
+  taipeiSelect(nextRow*columns+dawnColumn,true,true);return true;
  }
  if(action==='left'||action==='right'){
   if(action==='left' && column>0)taipeiSelect(index-1,true);
@@ -200,14 +219,14 @@ function renderTaipei(){
  const grid=$('#grid');grid.replaceChildren();taipeiTrack=null;
  document.body.dataset.taipeiLevel=taipeiShelf?'games':'categories';
  syncCustomBackground();syncSystemBarColor();
- $('#taipei-heading').textContent=taipeiLabel();$('#empty').hidden=true;$('#load').hidden=true;
+ setLabelText($('#taipei-heading'),taipeiLabel());$('#empty').hidden=true;$('#load').hidden=true;
  if(taipeiShelf){
-  if(!filtered.length)taipeiFooter(null);
+  if(!filtered.length){presentationId=null;taipeiFooter(null);dawnPosition(-1,null);}
   let total=filtered.length;
   const searching=Boolean(query.trim());
-  if(searching)total=favoritesOnly?games.filter(g=>g.favorite===true).length:genre?(counts[genre]??0):games.length;
+  if(searching)total=dawnRecent()?sendaiHistory().length:favoritesOnly?games.filter(g=>g.favorite===true).length:genre?(counts[genre]??0):games.length;
   const prefix=searching?filtered.length.toLocaleString()+' of ':'';
-  $('#taipei-count span').textContent=prefix+total.toLocaleString()+(total===1?' item':' items');
+  setLabelText($('#taipei-count span'),prefix+total.toLocaleString()+(total===1?' item':' items'));
   if(filtered.length){taipeiTrack=el('div','taipei-track');grid.append(taipeiTrack);taipeiSelect(Math.max(0,filtered.findIndex(g=>g.id===presentationId)));}
   else if(query)syncSearchFeedback();
   else grid.append(el('p','taipei-empty',taipeiCategory==='favorites'?'Your favorite games will appear here.':'No games in this category yet.'));
@@ -219,7 +238,7 @@ function renderTaipei(){
  const art=el('div','taipei-art');art.setAttribute('aria-hidden','true');
  art.style.webkitMaskImage=taipeiSceneUrl(taipeiArtFor(taipeiCategory));
  art.onclick=title.onclick;stage.oncontextmenu=e=>{e.preventDefault();openTaipeiArtPicker();};
- row.append(arrow('Previous category',-1),title,arrow('Next category',1));stage.append(row,art);grid.append(stage);
+ row.append(arrow('Previous category',-1),title,arrow('Next category',1));stage.append(row,art);grid.append(stage);dawnStage(stage,art);
 }
 // Keep shared appearance controls and their handlers when changing layouts.
 const taipeiSlots=new Map();
@@ -244,6 +263,8 @@ function syncTaipeiPreviews(){
   else if(!url&&image.hasAttribute('src'))image.removeAttribute('src');
   image.hidden=!url;image.style.opacity=String(1-dim/100);
   image.style.filter=color==='palette'?'url(#background-palette-filter)':color==='muted'?'saturate(.25)':'none';
+  panel.classList.toggle('tk-afterglow',mode==='afterglow');
+  liveBackdrop.sample(image,mode);
   panel.style.backgroundImage=mode==='gradient'?getComputedStyle($('#soft-gradient')).backgroundImage:'none';
   if(!grid){
    const label=taipeiLabel(),file=taipeiArtFor(taipeiCategory);
@@ -253,8 +274,8 @@ function syncTaipeiPreviews(){
    }
    continue;
   }
-  const list=taipeiShelf?filtered:games;
-  const at=Math.max(0,list.findIndex(g=>g.id===presentationId)),start=Math.max(0,Math.min(at-1,list.length-3));
+  const list=dawnGames();
+  const at=Math.max(0,list.findIndex(g=>g.id===(taipeiShelf?presentationId:taipeiPlaces.get(taipeiCategory)))),start=Math.max(0,Math.min(at-1,list.length-3));
   const entries=list.slice(start,start+3),key=JSON.stringify(entries.map(g=>[g.id,g.title,g.image,g.id===list[at]?.id]));
   if(content.dataset.games===key)continue;
   content.dataset.games=key;content.replaceChildren();
@@ -267,14 +288,15 @@ function syncTaipeiPreviews(){
 }
 function taipeiArtFor(key,automatic=false){
  if(!automatic&&taipeiAssignments.has(key))return taipeiAssignments.get(key);
+ if(key==='recent')return 'Recently played';
  const label=taipeiLabel(key),normalized=portlandNormalize(label);
  const exact=taipeiMasks.find(name=>portlandNormalize(name)===normalized);
  if(exact)return exact;
  const aliases={'city building':'City builders','city builder':'City builders','detective':'Detective mysteries','mystery':'Detective mysteries','mysteries':'Detective mysteries','party':'Party games','party game':'Party games','point and click':'Point-and-click adventures','point and click adventure':'Point-and-click adventures','survival':'Survival & crafting','crafting':'Survival & crafting'};
  const match=Object.hasOwn(aliases,normalized)?aliases[normalized]:portlandScenes.find(s=>s[0]===portlandMatch(label))?.[1];
- return taipeiMasks.includes(match)?match:'Collections & game libraries';
+ return taipeiMasks.includes(match)?match:dawnSuggest(normalized);
 }
-function taipeiSceneUrl(file){return 'url("taipei/scenes/'+encodeURIComponent(file)+'.png")';}
+function taipeiSceneUrl(file){if(file==='Recently played')return 'url("taipei/recent.svg")';return 'url("taipei/scenes/'+encodeURIComponent(file)+'.png")';}
 function openTaipeiArtPicker(){
  const select=$('#taipei-art-category'),choices=$('#taipei-art-choices');
  select.replaceChildren(...taipeiNames().map(key=>new Option(taipeiLabel(key),key)));
@@ -299,16 +321,21 @@ function openTaipeiArtPicker(){
  select.onchange=refresh;refresh();showDialog('#taipei-art-picker');select.focus();
 }
 function initTaipei(){
+ initShelfUpgrades();
  setInterval(taipeiUpdateClock,1000);
  document.addEventListener('visibilitychange',taipeiUpdateClock);
  $('#taipei-edit-art').onclick=openTaipeiArtPicker;
  $('#taipei-close-art').onclick=()=>hideDialog('#taipei-art-picker');
- for(const key of Object.keys(taipeiOptions))$('#taipei-'+key).onchange=e=>setTaipeiOptions({...taipeiOptions,[key]:e.target.value});
+ for(const key of Object.keys({...taipeiOptions,...shelfFields.taipei}))$('#taipei-'+key).onchange=e=>{
+  const value=e.target.value;
+  const pair=key==='palette'&&({daybreak:{surface:'umber',accent:'yellow'},nightfall:{surface:'navy',accent:'blue'}})[value];
+  setTaipeiOptions({...taipeiOptions,...pair,[key]:value});
+ };
  $('#taipei-gridDim').oninput=e=>setTaipeiOptions({...taipeiOptions,gridDim:Number(e.target.value)});
  $('#taipei-gridDim').onchange=$('#taipei-gridDim').oninput;
  $('#taipei-gridBackdrop').addEventListener('change',e=>{if(e.target.value==='custom'&&!backgroundInfo.url)native?.chooseBackground?.();});
  $('#taipei-back').onclick=taipeiBack;
- for(const button of document.querySelectorAll('.taipei-density button'))button.addEventListener('click',()=>{if(filtered.length)taipeiSelect(Math.max(0,filtered.findIndex(g=>g.id===presentationId)));persist();});
+ for(const button of document.querySelectorAll('.taipei-density [data-size]'))button.addEventListener('click',()=>{if(taipeiOptions.rows==='two')setTaipeiOptions({...taipeiOptions,rows:'auto'});if(filtered.length)taipeiSelect(Math.max(0,filtered.findIndex(g=>g.id===presentationId)));persist();});
  const grid=$('#grid');
  grid.addEventListener('scroll',()=>{if(presentation==='taipei'&&taipeiShelf)taipeiPaint();},{passive:true});
  new ResizeObserver(()=>{if(presentation==='taipei'&&taipeiShelf&&filtered.length)taipeiSelect(Math.max(0,filtered.findIndex(g=>g.id===presentationId)));}).observe(grid);

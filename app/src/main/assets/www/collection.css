@@ -1,0 +1,117 @@
+
+/* Playrite · cover wall and controller dock */
+body[data-presentation=berlin] #grid{padding:var(--wall-inset,12px) clamp(12px,2vw,26px);gap:var(--wall-row-gap,12px) 12px;justify-content:center;grid-template-columns:repeat(var(--berlin-columns,7),minmax(0,var(--wall-width,1fr)))}
+body[data-presentation=berlin] #grid .presentation-selected{transform:none}
+body[data-presentation=berlin] #grid .presentation-selected .cover{outline:3px solid var(--accent);outline-offset:3px}
+body[data-presentation=berlin] #category-strip #category-current{background:color-mix(in srgb,var(--accent) 15%,transparent);padding:5px 16px;border-radius:22px;border:0}
+body[data-presentation=berlin] #presentation-info{border:0;padding-left:36px;background:linear-gradient(110deg,color-mix(in srgb,var(--accent) 15%,var(--bg)),var(--bg) 75%)}
+body[data-presentation=berlin] #presentation-info:before{content:"";position:absolute;left:20px;top:17%;height:66%;width:4px;background:var(--accent)}
+body[data-presentation=berlin] #presentation-info:after{content:"";position:absolute;top:0;left:0;width:var(--wall-position,0%);height:2px;background:var(--accent)}
+body[data-presentation=berlin] #presentation-play{border-radius:24px;font-weight:700;padding-inline:20px}
+body[data-presentation=berlin] #presentation-play:before{content:"";display:inline-block;border:5px solid transparent;border-left:8px solid currentColor;margin-right:3px}
+@media(min-width:900px){body[data-presentation=berlin] #presentation-position:after{content:"   ·   " attr(data-wall-order);color:var(--accent)}}
+
+/* iTomes · transport and Index */
+body[data-presentation=cupertino]:not(.input-compact) #presentation-navigation{background:linear-gradient(#ffffff28,#ffffff05 49%,#0003 50%,#ffffff0c);border-radius:26px;border:1px solid #ffffff35;box-shadow:inset 0 1px #ffffff20,0 2px 7px #0005}
+body[data-presentation=cupertino]:not(.input-compact) #presentation-title{width:clamp(130px,calc(100vw - 322px),65%);margin:0;font-size:clamp(16px,4vh,30px)}
+body[data-presentation=cupertino]:not(.input-compact) #presentation-position{margin:0}
+body[data-presentation=cupertino]:not(.input-compact) #flow-toggle:before{content:"▾ ";color:var(--muted)}
+body[data-presentation=cupertino]:not(.input-compact) .presentation-actions{border:1px solid var(--line);border-radius:8px;background:color-mix(in srgb,var(--text) 6%,transparent);padding-inline:4px;gap:0}
+body[data-presentation=cupertino]:not(.input-compact) .presentation-actions button+button{border-left:1px solid #ffffff22;border-radius:0}
+body[data-presentation=cupertino][data-palette=graphite][data-backdrop=flat]{background:radial-gradient(ellipse at 50% 40%,#394653,#121921 48%,#030507 84%)}
+body[data-presentation=cupertino].flow-index:not(.input-compact) #flow-toggle:before{content:"▴ "}
+body[data-presentation=cupertino].flow-index[data-palette=graphite] #flow-list{background:linear-gradient(#28313a,#12161b);border-top:1px solid #657081}
+body[data-presentation=cupertino].flow-index[data-palette=graphite] .flow-row[aria-pressed=true]{background:linear-gradient(#417ecc,#1954a1);color:white;box-shadow:inset 0 1px #ffffff40}
+body[data-presentation=cupertino] .flow-row[data-star=true] span:first-child::before{content:"★ ";color:inherit}
+@media(max-height:430px){body[data-presentation=cupertino].flow-index:not(.input-compact){--flow-bottom:calc(var(--flow-list) + 94px)}}
+@media(max-width:700px){body[data-presentation=cupertino]:not(.input-compact) #presentation-position{max-width:calc(100vw - 290px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+body[data-presentation=cupertino] .flow-row[data-star=true] span:first-child::before{content:""}}
+
+/* After Hours · alphabet catalogue */
+body[data-presentation=oxford] #grid .game{border-radius:0;border:0;border-bottom:1px solid color-mix(in srgb,var(--text) 10%,transparent);padding-left:12px}
+body[data-presentation=oxford] #grid .presentation-selected{border-left:3px solid var(--accent);padding-left:9px;background:linear-gradient(90deg,var(--accent-soft),transparent)}
+body[data-presentation=oxford] #grid .game:before{content:attr(aria-posinset);min-width:3.5em;margin-right:14px;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;text-align:right}
+body[data-presentation=oxford] #oxford-index{touch-action:none;user-select:none;border-top:1px solid var(--line)}
+body[data-presentation=oxford] #oxford-index button[aria-current=true]{background:var(--accent);color:var(--bg);border-radius:24px;font-weight:700}
+body[data-presentation=oxford] #catalogue-art{outline:1px solid color-mix(in srgb,var(--accent) 66%,transparent);outline-offset:5px}
+@media(min-width:761px){
+ body[data-presentation=oxford] #main #presentation-info{padding-left:calc(4vw + 66px)}
+ body[data-presentation=oxford] #presentation-info[data-letter]:not([data-letter=""]):before{content:attr(data-letter);position:absolute;left:4vw;top:10px;font:36px/48px serif;width:48px;border:1px solid var(--accent);color:var(--accent);border-radius:50%;text-align:center}
+}
+@media(max-height:430px){
+ body[data-presentation=oxford] #catalogue-preview{top:124px;bottom:68px}
+ body[data-presentation=oxford] #catalogue-art{outline-offset:3px}
+}
+
+/* Fan Favorite · proscenium. Keep the drag and rest poses in sync. */
+body[data-presentation=venice] #grid .game{transform:translate3d(calc(var(--offset)*var(--tile)*.64),calc(var(--distance)*var(--distance)*2px),0) rotate(calc(var(--offset)*5deg)) scale(calc(1 - var(--distance)*.045))}
+body[data-presentation=venice] #grid .game .cover{outline:1px solid color-mix(in srgb,var(--accent) 50%, transparent)}
+body[data-presentation=venice] #grid .presentation-selected .cover{outline:2px solid var(--accent);outline-offset:4px}
+body[data-presentation=venice] #grid{background:radial-gradient(ellipse 55% 50% at 50% 50%,color-mix(in srgb,var(--accent) 18%, transparent),transparent 100%)}
+body[data-presentation=venice] #category-current{border-bottom:0}
+body[data-presentation=venice] #category-current:before,body[data-presentation=venice] #category-current:after{content:"◆";font-size:.55em;vertical-align:middle;margin:0 14px}
+body[data-presentation=venice] #presentation-info{bottom:56px}
+body[data-presentation=venice] #presentation-title{letter-spacing:.02em;font-weight:700}
+body[data-presentation=venice] #presentation-position{font-size:14px;letter-spacing:.04em}
+body[data-presentation=venice] #grid:before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-conic-gradient(from -4deg at 50% 120%,var(--accent) 0 8deg, transparent 8deg 16deg);opacity:.045;mask-image:linear-gradient(transparent,#000 50%,transparent)}
+body[data-presentation=venice] #main #category-strip #category-current{border-bottom:0}
+body[data-presentation=venice] #main #grid .game .card-edit{display:none}
+body[data-presentation=venice] #presentation-navigation button{border:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+@media(max-height:440px){body[data-presentation=venice] #presentation-info{bottom:56px}
+body[data-presentation=venice] #presentation-position{font-size:11px}}
+@media(max-width:760px){body[data-presentation=venice] #main #category-strip #category-current:before,body[data-presentation=venice] #main #category-strip #category-current:after{margin-inline:5px}}
+@media(prefers-reduced-motion:reduce){body[data-presentation=venice] #grid .game{transition:none}}
+
+/* Final Frontier · live sector and directory position */
+body[data-presentation=sanfrancisco] #sf-brand:after{content:attr(data-locator);margin-left:auto;font:500 15px var(--display-font);letter-spacing:1px;white-space:nowrap}
+body[data-presentation=sanfrancisco] #sf-heading{border-image:linear-gradient(90deg,var(--sf-blue) 0 16%,transparent 16% 17%,var(--sf-lilac) 17% 79%,transparent 79% 80%,var(--sf-peach) 80%) 1}
+body[data-presentation=sanfrancisco] #grid .sanfrancisco-row:before{display:block;content:attr(aria-posinset);font-size:13px;letter-spacing:.06em;min-width:34px;opacity:.76}
+body[data-presentation=sanfrancisco] #grid .sanfrancisco-row.presentation-selected{background:var(--sf-lilac);border-radius:0 25px 25px 0}
+body[data-presentation=sanfrancisco] #grid .sanfrancisco-row{border-bottom:1px solid var(--line)}
+body[data-presentation=sanfrancisco] #grid{padding:0}
+body[data-presentation=sanfrancisco] #sf-heading{padding-inline:6px}
+body[data-presentation=sanfrancisco] #grid .sanfrancisco-row:before{border-right:2px solid var(--sf-blue);font-variant-numeric:tabular-nums}
+body[data-presentation=sanfrancisco] #grid .presentation-selected:before{border-color:currentColor}
+body[data-presentation=sanfrancisco] #grid .presentation-selected{border-left:6px solid var(--sf-blue);padding-left:8px}
+@media(max-width:960px){body[data-presentation=sanfrancisco] #sf-brand:after{content:none}}
+body[data-presentation=sanfrancisco] #grid .sanfrancisco-row.presentation-selected:before{border-color:var(--sf-ink)}
+body[data-presentation=sanfrancisco] #sf-brand:before{content:"";height:52%;width:55px;background:linear-gradient(90deg,var(--sf-ink) var(--sf-depth),#0003 var(--sf-depth));mask:linear-gradient(90deg,var(--sf-ink) 22%,transparent 22% 28%,var(--sf-ink) 28% 50%,transparent 50% 56%,var(--sf-ink) 56% 78%,transparent 78% 84%,var(--sf-ink) 84%);border-radius:16px 0 0 16px}
+@media(max-width:1060px){body[data-presentation=sanfrancisco] #sf-brand:before{display:none}}
+@media(max-width:760px){body[data-presentation=sanfrancisco] #grid .sanfrancisco-row:before{display:none}}
+body[data-presentation=sanfrancisco] #sf-brand:after{flex:none}
+@container(max-width:520px){body[data-presentation=sanfrancisco] #sf-brand span{display:none}}
+body[data-presentation=sanfrancisco] #grid .sanfrancisco-row:before{flex-shrink:0}
+body[data-presentation=sanfrancisco] #grid .sanfrancisco-row.presentation-selected:before{opacity:1}
+
+/* Cross Reference · tab positions and matching entries */
+body[data-presentation=prague] .pg-header{position:relative;box-shadow:inset 0 -1px var(--pg-rule)}
+body[data-presentation=prague] .prague-heading small{font-size:12px;color:var(--muted)}
+body[data-presentation=prague] .prague-heading small:after{content:"";display:inline-block;background:linear-gradient(90deg,var(--pg-hue) var(--pg-place,0%),var(--pg-rule) var(--pg-place,0%));height:4px;width:clamp(22px,4vw,48px);vertical-align:middle;margin-left:9px;border-radius:2px}
+body[data-presentation=prague] .pg-header:before{left:10px;right:10px;top:1px;height:4px;border-radius:0 0 8px 8px}
+body[data-presentation=prague] .expanded>.pg-header{background:linear-gradient(90deg,color-mix(in srgb,var(--pg-hue) 12%,var(--pg-tab)),var(--pg-tab))}
+body[data-presentation=prague] .pg-pinned>.pg-header{box-shadow:inset 3px 0 var(--pg-hl)}
+body[data-presentation=prague] .pg-pin[aria-pressed=true]{border-radius:7px;color:var(--pg-ink);background:var(--pg-sel);height:32px;width:32px;flex-shrink:0;margin-right:3px}
+body[data-presentation=prague] .pg-pin[aria-pressed=true] svg{fill:currentColor}
+body[data-presentation=prague] .prague-column .pg-header button.prague-heading{overflow:hidden}
+body[data-presentation=prague] .prague-heading small{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-presentation=prague] #grid .game.pg-twin{box-shadow:inset 3px 0 var(--pg-hl);background:var(--pg-tab)}
+body[data-presentation=prague] #grid .prague-column:not(.expanded) .prague-list .pg-bookmark:not(.pg-twin){background:color-mix(in srgb,var(--pg-hue) 7%,transparent)}
+
+body[data-presentation=prague] #grid .pg-header .prague-heading small{line-height:1.15}
+body[data-presentation=prague] .pg-header .prague-heading small:after{pointer-events:none}
+
+/* Niagaramond · the parchment and editorial pairing in Oxford */
+body[data-presentation=oxford][data-palette=parchment][data-typography=editorial]:not(.input-compact) #main{background-image:linear-gradient(90deg,#59371608,transparent 6%,transparent 49%,#613c1e0d 52%,#51290b2b 53.9%,#fff6 54.15%,#6942210c 55.5%,transparent 61%,transparent 96%,#613c1e0e);background-size:100% calc(100% - 106px);background-repeat:no-repeat;background-position:0 50px}
+body[data-presentation=oxford][data-palette=parchment][data-typography=editorial]:not(.input-compact) #grid{right:49%;mask-image:linear-gradient(transparent,#000 9px,#000 calc(100% - 9px),transparent)}
+body[data-presentation=oxford][data-palette=parchment][data-typography=editorial]:not(.input-compact) #grid .game{border-bottom-color:transparent;padding-left:6px}
+body[data-presentation=oxford][data-palette=parchment][data-typography=editorial]:not(.input-compact) #grid .game:before{font:italic clamp(12px,1.25vw,16px) var(--display-font);min-width:4ch;color:#805425}
+body[data-presentation=oxford][data-palette=parchment][data-typography=editorial]:not(.input-compact) #grid .game-title{font-size:clamp(16px,1.85vw,24px)}
+body[data-presentation=oxford][data-palette=parchment][data-typography=editorial]:not(.input-compact) #grid .game.presentation-selected{background:linear-gradient(90deg,#8b35261c,#8b352606);color:#842d21;border-bottom-color:currentColor}
+body[data-presentation=oxford][data-palette=parchment][data-typography=editorial]:not(.input-compact) #catalogue-preview{left:56%;width:41%;bottom:78px}
+body[data-presentation=oxford][data-palette=parchment][data-typography=editorial]:not(.input-compact) #catalogue-art{outline:3px double #94673e;outline-offset:5px}
+body[data-presentation=oxford][data-palette=parchment][data-typography=editorial]:not(.input-compact) #oxford-index{border-top:3px double #94673e66}
+body[data-presentation=oxford][data-palette=parchment][data-typography=editorial]:not(.input-compact) #oxford-index button[aria-current=true]{background:#862f22;color:#fff8e9;border-radius:0;clip-path:polygon(0 0,100% 0,100% 100%,50% 85%,0 100%)}
+@media(min-width:761px){
+ body[data-presentation=oxford][data-palette=parchment][data-typography=editorial]:not(.input-compact) #presentation-info[data-letter]:not([data-letter=""]):before{border:3px double #862f22;border-radius:2px;color:#862f22;font-family:var(--display-font)}
+}
+@media(max-height:430px){body[data-presentation=oxford][data-palette=parchment][data-typography=editorial]:not(.input-compact) #catalogue-preview{top:118px;bottom:58px}body[data-presentation=oxford][data-palette=parchment][data-typography=editorial]:not(.input-compact) #catalogue-art{outline-offset:2px}}

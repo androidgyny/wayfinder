@@ -17,6 +17,19 @@ const fixture=Array.from({length:60},(_,i)=>({id:'g'+i,title:i===0?'Monument Val
  await page.evaluate(()=>{applyAppearanceValues(builtinAppearancePresets.find(p=>p.name==='Be Kind, Rewind').values);genre='';favoritesOnly=false;query='';update();bendSelect(1);});
  await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(250);
  await page.screenshot({path:'output/bend-first.png'});
+ await page.evaluate(()=>{showDialog('#settings-dialog');selectSettingsSection('appearance')});
+ for(const rows of [1,2]){
+  await page.evaluate(r=>setBendShelves(r,false),rows);
+  await page.waitForTimeout(230);
+  await page.evaluate(()=>updateAppearancePreview());
+  const inset=await page.evaluate(()=>{
+   const frame=$('#appearance-preview .appearance-sample'),img=frame.querySelector('img');
+   const f=frame.getBoundingClientRect(),r=img.getBoundingClientRect();
+   return [r.left-f.left,r.top-f.top,f.right-r.right,f.bottom-r.bottom]
+  });
+  assert.ok(inset.every(n=>n>1),'Bend preview shows all four edges '+inset)
+ }
+ await page.evaluate(()=>hideDialog('#settings-dialog'));
  for(const shelves of [1,2])for(const [w,h] of [[1097,592],[800,600],[960,600],[900,600],[1260,540],[640,360]]){
   await page.evaluate(n=>setBendShelves(n),shelves);await page.setViewportSize({width:w,height:h});await page.waitForTimeout(150);
   assert.ok(await page.locator('.topbar .search').evaluate(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=document.documentElement.clientWidth+1}),'hidden search stays within the viewport');
@@ -44,6 +57,29 @@ const fixture=Array.from({length:60},(_,i)=>({id:'g'+i,title:i===0?'Monument Val
  assert.ok(await page.evaluate(()=>Math.abs($('.topbar').getBoundingClientRect().left)<1&&Math.abs($('#main').getBoundingClientRect().left)<1&&scrollX===0),'switching through Settings leaves the page aligned');
  await page.evaluate(()=>{const spacer=document.createElement('div');spacer.id='audit-overflow';spacer.style.cssText='position:absolute;left:0;top:0;width:200vw;height:1px';document.body.append(spacer);window.scrollTo(180,0);setBendShelves(2);spacer.remove()});await page.waitForTimeout(80);
  assert.equal(await page.evaluate(()=>scrollX),0,'shelf changes clear stale document scroll');
+ await page.evaluate(()=>{setBendLight('day');bendSelect(1);controller('up');controller('activate')});
+ assert.equal(await page.evaluate(()=>topDialog()?.id),'sd-overview');
+ await page.evaluate(()=>{controller('back');controller('down')});
+ assert.equal(await page.evaluate(()=>document.activeElement.dataset.id),'g1');
+ await page.locator('.bend-card').click();
+ await page.locator('#kyoto-index button').filter({hasText:'Recently returned'}).click();
+ assert.equal(await page.evaluate(()=>librarySections().list[librarySections().active].key),'recent');
+ await page.evaluate(()=>{bendSelect(4);persist()});
+ await page.reload();await page.waitForFunction(()=>typeof restoring!=='undefined'&&!restoring);
+ assert.deepEqual(await page.evaluate(()=>[bendLight,desktopRecent,presentationId,$('#bend-sign-name').textContent]),['day',true,'g4','Recently played']);
+ const selection=await page.evaluate(()=>{
+  bendPane='games';bendFocus();
+  const check=()=>document.activeElement.dataset.id===presentationId&&$('#grid .presentation-selected')===document.activeElement&&$('#bend-title').textContent===filtered.find(g=>g.id===presentationId)?.title;
+  controller('genreNext');const first=check();
+  bendSelect(1);const other=presentationId;
+  controller('genrePrev');const recent=check();
+  controller('genreNext');const restored=check()&&presentationId===other;
+  controller('genrePrev');return [first,recent,restored,check()]
+ });
+ assert.deepEqual(selection,[true,true,true,true]);
+ assert.equal(await page.evaluate(()=>presentationId),'g4');
+ await page.locator('#bend-find').click();
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'search');
  assert.deepEqual(errors,[]);console.log('PASS Bend geometry, paging, favorites, search and keyboard');
  }finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

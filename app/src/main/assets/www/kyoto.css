@@ -30,7 +30,6 @@ body[data-presentation=kyoto] #presentation-scrub{left:24px;right:auto;width:15%
 body[data-presentation=kyoto] #presentation-scrub :is(button,output){display:none}
 body[data-presentation=kyoto] #presentation-navigation{left:auto;right:24px;bottom:25px;gap:12px}
 body[data-presentation=kyoto] #presentation-navigation button{width:34px;height:34px;font-size:25px}
-body[data-presentation=kyoto][data-palette=daylight][data-selection-style=outline] .presentation-selected .cover{outline-color:#00bcd4}
 @media(max-width:800px){
  body[data-presentation=kyoto] .topbar{padding:0 16px}
  body[data-presentation=kyoto] #kyoto-dock{gap:10px;padding:6px 14px}
@@ -43,7 +42,6 @@ body[data-presentation=kyoto][data-palette=daylight][data-selection-style=outlin
 }
 @media(max-width:540px){body[data-presentation=kyoto] #presentation-navigation{display:none}body[data-presentation=kyoto] #kyoto-dock{gap:8px}.kyoto-command{font-size:12px;gap:5px}body[data-presentation=kyoto] #presentation-title{font-size:20px}}
 
-body[data-presentation=kyoto][data-palette=daylight][data-selection-style=outline] .presentation-selected .cover{filter:drop-shadow(0 0 5px #00cbe044)}
 body[data-presentation=kyoto] .presentation-actions{display:flex;position:absolute;right:5%;top:12px;margin:0}
 body[data-presentation=kyoto] .presentation-actions :is(#presentation-play,#presentation-edit){display:none}
 body[data-presentation=kyoto] #presentation-favorite{min-width:38px;width:38px;height:38px;padding:4px;font-size:23px;background:transparent;border:0}

@@ -127,7 +127,15 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900"><rec
  assert.equal(await page.locator('#app-dock .drawer-app').count(),8);
  await page.locator('[data-section="tools"]').click();
  assert.equal(await page.locator('#drawer-grid .drawer-app').count(),65,'category has every app');
- assert.equal(await page.locator('#drawer-status').isVisible(),true,'expanded section retains status');
+ assert.equal(await page.locator('.app-section[aria-expanded=true] .section-count').textContent(),'65','expanded section shows its count');
+ const restored=await page.evaluate(()=>{
+  appsController('pageDown');appsController('right');
+  const selected=document.activeElement.dataset.package,scroll=$('#drawer-grid').scrollTop;
+  appsController('search');const input=$('#drawer-search');
+  input.value='zz-no-result';input.dispatchEvent(new Event('input'));nativeBack();
+  return [!!selected&&document.activeElement.dataset.package===selected,$('#drawer-grid').scrollTop===scroll,drawerSection,input.value];
+ });
+ assert.deepEqual(restored,[true,true,'tools',''],'Back from Apps search restores the same app and scroll position');
  await page.evaluate(()=>{window.categoryFocusEvents=[];document.addEventListener('focusin',e=>categoryFocusEvents.push(e.target.id));appsController('down');appsController('pageDown');nativeBack()});
  assert.ok(!(await page.evaluate(()=>categoryFocusEvents)).includes('drawer-search'),'Back must not briefly focus Search and open the keyboard');
  await page.evaluate(()=>{categoryFocusEvents=[];for(let i=0;i<5;i++){document.querySelector('[data-section=tools]').click();nativeBack()}});
@@ -139,7 +147,7 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900"><rec
  await page.evaluate(()=>editDrawerApp('test.app0'));await page.locator('#appearance-section').selectOption('news');await page.locator('#appearance-section-hidden').check();await page.locator('#app-appearance-form').evaluate(f=>f.requestSubmit());
  assert.equal(await page.evaluate(()=>window.appSaved.at(-1).section),'news');assert.equal(await page.evaluate(()=>window.appSaved.at(-1).hideFromSections),true);
  await page.locator('#drawer-search').fill('Utility 0');assert.equal(await page.locator('#drawer-grid .drawer-app').count(),1,'hidden section app remains searchable');
- await page.locator('#drawer-search').fill('');await page.locator('[data-drawer-view="all"]').click();assert.equal(await page.locator('#drawer-grid .drawer-app').count(),48);await page.locator('#drawer-next').click();assert.equal(await page.locator('#drawer-grid .drawer-app').count(),17);
+ await page.locator('#drawer-search').fill('');await page.locator('[data-drawer-view="all"]').click();assert.equal(await page.locator('#drawer-grid .drawer-app').count(),65);assert.equal(await page.locator('#apps-drawer .drawer-pages').count(),0);
  await page.locator('[data-drawer-view="home"]').click();if(process.env.APPS_SCREENSHOT)await page.screenshot({path:process.env.APPS_SCREENSHOT});
  const before=await page.evaluate(()=>[...$('#app-dock').querySelectorAll('.drawer-app')].map(b=>b.dataset.package));
  await page.evaluate(()=>{native.reorderApps=ids=>{window.reordered=JSON.parse(ids);return '{"ok":true}'}});
@@ -148,7 +156,7 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900"><rec
  assert.equal(await page.evaluate(()=>window.reordered[1]),before[0],'dock drag order persists');
  for(const size of [{width:960,height:540},{width:600,height:800}]){await page.setViewportSize(size);assert.ok(await page.evaluate(()=>$('#apps-drawer').scrollWidth<=$('#apps-drawer').clientWidth+1),'no horizontal overflow');}
 
-  await page.evaluate(()=>{drawerCatalog.push({package:'test.game.android',title:'Utility game',isGame:true},{package:'test.game.manual',title:'Utility manual'});drawerPreferences.push({package:'test.game.manual',classification:'game'});games.push({package:'test.game.manual',kind:'app'});drawerView='other';drawerPage=0;renderDrawer()});
+  await page.evaluate(()=>{drawerCatalog.push({package:'test.game.android',title:'Utility game',isGame:true},{package:'test.game.manual',title:'Utility manual'});drawerPreferences.push({package:'test.game.manual',classification:'game'});games.push({package:'test.game.manual',kind:'app'});drawerView='other';renderDrawer()});
  assert.equal(await page.evaluate(()=>drawerFiltered.length),66,'only library members are games');
  await page.locator('#drawer-search').fill('Utility');assert.equal(await page.evaluate(()=>drawerFiltered.length),66,'non-game search keeps filter');
  await page.evaluate(()=>{appsController('genreNext')});assert.equal(await page.evaluate(()=>drawerView),'all');assert.equal(await page.evaluate(()=>drawerFiltered.length),67);
@@ -186,8 +194,10 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900"><rec
  await page.evaluate(()=>{editDrawerApp('test.app1');$('#appearance-choose').click();controller('pageDown')});assert.equal(await page.evaluate(()=>packPickerPage),1);await page.evaluate(()=>controller('search'));assert.equal(await page.evaluate(()=>document.activeElement.id),'pack-picker-search');
  await page.evaluate(()=>{const im=$('#pack-picker-grid img');im.dispatchEvent(new Event('error'))});assert.equal(await page.locator('#pack-picker-grid button').first().isDisabled(),true);
  await page.evaluate(()=>{while(topDialog())hideDialog('#'+topDialog().id);openApps();drawerView='other';renderDrawer();window.launched=null;});
- const editTarget=await page.locator('#drawer-grid .drawer-edit').first().boundingBox(),launchTarget=await page.locator('#drawer-grid .drawer-app').first().boundingBox();assert.ok(editTarget.width>=48&&editTarget.height>=48);assert.ok(editTarget.y+editTarget.height<=launchTarget.y+1,'edit and launch touch areas do not overlap');
- await page.mouse.click(editTarget.x+2,editTarget.y+2);assert.equal(await page.evaluate(()=>$('#app-appearance').open),true);assert.equal(await page.evaluate(()=>window.launched),null);
+ assert.equal(await page.locator('#drawer-grid .drawer-edit').count(),0);
+ await page.evaluate(()=>{controllerFocus($('#drawer-grid .drawer-app'));controller('edit')});
+ assert.equal(await page.evaluate(()=>$('#app-appearance').open),true,'X edits the focused app');
+ assert.equal(await page.evaluate(()=>window.launched),null);
  await page.evaluate(()=>hideDialog('#app-appearance'));const target=await page.locator('#drawer-grid .drawer-app').first().boundingBox();await page.mouse.move(target.x+30,target.y+30);await page.mouse.down();await page.waitForTimeout(650);await page.mouse.up();assert.equal(await page.evaluate(()=>$('#app-appearance').open),true,'hold opens editor');assert.equal(await page.evaluate(()=>window.launched),null,'hold never launches');
  await page.evaluate(()=>{hideDialog('#app-appearance');const b=$('#drawer-grid .drawer-app');b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:101,clientX:50,clientY:50,button:0,isPrimary:true}));b.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,pointerId:101,clientX:50,clientY:80}));});await page.waitForTimeout(650);assert.equal(await page.evaluate(()=>$('#app-appearance').open),false,'movement cancels hold');
  await page.evaluate(()=>{openApps();const b=$('#app-dock .drawer-app');b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:202,button:0,isPrimary:true}));document.body.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:202}));});
@@ -205,6 +215,6 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900"><rec
  await page.evaluate(()=>{drawerView='other';renderDrawer()});assert.deepEqual(await page.evaluate(()=>drawerFiltered.map(a=>a.package)),['test.tool']);
  await page.evaluate(()=>{drawerView='all';$('#drawer-search').value='MC4';renderDrawer()});assert.deepEqual(await page.evaluate(()=>drawerFiltered.map(a=>a.package)),['test.mc4']);
  await page.evaluate(()=>{$('#drawer-search').value='Modern Combat 4';games[1].title='Renamed game';renderDrawer()});assert.equal(await page.evaluate(()=>drawerFiltered.length),0,'aliases refresh after library edits');
- assert.deepEqual(errors,[]);console.log('PASS: categories, full contents, controller Back/dock navigation, launch, saved assignments, hidden app search and All apps pagination');
+ assert.deepEqual(errors,[]);console.log('PASS: categories, full contents, controller Back/dock navigation, launch, saved assignments, hidden app search and continuous app grid');
  }finally{await browser.close();await new Promise(r=>server.close(r));}
 })().catch(error=>{console.error(error);process.exitCode=1});

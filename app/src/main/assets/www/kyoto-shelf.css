@@ -1,0 +1,80 @@
+#kyoto-functions,#kyoto-letter{display:none}
+body[data-presentation=kyoto]{
+ --k-head:12vh;--k-title:11vh;--k-nav:15vh;--k-foot:8vh;
+ --k-bottom:calc(var(--k-nav) + var(--k-foot));
+}
+body[data-presentation=kyoto][data-palette=graphite]{--bg:#202327;--kyoto-shadow:rgba(0,0,0,.25);--text:#f6f8fa;--muted:#b3bbc5;--accent:#8bdad2;--line:#50565d;--panel:#30353a}
+body[data-presentation=kyoto][data-palette=daylight]{--bg:#f1f1ee;--kyoto-shadow:rgba(0,0,0,.11);--text:#252c34;--muted:#596872;--line:#cbd4d8;--panel:white;--accent:#007e86}
+body[data-presentation=kyoto]:is([data-palette=graphite],[data-palette=daylight]):not([data-backdrop=custom]){background:var(--bg)}
+body[data-presentation=kyoto] .topbar{position:absolute;inset:0 0 auto;height:var(--k-head);background:none;backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:none;z-index:22}
+body[data-presentation=kyoto] .topbar :is(.brand,.search:focus-within),body[data-presentation=kyoto].search-active .search{pointer-events:auto}
+body[data-presentation=kyoto] .brand{position:relative;font-size:1.45vw;letter-spacing:.06em;gap:.8vw}
+body[data-presentation=kyoto] .mark{width:3.2vw;height:3.2vw;font-size:2.5vw}
+body[data-presentation=kyoto] .app-actions{display:none}
+body[data-presentation=kyoto] #sendai-status:not(:has(time[hidden])){margin-left:auto;display:flex;align-items:center;gap:1vw;font-size:max(12px,1.55vw);font-variant-numeric:tabular-nums}
+body[data-presentation=kyoto] .shell,body[data-presentation=kyoto] #main{height:100dvh;max-height:100dvh}
+body[data-presentation=kyoto][data-palette=graphite]:not([data-backdrop=custom]) #main{background:radial-gradient(ellipse at 50% 35%,rgba(var(--kyoto-tint,100,120,140),.05),transparent 72%)}
+body[data-presentation=kyoto] #category-strip{position:absolute;inset:0 20% auto;width:60%;height:var(--k-head);padding:0;gap:1.5vw;justify-content:center;background:none}
+body[data-presentation=kyoto] #category-strip :is(#category-before,#category-after){flex:none;width:auto;min-width:0;font-size:max(10px,1vw);line-height:1;border:1px solid var(--muted);border-radius:.6em;padding:.35em .6em;height:auto;min-height:0;color:var(--text)}
+body[data-presentation=kyoto] #category-before::before,body[data-presentation=kyoto] #category-after::after{content:none}
+body[data-presentation=kyoto] #category-strip #category-current{flex:0 1 auto;height:min(36px,9vh);min-height:0;min-width:0;max-width:70%;font-size:min(2.1vw,4vh);white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:var(--text)}
+body[data-presentation=kyoto] #category-current small{margin-left:.75em;font-size:.65em;color:var(--muted);font-weight:500}
+body[data-presentation=kyoto]:is(.search-active,.search-focused) #category-strip{visibility:hidden}
+body[data-presentation=kyoto] #main #grid{top:calc(var(--k-head) + var(--k-title));bottom:var(--k-bottom);clip-path:inset(-10px 0)}
+body[data-presentation=kyoto][data-title-placement=below] #main #grid{top:var(--k-head);bottom:calc(var(--k-bottom) + var(--k-title))}
+body[data-presentation=kyoto] #main #grid .game{top:calc(50% - var(--tile)*.75)}
+body[data-presentation=kyoto]:is([data-palette=graphite],[data-palette=daylight])[data-selection-style=outline] #grid .presentation-selected .cover{
+ outline:3px solid var(--accent);outline-offset:3px
+}
+body[data-presentation=kyoto]:is([data-palette=graphite],[data-palette=daylight])[data-cover-glow=false][data-selection-style=outline] #grid .presentation-selected .cover{
+ box-shadow:0 5px 12px var(--kyoto-shadow)
+}
+body[data-presentation=kyoto] #grid .favorite-badge{width:1.6em;height:1.6em;top:5%;right:6%;font-size:1.4vw}
+body[data-presentation=kyoto] #main :is(.card-edit,.presentation-actions,#presentation-navigation,#presentation-scrub){display:none!important}
+body[data-presentation=kyoto] #main #presentation-info{position:absolute;top:var(--k-head);height:var(--k-title);padding:0 4%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+body[data-presentation=kyoto][data-title-placement=below] #main #presentation-info{top:auto;bottom:var(--k-bottom)}
+body[data-presentation=kyoto] #presentation-title{max-width:100%;font-size:min(2.35vw,4.3vh);line-height:1.2;margin:0}
+body[data-presentation=kyoto] #presentation-position{font-size:min(1.45vw,2.55vh);margin:.5vh 0 0;color:var(--muted)}
+body[data-presentation=kyoto] #kyoto-functions{display:flex;position:absolute;bottom:var(--k-foot);height:var(--k-nav);width:100%;justify-content:center;align-items:center;gap:1.4vw}
+#kyoto-functions button{width:7vw;display:grid;justify-items:center;gap:.75vh;font:inherit;font-size:min(1.3vw,2.3vh);padding:0;color:var(--text);background:none}
+#kyoto-functions svg{width:min(5vw,8.6vh);height:min(5vw,8.6vh);background:var(--panel);padding:1.9vh;border-radius:50%;stroke:var(--icon);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;fill:none;box-shadow:0 2px 6px #0002}
+/* The shortcut's round icon owns focus, including in controller control-browse mode. */
+body[data-presentation=kyoto] #main #kyoto-functions button:focus{outline:none!important}
+#kyoto-functions button:is(:focus-visible,:active) svg,
+body[data-input=controller] #kyoto-functions button:focus svg{outline:3px solid var(--accent);outline-offset:2px}
+/* Keep the current game in place while the shortcut has the active ring. */
+body[data-presentation=kyoto][data-selection-style=outline] #main.kyoto-shortcut-focus #grid .presentation-selected .cover{outline:none}
+body[data-presentation=kyoto][data-selection-style=outline] #main.kyoto-shortcut-focus #grid .presentation-selected .cover::before{display:none}
+body[data-presentation=kyoto] #kyoto-dock{left:4%;right:4%;bottom:0;height:var(--k-foot);transform:none;flex-direction:row-reverse;padding:0;gap:1.6vw;background:none;box-shadow:none;border:0;border-top:1px solid var(--line);border-radius:0;font-size:min(1.5vw,2.65vh)}
+#kyoto-dock .kyoto-command{font-size:inherit;gap:.5em;min-height:0;padding:0}
+#kyoto-dock .kyoto-button{font:700 .95em/1 sans-serif;width:1.45em;height:1.45em;background:var(--text);color:var(--bg);box-shadow:none;text-shadow:none}
+#kyoto-count{margin-right:auto;font-variant-numeric:tabular-nums}
+#kyoto-index{width:min(480px,86vw);padding:20px}
+#kyoto-index header{display:flex;align-items:center;justify-content:space-between}
+#kyoto-index div{display:grid;gap:10px;padding:8px}
+body[data-presentation=kyoto] #kyoto-letter:not(:empty){position:absolute;display:flex;align-items:center;z-index:35}
+body[data-presentation=kyoto].input-compact{--k-nav:0vh;--k-foot:0vh;--k-head:16vh}
+body[data-presentation=kyoto].input-compact :is(#kyoto-functions,#kyoto-dock){display:none}
+
+body[data-presentation=kyoto] :is(#sendai-side,#sd-overview){background:var(--panel);color:var(--text);font-family:inherit}
+body[data-presentation=kyoto] :is(#sendai-side-title,#sd-overview-title,#sd-overview header,:is(#sendai-side,#sd-overview) footer,:is(#sendai-side,#sd-overview) button,:is(#sendai-actions,#sd-categories) small){color:var(--text);border-color:var(--line)}
+body[data-presentation=kyoto] :is(#sendai-side,#sd-overview) button:is([aria-pressed=true],[aria-current=true]){color:var(--accent);border-color:var(--accent)}
+body[data-presentation=kyoto] :is(#sendai-side,#sd-overview) button:is(:focus,:hover):enabled{background:var(--accent);color:var(--bg)}
+body[data-presentation=kyoto][data-palette=daylight] :is(#sendai-side,#sd-overview) button:is(:focus,:hover):enabled{color:white}
+body[data-presentation=kyoto] :is(#sendai-actions,#sd-categories) button small{color:inherit}
+
+
+#kyoto-index .kyoto-group{grid-column:1/-1;text-align:left;margin:.45em 0 0;color:var(--muted);font-size:.9em}
+#kyoto-index .kyoto-jump{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25em;min-width:0;min-height:48px;padding:6px 0;font-size:17px;line-height:1.1}
+#kyoto-index .kyoto-jump small{font-size:12px;font-weight:500;opacity:.8;font-variant-numeric:tabular-nums}
+#kyoto-index [data-columns="1"] .kyoto-jump{flex-direction:row;justify-content:space-between;padding:10px 16px}
+#kyoto-index [data-columns="1"] .kyoto-jump small{font-size:15px}
+body[data-presentation=kyoto] #kyoto-letter.wide:not(:empty){font-size:5vh;height:auto;padding:.55em .8em;white-space:nowrap}
+
+@media(max-width:820px){
+ body[data-presentation=kyoto] #sendai-status:not(:has(time[hidden])){flex-direction:column;gap:3px}
+ body[data-presentation=kyoto] #category-strip{width:calc(100% - 2 * max(20%,98px));left:max(20%,98px)}
+}
+@media(max-width:440px){
+ body[data-presentation=kyoto] #category-strip{left:13%;width:calc(87% - 98px)}
+}

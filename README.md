@@ -4,43 +4,48 @@
 
 Wayfinder puts the Android games you already own into a library you can browse with a controller or touchscreen. Open it when you want to play, or set it as your handheld’s home screen. Your categories, favorites, and portrait covers follow you when you switch layouts.
 
-**For landscape Android devices running Android 8.0 or later.** [Download the beta APK](https://github.com/androidgyny/wayfinder/releases/tag/v0.9.257-beta.25) · [Browse the screenshot gallery](docs/GALLERY.md)
+**For landscape Android devices running Android 8.0 or later.** [Download the beta APK](https://github.com/androidgyny/wayfinder/releases/tag/v0.9.258-beta.26) · [Browse the screenshot gallery](docs/GALLERY.md)
 
-![The Hyperstack starting preset shows category tabs above a portrait cover and a two-column game index.](docs/screenshots/beta25/hyperstack.webp)
+![Hades selected on a glowing purple background beneath a strip of portrait covers.](docs/screenshots/beta26/tokyo.webp)
 
-*On first launch, Hyperstack opens with an empty card catalogue. Here it is with games added.*
+*Duality on Tokyo brings the selected game forward while keeping its neighbors in view.*
 
 ## Add your first game
 
 1. Download the APK on your Android device and open it. If Android prompts you, allow installation from the app you used to open the download.
-2. Open Wayfinder and choose **Add game**. Pick an installed game, keep or edit its title, and choose a category. Something as simple as *Puzzle games* is enough to get started.
-3. Choose a cover. You can use an image from your device, look up artwork through Google Play, or search Google Images or SteamGridDB. Portrait images fit the library’s 2:3 frames.
+2. Open Wayfinder and choose **Add game**. Fresh installs open in **Mixtape** with this button selected. Press **A** or tap it. Pick an installed game, keep or edit its title, and choose a category. Something as simple as *Puzzle games* is enough to get started.
+3. Keep the installed app icon or choose a cover. You can use an image from your device, look up artwork through Google Play, or search Google Images or SteamGridDB. Portrait images fit the library’s 2:3 frames.
 4. Save the entry, select its cover or title, and press **A** to play. Press **X** to edit it later. Click the **right stick** to reach screen controls such as **Add game** and **Settings**.
 
 Wayfinder also accepts shortcuts from apps that offer **Add to home screen**. To use Wayfinder whenever you press Home, open **Settings → System & help → Set as default launcher**.
 
 ## Choose how you browse
 
-Open **Settings → Appearance** and preview a preset. A **layout** determines how you move through the library. A **preset** pairs a layout with choices such as type, color, artwork size, and backdrop. All 33 layouts use the collection you’ve already organized.
+Open **Settings → Appearance** and preview a preset. A **layout** determines how you move through the library. A **preset** pairs a layout with choices such as type, color, artwork size, and backdrop. All 38 layouts use the collection you’ve already organized.
 
 | If you want to… | Try |
 | --- | --- |
-| Scan titles across categories | **Cross Reference** on Prague places categories in adjacent columns so you can move between their lists. |
+| Compare categories | **Cross Reference** on Prague remembers your place in each column. |
+| Start from recent games | **Indigo** on Monterey puts up to four covers on a cube. Swipe or press LB or RB to turn it. |
+| Make a wall of shortcuts | **Channel Surf** on Osaka gives each category a channel. Press X or long-press a channel to change its icon or pin covers. |
+| Browse a simple text list | **Minuet** on Ulm remembers your position. Covers are on by default. With artwork off, press Right to peek at a cover and B to dismiss it. A fresh press wraps at the end of a list, while a held direction stops there. |
 | Return to a favorite | **Mixtape** on Tacoma gives favorites and recently played games their own shelves. |
 | Browse by box art | **Smitchish** on Kyoto lines the covers up on a bright shelf. Move left or right to pick one. |
-| Choose a genre first | **Dawn** on Taipei opens an illustrated category into a portrait-cover grid adapted from Daijishō. |
+| Browse one game at a time | **Duality** on Tokyo expands one portrait from the rail. Press Down twice for Discover, or choose Horizon in Appearance for a smaller selection. |
+| Choose a genre first | **Dawn** on Taipei remembers where each illustrated category opens. Swipe across the artwork, open the grid, or choose **Surprise me** to reveal a game before deciding. |
+| Browse a collection three ways | **Cognate** on Hong Kong keeps the same selection across List, Image and Grid. Tap View or hold X and choose **Change view**. |
 | Find something unexpected | **Full House** on Copenhagen deals twelve covers onto a card table. Keep the games that catch your eye and shuffle the rest. |
 
-![Copenhagen displays twelve game covers in two rows on a green card table.](docs/screenshots/beta23/10-copenhagen.png)
+![Copenhagen displays twelve game covers in two rows on a green card table.](docs/screenshots/beta26/copenhagen.webp)
 
 *Full House on Copenhagen. You can keep a promising game on the table while you look for another.*
 
 ## As your collection grows
 
-- **Find a game.** Search by title, jump between categories, sort by last played, or mark favorites for a shorter list.
+- **Find a game.** Press **Y** and type part of a title. If more games match outside your category, tap **All games** or press **Up** then **A** from the search field. [See a search example](docs/GALLERY.md#search-and-apps).
 - **Tidy up in batches.** Rename, merge, or reorder categories and move several games together. Library info shows counts and entries that need attention.
 - **Keep everyday apps handy.** Click the left stick to open Apps. Give apps their own sections, pin up to eight to the dock, and use an installed icon pack or your own images.
-- **Personalize your handheld.** Preview a preset before keeping it, save your own combinations, or choose background audio and startup media in **Settings → Sound & startup**.
+- **Personalize your handheld.** Preview a preset before keeping it, save your own combinations, or try **Leaflight** as background music in **Settings → Sound & startup**.
 
 ### Optional AI assistance
 
@@ -61,6 +66,9 @@ These are the default controls. Navigation adapts to the active layout or menu.
 | Y | Search |
 | LB / RB | Previous / next category |
 | LT / RT | Page up / page down |
+| Hold LB or RB | Choose a category |
+| Hold LT or RT | Jump between letters, date groups, or favorite sections in the displayed order |
+| Hold X | View cover, category, last played and actions. Use Left or Right to switch between Game and Category, and LT / RT to browse games. |
 | Left stick click | Open the app drawer |
 | Right stick click | Enter or leave screen-control navigation |
 | Select / Back button | Toggle favorite |
@@ -68,7 +76,7 @@ These are the default controls. Navigation adapts to the active layout or menu.
 
 ## Your library and backups
 
-Your library and saved artwork stay on your device. You can browse them offline; finding new artwork online requires an internet connection.
+Your library and saved artwork stay on your device. You can browse them offline. Finding new artwork online requires an internet connection.
 
 Use **Settings → Library → Back up** to export your titles, categories, category order, custom covers, and app drawer preferences. **Restore** replaces the current library with the contents of a backup. A library backup does not include installed games or their save files.
 
@@ -118,11 +126,13 @@ Luis Zuno (ansimuz) created the pixel art adapted for Wayfinder’s animated bac
 
 | What you hear | Creator and source |
 | --- | --- |
-| Interface feedback | Kenney’s [Interface Sounds](https://kenney.nl/assets/interface-sounds) and Wayfinder’s original Soft Terminal sounds. |
+| Interface feedback | Kenney’s [Interface Sounds](https://kenney.nl/assets/interface-sounds) and Wayfinder’s original Soft Terminal sounds. The [sound generators](audio-source/) reproduce the launch cue and the Dial, Felt, Glide, Harbor, Pebble, Pop, Press, Prism, Pulse and Signal sound schemes. |
 | *Another August* | The Cynic Project (Alex Smith). [Track](https://opengameart.org/node/73989) · [Artist](https://cynicmusic.com/) |
 | *Chiptune: Exploration* | Luis Zuno (ansimuz). The looping track is bundled unchanged. [Track](https://opengameart.org/content/chiptune-exploration) · [Artist](https://ansimuz.itch.io/) |
 
 These audio assets are provided under CC0. Attribution details accompany the project assets.
+
+Wayfinder also includes *Leaflight*, an original 2:48 loop created with OpenAI Sound and mixed for the library. Select it under **Sound and startup → Soundtrack**.
 
 </details>
 

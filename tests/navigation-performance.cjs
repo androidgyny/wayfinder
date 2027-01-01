@@ -29,7 +29,8 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900"><rec
  assert.equal(await page.locator('#grid .presentation-selected').count(),1);
  assert.equal(await page.locator('#grid .game[tabindex="0"]').count(),1);
  assert.ok(measurements.rowMutations<20,'navigation touches only selected rows');
- await page.evaluate(()=>{cambridgeRows.get(filtered[4].id).focus();});
+ await page.evaluate(()=>{$('#grid').scrollTop=0;});
+ await page.locator('#grid .cambridge-row[aria-posinset="5"]').focus();
  assert.equal(await page.evaluate(()=>presentationId),await page.evaluate(()=>filtered[4].id),'focus selects correct row');
  for(const action of ['down','pageDown','pageUp','up']){
   await page.evaluate(action=>controller(action),action);

@@ -8,6 +8,8 @@ const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'../app/src/main/assets/www');
 const fixture={id:'audit',title:'Audit & Cover',genre:'Puzzles',kind:'app',package:'test.audit',image:'audit-image.svg',favorite:true,lastPlayed:123};
 const svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900"><rect width="600" height="900" fill="#357a62"/></svg>';
+// Let queued layout and resize work paint before timing the interaction.
+async function waitForLayoutPaint(page){await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));}
 (async()=>{
  const server=http.createServer((req,res)=>{const pathname=new URL(req.url,'http://localhost').pathname;
  if(pathname.includes('audit-image')||pathname.startsWith('/icon/')||pathname.startsWith('/art-icon/')){res.setHeader('Content-Type','image/svg+xml');res.end(svg);return;}
@@ -25,13 +27,28 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900"><rec
  await page.waitForTimeout(250);
  await page.evaluate(()=>{games=Array.from({length:20},(_,i)=>({...games[0],id:String(i),title:'Beautiful game '+i}));rebuildGenres();applyAppearanceValues(builtinAppearancePresets.find(p=>p.name==='Smitchish').values);});
  for(const viewport of [{width:1097,height:592},{width:1280,height:720},{width:640,height:360}]){
-  await page.setViewportSize(viewport);await page.waitForTimeout(200);
+  await page.setViewportSize(viewport);await waitForLayoutPaint(page);await page.waitForTimeout(200);
   const bounds=await page.evaluate(()=>{const r=s=>{const b=$(s).getBoundingClientRect();return {top:b.top,bottom:b.bottom,left:b.left,right:b.right}};return {dock:r('#kyoto-dock'),cover:r('#grid .presentation-selected .cover'),title:r('#presentation-info'),height:innerHeight};});
   assert.ok(bounds.cover.bottom<=bounds.title.top+1,JSON.stringify(bounds));
   assert.ok(bounds.title.bottom<=bounds.dock.top+1,JSON.stringify(bounds));
   assert.ok(bounds.dock.bottom<=bounds.height,JSON.stringify(bounds));
+  await page.evaluate(()=>{controllerFocus($('#grid .presentation-selected'));controller('down')});
+  const shortcuts=page.locator('#kyoto-functions button');
+  assert.equal(await shortcuts.count(),7);
+  const coverOutline=()=>page.locator('#grid .presentation-selected .cover').evaluate(e=>getComputedStyle(e).outlineStyle);
+  assert.equal(await coverOutline(),'none');
+  for(let i=0;i<7;i++){
+   const focus=await shortcuts.nth(i).evaluate(button=>{
+    const svg=getComputedStyle(button.querySelector('svg'));
+    return [button===document.activeElement,getComputedStyle(button).outlineStyle,svg.outlineStyle,svg.borderRadius];
+   });
+   assert.deepEqual(focus,[true,'none','solid','50%'],'only the round shortcut should be outlined');
+   if(i<6)await page.evaluate(()=>controller('right'));
+  }
+  await page.evaluate(()=>controller('up'));
+  assert.equal(await coverOutline(),'solid');
  }
- await page.setViewportSize({width:1097,height:592});await page.waitForTimeout(200);
+ await page.setViewportSize({width:1097,height:592});await waitForLayoutPaint(page);await page.waitForTimeout(200);
  // Measure screen positions after transitions settle, including a reversal at the far end.
  const position=async(index,action)=>{
   await page.evaluate(({index,action})=>{
@@ -55,7 +72,10 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900"><rec
   await page.evaluate(mode=>setPresentation(mode),mode);
   const measure=async legacy=>page.evaluate(async({interval,legacy,direction,mode})=>{
    const override=document.createElement('style');
-   if(legacy)override.textContent=`body[data-presentation=${mode}] #grid .game{transition:transform ${mode==='venice'?160:100}ms ease-out,opacity 100ms ease-out}`;
+   // The featured iTomes rule uses !important. Compare against its actual
+   // previous repeat timing rather than applying the same rule to both runs.
+   if(legacy&&mode==='cupertino')override.textContent=`body[data-presentation=cupertino]:not(.input-compact) #grid:not(.fluid-motion) .game{transition:transform ${interval===65?50:85}ms cubic-bezier(.22,.62,.32,1)!important}`;
+   else if(legacy)override.textContent=`body[data-presentation=${mode}] #grid .game{transition:transform ${mode==='venice'?160:100}ms ease-out,opacity 100ms ease-out}`;
    document.head.append(override);
    if(mode==='kyoto'){
     presentationId=filtered[direction==='right'?0:filtered.length-1].id;renderPresentation();
@@ -88,13 +108,16 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900"><rec
  }
  for(const mode of ['kyoto','cupertino','venice']){
   await page.evaluate(mode=>{setPresentation(mode);presentationId=filtered[5].id;renderPresentation();},mode);
-  await page.waitForTimeout(200);
+  await waitForLayoutPaint(page);await page.waitForTimeout(200);
   const box=await page.locator('#grid .presentation-selected').boundingBox();
   await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
   await page.mouse.down();await page.mouse.move(box.x+box.width/2-60,box.y+box.height/2,{steps:4});
   assert.equal(await page.locator('#grid').evaluate(e=>e.classList.contains('fluid-motion')),true,mode+' drag remains fluid');
   assert.equal(await page.locator('#grid .game').first().evaluate(e=>getComputedStyle(e).transitionDuration),'0s',mode+' drag bypasses transitions');
-  await page.waitForTimeout(130);await page.mouse.up();await page.waitForTimeout(250);
+  // A native image drag can cancel the gesture and start settling while held.
+  await page.waitForTimeout(180);
+  assert.ok(await page.evaluate(()=>!!carouselMotion&&$('#grid').classList.contains('fluid-motion')),mode+' keeps drag until release');
+  await page.mouse.up();await page.waitForTimeout(250);
   assert.equal(await page.evaluate(()=>carouselMotion),null,mode+' drag settles');
   await page.emulateMedia({reducedMotion:'reduce'});
   assert.equal(await page.locator('#grid .presentation-selected').evaluate(e=>getComputedStyle(e).transitionDuration),'0s',mode+' reduced motion');
@@ -102,10 +125,11 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900"><rec
  }
  await page.evaluate(()=>setPresentation('kyoto'));
  await page.locator('#kyoto-dock button').filter({hasText:'Search'}).click();assert.equal(await page.evaluate(()=>document.activeElement.id),'search');assert.equal(await page.locator('.topbar .search').evaluate(e=>getComputedStyle(e).opacity),'1');
- await page.locator('#search').fill('does not exist');await page.waitForTimeout(200);assert.equal(await page.locator('#kyoto-dock [data-game-action=play]').isDisabled(),true);
- await page.locator('#search').fill('');await page.waitForTimeout(200);await page.locator('#kyoto-dock [data-game-action=edit]').click();assert.equal(await page.evaluate(()=>topDialog().id),'editor');await page.evaluate(()=>hideDialog('#editor'));
+ await page.locator('#search').fill('does not exist');await waitForLayoutPaint(page);await page.waitForTimeout(200);assert.equal(await page.locator('#kyoto-dock [data-game-action=play]').isDisabled(),true);
+ await page.locator('#search').fill('');await waitForLayoutPaint(page);await page.waitForTimeout(200);await page.locator('#kyoto-dock [data-game-action=edit]').click();assert.equal(await page.evaluate(()=>topDialog().id),'editor');await page.evaluate(()=>hideDialog('#editor'));
  await page.evaluate(()=>{controllerFocus($('#grid .presentation-selected'));controller('right');});assert.ok(await page.evaluate(()=>!!presentationId));
- assert.equal(await page.locator('#presentation-favorite').isVisible(),true);
+ assert.equal(await page.locator('#presentation-favorite').isVisible(),false);
+ assert.equal(await page.locator('#grid .presentation-selected .favorite-badge').isVisible(),true);
  for(const style of ['above','below']){await page.evaluate(style=>{kyotoTitlePlacement=style;setPalette('midnight');refreshLayoutControls();sizePresentation();},style);await page.waitForTimeout(100);const overlap=await page.evaluate(()=>$('#grid .presentation-selected .cover').getBoundingClientRect().bottom>$('#kyoto-dock').getBoundingClientRect().top);assert.equal(overlap,false);}
  await page.evaluate(()=>{setPalette('daylight');});
  await page.screenshot({path:'output/kyoto-daylight-check.png'});

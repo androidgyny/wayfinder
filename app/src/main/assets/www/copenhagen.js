@@ -1,55 +1,288 @@
-// A finite, category-balanced display table. Kept picks survive a new deal.
+// Copenhagen keeps a twelve-slot hand. Search and Review borrow the surface,
+// while the saved table and its undo stack remain independent of both views.
 let copenhagenIds=[],copenhagenKept=[],copenhagenFilter=null;
-function copenhagenPick(excluded,chosen){
- const pool=filtered.filter(g=>!excluded.has(g.id));if(!pool.length)return null;
- const counts=new Map();for(const id of chosen){const g=filtered.find(g=>g.id===id);if(g)counts.set(g.genre,(counts.get(g.genre)||0)+1)}
- const buckets=new Map();for(const g of pool){if(!buckets.has(g.genre))buckets.set(g.genre,[]);buckets.get(g.genre).push(g)}
- const min=Math.min(...[...buckets.keys()].map(k=>counts.get(k)||0)),categories=[...buckets.keys()].filter(k=>(counts.get(k)||0)===min),bucket=buckets.get(categories[Math.floor(Math.random()*categories.length)]);
- return bucket[Math.floor(Math.random()*bucket.length)].id;
+let cph={history:[],recent:[],home:null,moving:null,column:null,cursor:0};
+function copenhagenSnapshot(){
+ return {ids:copenhagenIds.slice(),kept:copenhagenKept.slice(),id:presentationId,cursor:cph.cursor};
+}
+function copenhagenRestore(hand){
+ copenhagenIds=hand.ids.slice();copenhagenKept=hand.kept.slice();presentationId=hand.id;cph.cursor=hand.cursor;
+}
+function copenhagenCheckpoint(){
+ cph.history.push(copenhagenSnapshot());
+ if(cph.history.length>12)cph.history.shift();
+}
+function copenhagenReviewing(){return cph.home?.mode==='review'}
+function copenhagenTemporary(mode){
+ cph.home={...copenhagenSnapshot(),mode,history:cph.history,filter:copenhagenFilter};
+ cph.history=[];cph.moving=null;cph.column=null;
+}
+function copenhagenReturn(){
+ const home=cph.home;if(!home)return;
+ const id=presentationId;copenhagenRestore(home);
+ if(home.mode==='review'&&home.ids.includes(id))presentationId=id;
+ cph.history=home.history;copenhagenFilter=home.filter;cph.home=null;cph.moving=null;cph.column=null;
+}
+function copenhagenReview(){
+ if(copenhagenReviewing())copenhagenReturn();
+ else{
+  if(query||!copenhagenIds.some(id=>copenhagenKept.includes(id)))return;
+  copenhagenTemporary('review');copenhagenIds=copenhagenIds.filter(id=>copenhagenKept.includes(id));
+ }
+ copenhagenCommit('select');
+}
+function copenhagenBack(){
+ if(cph.moving){presentationId=cph.moving;cph.moving=null;copenhagenCommit(null);return true}
+ if(copenhagenReviewing()){copenhagenReview();return true}
+ return false;
+}
+// Prefer an unrepresented genre for the first ten, then allow a second
+// unseen game from a represented genre before repeating a recent title.
+function copenhagenDraw(previous,chosen,count){
+ const excluded=new Set([...previous,...chosen]),seen=new Set(cph.recent),counts=new Map(),buckets=new Map();
+ const included=new Set(chosen);
+ for(const g of filtered){
+  if(included.has(g.id))counts.set(g.genre,(counts.get(g.genre)||0)+1);
+  if(excluded.has(g.id))continue;
+  if(!buckets.has(g.genre))buckets.set(g.genre,[[],[]]);
+  buckets.get(g.genre)[+seen.has(g.id)].push(g.id);
+ }
+ const result=[],pick=n=>Math.floor(Math.random()*n);
+ while(result.length<count){
+  let best=Infinity,options=[];
+  for(const [genre,[fresh,old]] of buckets){
+   const row=fresh.length?fresh:old;if(!row.length)continue;
+   const score=(counts.get(genre)||0)*2+(fresh.length?0:counts.size<10?1:3);
+   if(score<best){best=score;options=[]}
+   if(score===best)options.push([genre,row]);
+  }
+  if(!options.length)break;
+  const [genre,row]=options[pick(options.length)];
+  counts.set(genre,(counts.get(genre)||0)+1);result.push(row.splice(pick(row.length),1)[0]);
+ }
+ for(let i=result.length-1;i>0;i--){const j=pick(i+1);[result[i],result[j]]=[result[j],result[i]]}
+ return result;
+}
+function copenhagenRemember(){
+ if(cph.home||window.appearanceAudition)return;
+ const current=new Set(copenhagenIds);
+ cph.recent=cph.recent.filter(id=>!current.has(id)).concat(copenhagenIds).slice(-Math.max(12,games.length-1));
 }
 function copenhagenFill(){
- const valid=new Set(filtered.map(g=>g.id));copenhagenIds=[...new Set(copenhagenIds)].filter(id=>valid.has(id)).slice(0,12);
- while(copenhagenIds.length<Math.min(12,filtered.length)){const id=copenhagenPick(new Set(copenhagenIds),copenhagenIds);if(!id)break;copenhagenIds.push(id)}
+ const signature=JSON.stringify([query,genre,favoritesOnly]);
+ if(cph.home&&(cph.home.mode==='search'&&!query||copenhagenReviewing()&&(query||signature!==copenhagenFilter)))copenhagenReturn();
+ if(query&&!cph.home)copenhagenTemporary('search');
+ if(signature!==copenhagenFilter){
+  cph.history=[];cph.moving=null;cph.column=null;cph.cursor=0;
+  copenhagenIds=query?filtered.slice(0,12).map(g=>g.id):[...copenhagenKept];
+  copenhagenFilter=signature;
+ }
+ const valid=new Set(filtered.map(g=>g.id));
+ copenhagenKept=copenhagenKept.filter(id=>valid.has(id)||games.some(g=>g.id===id));
+ copenhagenIds=[...new Set(copenhagenIds)].filter(id=>valid.has(id)).slice(0,12);
+ if(copenhagenReviewing()&&!copenhagenIds.length){copenhagenReturn();return copenhagenFill()}
+ if(!copenhagenReviewing()&&copenhagenIds.length<Math.min(12,filtered.length)){
+  copenhagenIds.push(...copenhagenDraw([],copenhagenIds,Math.min(12,filtered.length)-copenhagenIds.length));
+  copenhagenRemember();
+ }
+ if(!copenhagenIds.includes(presentationId))presentationId=copenhagenIds[0]||null;
+ if(!copenhagenIds.includes(cph.moving))cph.moving=null;
+}
+function copenhagenColumns(n){
+ return innerHeight>innerWidth?Math.min(n,n<=4?2:3):n<=6?n:Math.ceil(n/2);
+}
+function copenhagenLayout(){
+ if(presentation!=='copenhagen')return;
+ const n=copenhagenIds.length||1,cols=copenhagenColumns(n),rows=Math.ceil(n/cols);
+ const main=$('#main');
+ main.style.setProperty('--hand-width',(93/(cols+.155*(cols-1)))+'vw');
+ main.style.setProperty('--hand-height',String(rows*1.5+.215*(rows-1)+.36));
+ main.style.setProperty('--hand-span',String(cols+.155*(cols-1)));
 }
 function renderCopenhagen(){
- finishCopenhagenDrag(true);
- const signature=JSON.stringify([query,genre,favoritesOnly]);if(copenhagenFilter!==signature){copenhagenIds=[...new Set([...copenhagenIds.filter(id=>copenhagenKept.includes(id)),...copenhagenKept])];copenhagenFilter=signature;}
- copenhagenKept=copenhagenKept.filter(id=>games.some(g=>g.id===id));copenhagenFill();
- if(!copenhagenIds.includes(presentationId))presentationId=copenhagenIds[0]||null;
+ finishCopenhagenDeal();finishCopenhagenDrag(true);copenhagenFill();copenhagenLayout();
  const grid=$('#grid'),existing=new Map([...grid.querySelectorAll('.game')].map(b=>[b.dataset.id,b]));
- let slot=0;for(const id of copenhagenIds){const g=filtered.find(g=>g.id===id),b=existing.get(id)||card(g);syncGameCard(b,g);b.classList.toggle('presentation-selected',id===presentationId);if(id!==presentationId)b.classList.remove('controller-selected');b.tabIndex=id===presentationId?0:-1;
-  let hash=0;for(const c of String(id))hash=Math.imul(hash,31)+c.charCodeAt(0)|0;b.style.setProperty('--card-tilt',((hash>>>0)%21/10-1)+'deg');
-  let kept=b.querySelector('.copenhagen-kept');if(copenhagenKept.includes(id)){if(!kept){kept=el('span','copenhagen-kept','Kept');b.append(kept)}}else kept?.remove();if(grid.children[slot]!==b)grid.insertBefore(b,grid.children[slot]||null);slot++;existing.delete(id);
+ const review=copenhagenReviewing(),moving=!!cph.moving;
+ let slot=0,selectedGame,held=0;
+ for(const id of copenhagenIds){
+  const g=filtered.find(g=>g.id===id),b=existing.get(id)||card(g),selected=id===presentationId,kept=copenhagenKept.includes(id);
+  if(selected)selectedGame=g;
+  if(kept)held++;
+  syncGameCard(b,g);b.classList.toggle('presentation-selected',selected);
+  b.classList.toggle('copenhagen-origin',id===cph.moving);
+  if(!selected)b.classList.remove('controller-selected');b.tabIndex=selected?0:-1;
+  let hash=0;for(const c of String(id))hash=Math.imul(hash,31)+c.charCodeAt(0)|0;
+  b.style.setProperty('--card-tilt',((hash>>>0)%21/10-1)+'deg');
+  let mark=b.querySelector('.copenhagen-kept');
+  if(kept&&!review&&!query){
+   if(!mark){mark=el('span','copenhagen-kept','✓');mark.setAttribute('aria-hidden','true');b.append(mark)}
+   b.setAttribute('aria-label',b.getAttribute('aria-label')+' · Kept');
+  }else mark?.remove();
+  if(grid.children[slot]!==b)grid.insertBefore(b,grid.children[slot]||null);
+  slot++;existing.delete(id);
  }
  for(const b of existing.values())b.remove();
- $('#empty').hidden=!!copenhagenIds.length;$('#load').hidden=true;
- const g=filtered.find(g=>g.id===presentationId);$('#copenhagen-title').textContent=g?.title||'No matching games';$('#copenhagen-category').textContent=g?.genre||'Try another search';
- $('#copenhagen-count').textContent=copenhagenIds.length+' picks from your collection';
- const kept=copenhagenKept.includes(presentationId);$('#copenhagen-keep').textContent=kept?'LB · Release pick':'LB · Keep here';$('#copenhagen-keep').setAttribute('aria-pressed',String(kept));$('#copenhagen-keep').disabled=!g;
- $('#copenhagen-replace').disabled=!g||kept||filtered.length<=copenhagenIds.length;
- $('#copenhagen-shuffle').disabled=!copenhagenIds.length||copenhagenIds.every(id=>copenhagenKept.includes(id));queueCoverGlow();
+ const count=copenhagenIds.length,free=count-held,changes=Math.min(query?count:free,filtered.length-count);
+ $('#empty').hidden=!!count;$('#load').hidden=true;
+ const g=selectedGame,kept=copenhagenKept.includes(presentationId);
+ $('#copenhagen-title').textContent=g?.title||'No matching games';
+ $('#copenhagen-category').textContent=moving?'Choose a destination':g?.genre||'Try another search';
+ $('#copenhagen-category').classList.toggle('has-star',!!showFavoriteStatus(g));
+ const source=$('#copenhagen-source'),scope=favoritesOnly?'Favorites':genre||'All games';
+ source.firstChild.textContent=scope;
+ source.lastChild.textContent=filtered.length.toLocaleString()+' ▾';
+ source.title='Deal from '+scope+' · '+gameCountLabel(filtered.length)+' · Hold LB or RB to change';
+ source.setAttribute('aria-label',source.title);
+ const counter=$('#copenhagen-count');
+ counter.textContent=review?'Kept games':query?filtered.length+(filtered.length===1?' match':' matches'):held+' kept'+(held?'  ›':'');
+ counter.disabled=!!query||!held||moving;
+ const temporary=review||!!query||moving;
+ function action(id,key,label,disabled,hidden=false){
+  const btn=$('#copenhagen-'+id);btn.firstChild.textContent=key;btn.lastChild.textContent=label;
+  btn.disabled=disabled;btn.hidden=hidden;
+ }
+ const keep=$('#copenhagen-keep');
+ keep.setAttribute('aria-pressed',String(!temporary&&kept));
+ action('keep',temporary?'B':'LB',moving?'Cancel':temporary?'Return':kept?'Release':'Keep',!temporary&&!g);
+ action('replace','LT','Replace',!g||!changes||(!query&&kept),review||moving||!!query&&!changes);
+ action('undo','RB','Undo',!cph.history.length,review||moving||!!query&&!cph.history.length);
+ const full=!!count&&!free&&!query;
+ action('shuffle',moving?'A':'RT',moving?'Place':review?'Pick one':full?'Review kept':changes===1?'Deal 1':changes?'Shuffle '+changes:'Shuffle',
+  moving?false:review?count<2:!full&&!changes,!!query&&!changes&&!moving);
+ $('#copenhagen-actions').disabled=!g||moving;
+ queueCoverGlow();
 }
-function copenhagenAnimate(ids){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(const b of $('#grid').querySelectorAll('.game'))if(ids.includes(b.dataset.id)){const base=b.classList.contains('presentation-selected')?'translateY(-6px) rotate(0deg)':`rotate(${b.style.getPropertyValue('--card-tilt')||'0deg'})`;b.animate([{opacity:.25,transform:'translateY(5px) '+base},{opacity:1,transform:base}],{duration:150,easing:'ease-out'});}}
-function copenhagenShuffle(){
- if($('#copenhagen-shuffle').disabled)return;const old=copenhagenIds.slice(),next=old.map(id=>copenhagenKept.includes(id)?id:null),chosen=next.filter(Boolean);const excluded=new Set(old);
- for(let i=0;i<next.length;i++)if(!next[i]){let id=copenhagenPick(excluded,chosen);if(!id)id=copenhagenPick(new Set(chosen),chosen);next[i]=id;chosen.push(id);excluded.add(id)}
- copenhagenIds=next.filter(Boolean);const index=Math.max(0,old.indexOf(presentationId));presentationId=copenhagenIds[index]||null;renderCopenhagen();controllerFocus($('#grid .presentation-selected'),true);copenhagenAnimate(copenhagenIds.filter(id=>!copenhagenKept.includes(id)));effect('page');persist();
+function copenhagenCommit(sound='page'){
+ cph.column=null;renderCopenhagen();controllerFocus($('#grid .presentation-selected'),true);
+ if(sound)effect(sound);persist();
 }
-function copenhagenReplace(){
- if($('#copenhagen-replace').disabled)return;const index=copenhagenIds.indexOf(presentationId),id=copenhagenPick(new Set(copenhagenIds),copenhagenIds.filter(x=>x!==presentationId));if(!id)return;
- copenhagenIds[index]=id;presentationId=id;renderCopenhagen();controllerFocus($('#grid .presentation-selected'),true);copenhagenAnimate([id]);effect('page');persist();
+// A single clock keeps the deal in order even if the images decode out of order.
+// A new input finishes the deal immediately, so it never delays navigation.
+const copenhagenFlights=new Map();
+function finishCopenhagenDeal(){
+ for(const [card,animation] of copenhagenFlights){
+  animation.cancel();card.classList.remove('copenhagen-flight');
+ }
+ copenhagenFlights.clear();
 }
-function copenhagenKeep(){if(!presentationId)return;if(copenhagenKept.includes(presentationId))copenhagenKept=copenhagenKept.filter(id=>id!==presentationId);else copenhagenKept.push(presentationId);renderCopenhagen();effect('select');persist();}
+function copenhagenAnimate(ids,mode){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const cards=[...$('#grid').querySelectorAll('.game')].filter(card=>ids.includes(card.dataset.id));
+ if(mode==='undo'){
+  for(const card of cards)card.animate([{opacity:.4,transform:'translateY(-5%)'},{opacity:1}],{duration:180,easing:'ease-out'});
+  return;
+ }
+ // Measure resting slots together before writing any animation styles.
+ const table=$('#grid').getBoundingClientRect();
+ const slots=cards.map(card=>card.getBoundingClientRect());
+ cards.forEach((card,i)=>{
+  const rect=slots[i],x=table.left+table.width*.52-(rect.left+rect.width/2);
+  const y=table.top-rect.height*.54-(rect.top+rect.height/2);
+  const angle=Number.parseFloat(card.style.getPropertyValue('--card-tilt'))||0;
+  const pose=(dx,dy,spin,turn,scale)=>'perspective(900px) translate3d('+dx+'px,'+dy+'px,0) rotate('+spin+'deg) rotateY('+turn+'deg) scale('+scale+')';
+  card.classList.add('copenhagen-flight');
+  const animation=card.animate([
+   {offset:0,transform:pose(x,y,-12,180,.8),zIndex:5},
+   {offset:.3,transform:pose(x*.56,y*.58,-9+angle*4,155,.98),zIndex:5},
+   {offset:.65,transform:pose(x*.14,y*.13,4+angle*2,15,1.045),zIndex:5},
+   {offset:.9,transform:pose(-x*.007,0,angle,0,1.008),zIndex:5},
+   {offset:1,transform:card.classList.contains('presentation-selected')?'translateY(-6px)':'rotate('+angle+'deg)',zIndex:5}
+  ],{duration:mode==='single'?390:450,delay:i*105,fill:'backwards'});
+  copenhagenFlights.set(card,animation);
+  animation.onfinish=animation.oncancel=()=>{
+   if(copenhagenFlights.get(card)!==animation)return;
+   copenhagenFlights.delete(card);card.classList.remove('copenhagen-flight');
+  };
+ });
+}
+function copenhagenDeal(single){
+ if(cph.moving)return copenhagenPlace();
+ if(copenhagenReviewing()){
+  if(single||copenhagenIds.length<2)return;
+  presentationId=copenhagenIds[Math.floor(Math.random()*copenhagenIds.length)];copenhagenCommit('select');
+  copenhagenAnimate([presentationId],'undo');return;
+ }
+ const old=copenhagenIds.slice(),index=old.indexOf(presentationId);
+ if(!old.length||index<0)return;
+ const open=old.map((_,i)=>(i+cph.cursor)%old.length).filter(i=>(!single||i===index)&&(query||!copenhagenKept.includes(old[i])));
+ if(!open.length){if(!single)copenhagenReview();return}
+ const slots=open.slice(0,filtered.length-old.length);if(!slots.length)return;
+ const next=copenhagenDraw(old,old.filter((_,i)=>!slots.includes(i)),slots.length);
+ copenhagenCheckpoint();
+ slots.forEach((i,j)=>copenhagenIds[i]=next[j]);
+ if(!single)cph.cursor=(slots[slots.length-1]+1)%old.length;
+ presentationId=copenhagenIds[index];copenhagenRemember();copenhagenCommit();copenhagenAnimate(next,single?'single':'deal');
+}
+function copenhagenShuffle(){copenhagenDeal(false)}
+function copenhagenReplace(){copenhagenDeal(true)}
+function copenhagenUndo(){
+ const hand=cph.history.pop();if(!hand)return;
+ const changed=hand.ids.filter((id,i)=>copenhagenIds[i]!==id);
+ copenhagenRestore(hand);copenhagenCommit('back');copenhagenAnimate(changed,'undo');
+}
+function copenhagenKeep(){
+ if(!presentationId||cph.home)return;
+ copenhagenCheckpoint();
+ if(copenhagenKept.includes(presentationId))copenhagenKept=copenhagenKept.filter(id=>id!==presentationId);
+ else copenhagenKept.push(presentationId);
+ copenhagenCommit('select');
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('#grid .presentation-selected .copenhagen-kept')?.animate([{transform:'translateY(-25%)',opacity:.3},{transform:'none',opacity:1}],{duration:150,easing:'ease-out'});
+}
+function copenhagenMove(){
+ cph.moving=presentationId;copenhagenCommit('select');
+}
+function copenhagenPlace(){
+ const from=copenhagenIds.indexOf(cph.moving),to=copenhagenIds.indexOf(presentationId);
+ cph.moving=null;
+ if(from!==to&&from>=0&&to>=0){
+  copenhagenCheckpoint();cph.history.at(-1).id=copenhagenIds[from];
+  [copenhagenIds[from],copenhagenIds[to]]=[copenhagenIds[to],copenhagenIds[from]];
+  presentationId=copenhagenIds[to];
+ }
+ copenhagenCommit('select');copenhagenAnimate([copenhagenIds[from],copenhagenIds[to]],'undo');
+}
 function copenhagenController(action){
- if(action==='pageDown'){copenhagenShuffle();return true}if(action==='pageUp'||action==='genreNext'){copenhagenReplace();return true}if(action==='genrePrev'){copenhagenKeep();return true}
- const delta={left:-1,right:1,up:-6,down:6}[action];if(delta===undefined)return false;
- const i=Math.max(0,copenhagenIds.indexOf(presentationId)),j=Math.max(0,Math.min(copenhagenIds.length-1,i+delta));if(copenhagenIds[j]){presentationId=copenhagenIds[j];renderCopenhagen();controllerFocus($('#grid .presentation-selected'));persist()}return true;
+ if(cph.moving&&action==='activate'){copenhagenPlace();return true}
+ if(action==='back'&&copenhagenBack())return true;
+ if(['pageDown','pageUp','genreNext','genrePrev'].includes(action)){
+  if(!cph.moving)({pageDown:copenhagenShuffle,pageUp:copenhagenReplace,genreNext:copenhagenUndo,genrePrev:copenhagenKeep})[action]();
+  return true;
+ }
+ if(!['up','down','left','right'].includes(action))return false;
+ const i=copenhagenIds.indexOf(presentationId),n=copenhagenIds.length;if(i<0)return true;
+ const cols=copenhagenColumns(n),row=Math.floor(i/cols),width=r=>Math.min(cols,n-r*cols);
+ let j;
+ if(action==='up'||action==='down'){
+  const target=row+(action==='up'?-1:1);
+  if(target<0||width(target)<=0)return true;
+  cph.column??=i%cols+(cols-width(row))/2;
+  j=target*cols+Math.max(0,Math.min(width(target)-1,Math.round(cph.column-(cols-width(target))/2)));
+ }else{
+  cph.column=null;j=i+(action==='left'?-1:1);
+  if(j>=n||Math.floor(j/cols)!==row)return true;
+ }
+ presentationId=copenhagenIds[j];renderCopenhagen();controllerFocus($('#grid .presentation-selected'));persist();return true;
 }
 function initCopenhagen(){
- const header=el('div','copenhagen-heading');header.id='copenhagen-heading';const label=el('div');label.append(el('h2','','A little of everything'));const count=el('small');count.id='copenhagen-count';label.append(count);header.append(label);
- const shuffle=el('button','secondary','RT · Shuffle table');shuffle.id='copenhagen-shuffle';shuffle.onclick=copenhagenShuffle;header.append(shuffle);$('#main').prepend(header);
- const footer=el('div','copenhagen-footer');footer.id='copenhagen-footer';const title=el('div');const name=el('div');name.id='copenhagen-title';const category=el('small');category.id='copenhagen-category';title.append(name,category);footer.append(title);
- const keep=el('button','secondary');keep.id='copenhagen-keep';keep.onclick=copenhagenKeep;const replace=el('button','secondary','LT · Replace pick');replace.id='copenhagen-replace';replace.onclick=copenhagenReplace;footer.append(keep,replace);$('#grid').after(footer);initCopenhagenDrag();
+ const count=el('button');count.id='copenhagen-count';count.onclick=copenhagenReview;
+ const source=el('button');source.id='copenhagen-source';source.onclick=sendaiOverview;
+ source.append(el('span'),el('small'));
+ $('.topbar .search').before(source,count);
+ const footer=el('div','copenhagen-footer');footer.id='copenhagen-footer';
+ const meta=el('div'),title=el('div'),category=el('div');
+ title.id='copenhagen-title';category.id='copenhagen-category';meta.append(title,category);footer.append(meta);
+ const more=el('button','','•••');more.id='copenhagen-actions';more.setAttribute('aria-label','Game actions');
+ more.onclick=()=>sendaiOptionsPanel('game');footer.append(more);
+ for(const [id,fn] of Object.entries({keep:()=>cph.moving||cph.home?nativeBack():copenhagenKeep(),replace:copenhagenReplace,undo:copenhagenUndo,shuffle:copenhagenShuffle})){
+  const b=el('button');b.id='copenhagen-'+id;b.append(el('kbd'),el('span'));b.onclick=fn;footer.append(b);
+ }
+ $('#grid').after(footer);initCopenhagenDrag();
+ window.addEventListener('resize',()=>{finishCopenhagenDeal();copenhagenLayout()});
+ $('#grid').addEventListener('click',e=>{
+  if(presentation!=='copenhagen'||!cph.moving)return;
+  const card=e.target.closest('.game');if(!card)return;
+  e.preventDefault();e.stopImmediatePropagation();presentationId=card.dataset.id;copenhagenPlace();
+ },true);
 }
 
 // Drag a cover to another table slot. Only the two dropped slots change order.
@@ -63,6 +296,7 @@ function finishCopenhagenDrag(cancel=false){
  if(!d.active)return;copenhagenIgnoreClickUntil=performance.now()+450;
  if(cancel||!d.target)return;
  const from=copenhagenIds.indexOf(d.id),to=copenhagenIds.indexOf(d.target);if(from<0||to<0)return;
+ if(from!==to)copenhagenCheckpoint();
  [copenhagenIds[from],copenhagenIds[to]]=[copenhagenIds[to],copenhagenIds[from]];
  presentationId=d.id;renderCopenhagen();controllerGameId=d.id;d.card.focus({preventScroll:true});
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)for(const b of grid.querySelectorAll('.game')){
@@ -77,8 +311,9 @@ function initCopenhagenDrag(){
  const grid=$('#grid');
  grid.addEventListener('dragstart',e=>{if(presentation==='copenhagen')e.preventDefault()});
  grid.addEventListener('pointerdown',e=>{
-  if(presentation!=='copenhagen'||e.button>0||e.isPrimary===false||e.target.closest('.card-edit'))return;
+  if(presentation!=='copenhagen'||cph.moving||copenhagenReviewing()||e.button>0||e.isPrimary===false||e.target.closest('.card-edit'))return;
   const card=e.target.closest('.game');if(!card||card.parentElement!==grid)return;
+  finishCopenhagenDeal();
   finishCopenhagenDrag(true);for(const b of grid.querySelectorAll('.game'))for(const animation of b.getAnimations())animation.cancel();
   copenhagenDrag={id:card.dataset.id,card,pointer:e.pointerId,startX:e.clientX,startY:e.clientY,x:e.clientX,y:e.clientY,active:false,target:null};
  });

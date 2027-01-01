@@ -25,6 +25,19 @@ const fixture=Array.from({length:1200},(_,i)=>({id:'g'+i,title:i===0?'Monument V
   if(rows.length)issues.push({layout,height,rows});
   await page.screenshot({path:path.join(output,layout+'-'+height+'.png')});
   if(['sedona','bath','milan','bellevue','paloalto','copenhagen','brussels'].includes(layout)){
+   if(await page.locator('body.ks-active').count()){
+    // The input keeps focus while the keyboard shelf replaces the underlying grid.
+    const focus=await page.evaluate(()=>{
+     controller('down');
+     for(let i=0;i<7;i++)controller('right');
+     const picked=$('#keyboard-shelf .ks-picked'),strip=$('#keyboard-shelf .ks-strip');
+     if(!picked||document.activeElement.getAttribute('aria-activedescendant')!==picked.id)return {visible:false};
+     const a=picked.getBoundingClientRect(),b=strip.getBoundingClientRect();
+     return {visible:a.width>0&&a.height>0&&a.top>=-1&&a.bottom<=innerHeight+1&&a.left>=b.left-1&&a.right<=b.right+1};
+    });
+    if(!focus.visible)issues.push({layout,height,focus});
+    continue;
+   }
    await page.evaluate(()=>{controller('down');for(let i=0;i<7;i++)controller('down')});
    const focus=await page.evaluate(()=>{const a=$('#grid .presentation-selected').getBoundingClientRect(),b=$('#grid').getBoundingClientRect();return {visible:a.top>=b.top-1&&a.bottom<=b.bottom+1,top:a.top,bottom:a.bottom,gridBottom:b.bottom}});
    if(!focus.visible)issues.push({layout,height,focus});

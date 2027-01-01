@@ -52,14 +52,14 @@ function portlandAssign(){
 function chicagoPosterPath(id){
  return 'portland/'+id+'.webp';
 }
-function portlandArt(name){
+function portlandArt(name,examples){
  const art=portlandAssignments.get(name);
  const frame=el('span','portland-art');
  let images;
  if(name===null)images=[chicagoPosterPath('library')];
  else if(portlandScenes.some(s=>s[0]===art))images=[chicagoPosterPath(art)];
- else if(/^user\/[a-zA-Z0-9-]+\.jpg$/.test(art))images=[art];
- else images=[...new Set(games.filter(g=>name===null||g.genre===name).map(g=>g.image).filter(Boolean))].slice(0,3);
+ else if(userArtworkPath(art))images=[art];
+ else{images=examples||[];if(images.length)frame.classList.add('portland-collage')}
  if(!images.length)images=[chicagoPosterPath('library')];
  for(const src of images){const img=el('img');img.alt='';img.decoding='async';img.src=src;frame.append(img);}
  return frame;
@@ -73,9 +73,41 @@ function portlandFilters(){
  if(query&&!portlandShelf){portlandCategory=null;portlandShelf=true;}
  genre=portlandShelf?(portlandCategory||''):'';favoritesOnly=false;
 }
+// Keep one previous batch across a reversal. Never hold the whole catalog.
+let printRun=[],priorPrintRun=[],printPrep=0;
+function clearPrintRun(){cancelAnimationFrame(printPrep);printRun=[];priorPrintRun=[]}
+function preparePrintRun(previous){
+ cancelAnimationFrame(printPrep);
+ if(query||!portlandShelf||!filtered.length){clearPrintRun();return}
+ const names=portlandNames(),n=names.length,at=names.indexOf(portlandCategory);
+ const dir=names[(at+1)%n]===previous?-1:1;
+ printPrep=requestAnimationFrame(()=>{
+  if(presentation!=='portland'||!portlandShelf||query||topDialog()||document.hidden)return;
+  const name=names[(at+dir+n)%n],id=portlandPlaces.get(JSON.stringify(name));
+  const items=orderGames(games.filter(g=>!name||g.genre===name),sort);
+  const {columns,rowHeight}=portlandGridMetrics();
+  const row=Math.max(0,Math.floor(items.findIndex(g=>g.id===id)/columns));
+  // Match portlandSelect's nearest-edge scroll. If the remembered row
+  // lands at the top, it's the row below it that will also be visible.
+  const grid=$('#grid'),height=grid.clientHeight,top=row*rowHeight;
+  const offset=Math.max(0,Math.min(Math.ceil(items.length/columns)*rowHeight-height,
+   top,Math.max(grid.scrollTop,top+rowHeight-height)));
+  const start=Math.floor(offset/rowHeight)*columns;
+  const end=Math.ceil((offset+height)/rowHeight)*columns;
+  const held=new Map([...printRun,...priorPrintRun].map(im=>[im.getAttribute('src'),im]));
+  priorPrintRun=printRun;printRun=[];
+  for(const g of items.slice(start,Math.min(end,start+20))){
+   if(!g.image)continue;
+   if(held.has(g.image)){printRun.push(held.get(g.image));continue}
+   const img=new Image();img.fetchPriority='low';img.decoding='async';img.src=g.image;
+   img.decode?.().catch(()=>{});printRun.push(img)
+  }
+ })
+}
 function portlandOpen(name){
+ const previous=portlandCategory;
  portlandCategory=name;portlandShelf=true;presentationId=portlandPlaces.get(portlandKey())||null;
- update();portlandFocus();persist();
+ update();portlandFocus();preparePrintRun(previous);persist();
 }
 function portlandBack(){
  if(query){query='';$('#search').value='';$('#search').blur();native?.hideKeyboard?.();update();}
@@ -84,11 +116,18 @@ function portlandBack(){
  portlandFocus();persist();return true;
 }
 function portlandFocus(){const target=$('#grid .presentation-selected')||$('#grid .show-all-matches');if(document.body.dataset.input==='controller')controllerFocus(target,true);else target?.focus({preventScroll:true});}
-function portlandSelect(i,focus=false){
+let portlandColumn=null;
+function portlandPosition(index,total){
+ const label=$('#portland-position');
+ setLabelText(label,total?(index+1).toLocaleString()+' / '+total.toLocaleString():'');
+ label.hidden=!total||chicagoOptions.counts==='off';
+}
+function portlandSelect(i,focus=false,vertical=false){
+ if(!vertical)portlandColumn=null;
  if(!filtered.length)return;
  i=Math.max(0,Math.min(i,filtered.length-1));
- const game=filtered[i];
- presentationId=controllerGameId=game.id;portlandPlaces.set(portlandKey(),game.id);
+ const game=filtered[i];portlandPosition(i,filtered.length);
+ presentationId=controllerGameId=game.id;if(!query)portlandPlaces.set(portlandKey(),game.id);
  const grid=$('#grid'),{columns,rowHeight}=portlandGridMetrics();
  if(portlandTrack)portlandTrack.style.height=Math.ceil(filtered.length/columns)*rowHeight+'px';
  const top=Math.floor(i/columns)*rowHeight;
@@ -101,54 +140,83 @@ function portlandGridMetrics(){
  const target=chicagoOptions.covers==='compact'?120:160;
  const columns=Math.max(1,Math.round((width+gap)/(target+gap)));
  const cellWidth=(width+gap)/columns;
- const cardWidth=Math.max(1,Math.floor(Math.min(cellWidth-gap,(grid.clientHeight-60)/1.5)));
- return {columns,cellWidth,cardWidth,rowHeight:Math.ceil(cardWidth*1.5)+56};
+ const cardWidth=Math.max(1,Math.floor(Math.min(cellWidth-gap,(grid.clientHeight-72)/1.5)));
+ return {columns,cellWidth,cardWidth,rowHeight:Math.ceil(cardWidth*1.5)+66};
 }
 function portlandPaint(){
  const grid=$('#grid');if(!portlandTrack||!portlandTrack.isConnected)return;
  const {columns,cellWidth,cardWidth,rowHeight}=portlandGridMetrics();
  const first=Math.max(0,Math.floor(grid.scrollTop/rowHeight)-1)*columns;
  const end=Math.min(filtered.length,(Math.ceil((grid.scrollTop+grid.clientHeight)/rowHeight)+1)*columns);
- const cards=new Map([...portlandTrack.children].map(b=>[b.dataset.id,b]));
+ if(!gridWindowChanged(portlandTrack,first,end,columns,cellWidth,cardWidth,rowHeight))return;
+ const wanted=new Set(filtered.slice(first,end).map(g=>g.id));
+ const cards=new Map(),spare=[];
+ for(const b of portlandTrack.children){
+  if(wanted.has(b.dataset.id))cards.set(b.dataset.id,b);else spare.push(b)
+ }
  for(let i=first;i<end;i++){
-  const game=filtered[i];let b=cards.get(game.id);
-  if(!b){b=card(game);b.onclick=null;
-   b.addEventListener('click',e=>{e.stopImmediatePropagation();if(game.id===presentationId)play(game.id,b);else portlandSelect(i);},true);
-   portlandTrack.append(b);}
-  cards.delete(game.id);
+  const game=filtered[i];let b=cards.get(game.id)||spare.pop();
+  if(!b){
+   b=card(game);
+   b.addEventListener('click',e=>{
+    if(e.target.closest('.card-edit'))return;
+    e.stopImmediatePropagation();
+    const at=filtered.findIndex(g=>g.id===b.dataset.id);
+    if(at<0)return;
+    if(b.dataset.id===presentationId)play(b.dataset.id,b);else portlandSelect(at)
+   },true);
+   portlandTrack.append(b)
+  }else if(b.dataset.id!==game.id||b._printList!==filtered)gridBindings.get(b)(game);
+  b._printList=filtered;
   b.style.left=(12+(i%columns)*cellWidth+(cellWidth-12-cardWidth)/2)+'px';
   b.style.width=cardWidth+'px';b.style.top=(8+Math.floor(i/columns)*rowHeight)+'px';
-  const on=game.id===presentationId;b.classList.toggle('presentation-selected',on);b.tabIndex=on?0:-1;b.setAttribute('aria-current',String(on));
+  const on=game.id===presentationId;
+  // Rebinding clears the visual selection even when the same slot stays current.
+  if(b.getAttribute('aria-current')!==String(on)||b.classList.contains('presentation-selected')!==on){b.classList.toggle('presentation-selected',on);b.tabIndex=on?0:-1;b.setAttribute('aria-current',String(on))}
  }
- for(const b of cards.values())b.remove();
+ for(const b of spare)b.remove();
 }
 function portlandChoose(name,focus=false){
  portlandCategory=name;
  $('#portland-art-button').hidden=name===null;
- const grid=$('#grid'),i=portlandNames().indexOf(name);
+ const grid=$('#grid'),names=portlandNames(),i=names.indexOf(name);
+ portlandPosition(i,names.length);$('#portland-art-hint').hidden=name===null;
  [...grid.querySelectorAll('.portland-postcard')].forEach((b,j)=>{b.classList.toggle('presentation-selected',i===j);b.setAttribute('aria-current',String(i===j));b.tabIndex=i===j?0:-1;});
  const b=grid.children[i];if(b){grid.scrollLeft=b.offsetLeft-(grid.clientWidth-b.offsetWidth)/2;if(focus)portlandFocus();}
  queueCarouselSave();
 }
 function renderPortland(){
  portlandAssign();
- const grid=$('#grid');grid.replaceChildren();portlandTrack=null;
+ const grid=$('#grid');
+ if(!portlandShelf||!filtered.length||portlandTrack?.parentNode!==grid){
+  clearPrintRun();grid.replaceChildren();portlandTrack=null
+ }
  document.body.dataset.portlandLevel=portlandShelf?'games':'categories';
- $('#portland-heading').textContent=portlandShelf?portlandLabel(portlandCategory):'Categories';
+ setLabelText($('#portland-heading'),portlandShelf?portlandLabel(portlandCategory):'Categories');
  $('#portland-back').hidden=!portlandShelf;
  $('#portland-art-button').hidden=portlandCategory===null;
 
  $('#empty').hidden=true;$('#load').hidden=true;
  if(!portlandShelf){
-  const counts=new Map();for(const g of games)counts.set(g.genre,(counts.get(g.genre)||0)+1);
-  for(const name of portlandNames()){
+  const counts=new Map(),examples=new Map();
+  for(const g of games){
+   counts.set(g.genre,(counts.get(g.genre)||0)+1);
+   if(!g.image)continue;
+   let covers=examples.get(g.genre);
+   if(!covers){covers=[];examples.set(g.genre,covers)}
+   if(covers.length<3&&!covers.includes(g.image))covers.push(g.image)
+  }
+  for(const [number,name] of portlandNames().entries()){
    const b=el('button','portland-postcard'),copy=el('span','portland-caption'),n=name===null?games.length:counts.get(name)||0;
+   b.dataset.print=String(number+1).padStart(2,'0');
+   b.title=portlandLabel(name);
    copy.append(el('strong','',portlandLabel(name)),el('small','',n+' '+(n===1?'game':'games')));
-   b.append(portlandArt(name),copy);b.onclick=()=>portlandOpen(name);b.oncontextmenu=e=>{e.preventDefault();portlandChoose(name);portlandPick();};grid.append(b);
+   b.append(portlandArt(name,examples.get(name)),copy);b.onclick=()=>portlandOpen(name);b.oncontextmenu=e=>{e.preventDefault();portlandChoose(name);portlandPick();};grid.append(b);
   }
   portlandChoose(portlandCategory);return;
  }
- if(filtered.length){portlandTrack=el('div','portland-track');grid.append(portlandTrack);const i=filtered.findIndex(g=>g.id===presentationId);portlandSelect(Math.max(0,i));}
+ if(!filtered.length)portlandPosition(0,0);
+ if(filtered.length){if(!portlandTrack){portlandTrack=el('div','portland-track');grid.append(portlandTrack)}const i=filtered.findIndex(g=>g.id===presentationId);portlandSelect(Math.max(0,i));}
  else if(query)syncSearchFeedback();
  else grid.append(el('p','portland-empty','No games in this category yet.'));
 }
@@ -164,7 +232,7 @@ function portlandPick(){
  }
  $('#portland-covers').onclick=()=>choose('covers');
  $('#portland-custom').onclick=()=>native?.chooseCover('portland:'+name);
- $('#portland-picker-title').textContent='Artwork for '+name;showDialog('#portland-picker');
+ setLabelText($('#portland-picker-title'),'Artwork for '+name);showDialog('#portland-picker');
 }
 function portlandController(action){
  if(['menu','search','apps','controls'].includes(action)||document.activeElement?.matches('input,textarea,select'))return false;
@@ -196,7 +264,8 @@ function portlandController(action){
  const steps={up:-1,down:1,pageUp:-pageRows,pageDown:pageRows};
  if(action in steps){
   const nextRow=Math.max(0,Math.min(lastRow,row+steps[action]));
-  portlandSelect(nextRow*columns+column,true);return true;
+  portlandColumn??=column;
+  portlandSelect(nextRow*columns+portlandColumn,true,true);return true;
  }
  if(action==='left'||action==='right'){
   if(action==='left' && column>0)portlandSelect(index-1,true);

@@ -3,6 +3,38 @@
 let cannesPitch=220,cannesCase=190,cannesEdge=28,cannesOffset=0,cannesMarqueeKey=null;
 // Sizes are cached from resize callbacks so moving the selection never forces a layout read.
 let cannesGridWidth=0,cannesBoardSize='',cannesMarqueeFrame=0;
+let cinemaPrep=0,cinemaNext=[],cinemaRoom=-1;
+function clearCinemaPrep(){
+ cancelAnimationFrame(cinemaPrep);cinemaNext=[];cinemaRoom=-1;
+}
+function prepareCinema(){
+ const at=sectionIndex();
+ if(query||!filtered.length){clearCinemaPrep();return}
+ if(cinemaRoom===at)return;
+ const before=cinemaRoom,list=sections(),n=list.length;
+ cinemaRoom=at;
+ cancelAnimationFrame(cinemaPrep);
+ cinemaPrep=requestAnimationFrame(()=>{
+  if(presentation!=='cannes'||query||document.hidden||topDialog())return;
+  // Follow the last bumper direction. On entry allow either direction.
+  const dirs=before<0?[-1,1]:[(at+1)%n===before?-1:1];
+  const count=Math.min(9,Math.max(3,Math.ceil(cannesGridWidth/cannesPitch)+1));
+  cinemaNext=dirs.flatMap(dir=>{
+   const {genre:name,favorite}=list[(at+dir+n)%n];
+   const items=orderGames(games.filter(g=>favorite?g.favorite:!name||g.genre===name),sort);
+   const key=favorite?'favorites':['all','favorites'].includes(name)?{genre:name}:name||'all';
+   const place=categoryPlaces[JSON.stringify(['cannes',key,''])];
+   const i=place?Math.max(0,items.findIndex(g=>g.id===place.id)):0;
+   const first=Math.max(0,Math.min(items.length-count,i-Math.floor(count/2)));
+   return items.slice(first,first+count).filter(g=>g.image).map(g=>{
+    const img=new Image();img.fetchPriority='low';img.decoding='async';img.src=g.image;
+    img.decode?.().catch(()=>{});return img
+   })
+  })
+ })
+}
+const cinemaSizes=new Map();
+let cinemaStep=-Infinity;
 const cannesDefaults={wall:'velvet',scale:'feature',plaques:'all'};
 let cannesOptions={...cannesDefaults};
 function setCannesOptions(value={},save=true){
@@ -17,12 +49,11 @@ function setCannesOptions(value={},save=true){
  if(presentation==='cannes'&&!restoring){sizeCannes();updateAppearancePreview();}
  if(save)persist();
 }
-function cannesFocus(){controllerFocus($('#grid .presentation-selected')||$('#grid .show-all-matches'),true);}
 function cannesOpen(i){const list=sections(),s=list[(i+list.length)%list.length];if(!s)return;favoritesOnly=s.favorite;setGenre(s.genre,true);persist();}
 function cannesSelect(i,focus=true){
  if(!filtered.length)return;
  const g=filtered[Math.max(0,Math.min(filtered.length-1,i))];
- presentationId=g.id;controllerGameId=presentationId;renderCannes();if(focus)cannesFocus();queueCarouselSave();
+ presentationId=g.id;controllerGameId=presentationId;renderCannes();if(focus)galleryFocus();queueCarouselSave();
 }
 function cannesVisibleCount(){const grid=$('#grid');return Math.max(1,Math.floor((grid.clientWidth-cannesEdge*2+(cannesPitch-cannesCase))/cannesPitch));}
 function cannesShown(t){
@@ -58,9 +89,21 @@ function cannesMarquee(force=false){
   box.style.fontSize=low+'px';return low;
  };
  // On short boards the category name matters more than the screen number and count.
- board.classList.remove('cannes-tight');
- if(fit()<18){board.classList.add('cannes-tight');fit();}
- if(changed&&!matchMedia('(prefers-reduced-motion: reduce)').matches)board.animate([{filter:'brightness(.8)'},{filter:'none'}],{duration:160,easing:'steps(2)'});
+ let cached=cinemaSizes.get(key);
+ if(cached&&!force){
+  board.classList.toggle('cannes-tight',cached.tight);box.style.fontSize=cached.font;
+ }else{
+  board.classList.remove('cannes-tight');
+  if(fit()<18){board.classList.add('cannes-tight');fit();}
+  if(cannesBoardSize&&document.fonts.status==='loaded'){
+   if(cinemaSizes.size>=128)cinemaSizes.delete(cinemaSizes.keys().next().value);
+   cinemaSizes.set(key,{tight:board.classList.contains('cannes-tight'),font:box.style.fontSize});
+  }
+ }
+ if(changed&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  board.getAnimations().forEach(a=>a.cancel());
+  board.animate([{opacity:.86},{opacity:1}],{duration:135,easing:'ease-out'})
+ }
 }
 function sizeCannes(){
  if(presentation!=='cannes')return;
@@ -93,10 +136,18 @@ function renderCannes(){
  const context=JSON.stringify([genre,favoritesOnly,query,sort,filtered.length]);
  let strip=grid.querySelector('.cannes-strip');
  if(!strip){grid.replaceChildren();strip=el('div','cannes-strip');grid.append(strip);}
- const fresh=strip.dataset.context!==context;strip.dataset.context=context;
- const previous=fresh?null:cannesOffset,target=cannesTarget(index);
+ const fresh=strip.dataset.context!==context;
+ if(fresh)prepareCinema();
+ const now=performance.now();
+ strip.style.setProperty('--cannes-time',now-cinemaStep<155?'70ms':'145ms');cinemaStep=now;
+ strip.dataset.context=context;
+ const view=cannesGridWidth||grid.clientWidth,target=cannesTarget(index);
+ // A long index jump can span thousands of covers. Snap to its destination
+ // instead of building every intermediate case for a single transition.
+ const jump=fresh||Math.abs(cannesOffset-target)>view*1.5;
+ const previous=jump?target:cannesOffset;
  // Mount the cases between the old and new views, plus a margin for touch and held movement.
- const view=cannesGridWidth||grid.clientWidth,from=Math.min(previous??target,target)-view*.5,to=Math.max(previous??target,target)+view*1.5;
+ const from=Math.min(previous,target)-view*.5,to=Math.max(previous,target)+view*1.5;
  const first=Math.max(0,Math.floor((from-cannesEdge)/cannesPitch)),last=Math.min(filtered.length-1,Math.ceil((to-cannesEdge)/cannesPitch));
  const existing=new Map([...strip.querySelectorAll('.game')].map(b=>[b.dataset.id,b])),keep=new Set();
  for(let i=first;i<=last&&current;i++){
@@ -109,37 +160,35 @@ function renderCannes(){
   keep.add(b);
  }
  for(const b of existing.values())if(!keep.has(b))b.remove();
- strip.style.width=(filtered.length*cannesPitch-(cannesPitch-cannesCase)+cannesEdge*2)+'px';
- cannesPlace(fresh);
+ const span=filtered.length*cannesPitch-(cannesPitch-cannesCase)+cannesEdge*2;
+ strip.style.width=span+'px';
+ strip.style.left=Math.max(0,(view-span)/2)+'px';
+ cannesPlace(jump);
  grid.querySelector('.cannes-empty')?.remove();
  if(!current){const sign=el('div','cannes-empty');sign.append(el('b','','Dark tonight'),el('p','',query?'No matching titles.':favoritesOnly?'Press Select on any game to feature it here.':'Add a game to begin your collection.'));grid.append(sign);}
  $('#cannes-title').textContent=current?current.title:sectionLabel().replace('★ ','');
+ $('.cannes-now').classList.toggle('multi',(current?.title.length||0)>25);
  $('#cannes-meta').textContent=current?current.genre:'Nothing scheduled';
- $('#cannes-shown').textContent=current?(current.favorite?'★ ':'')+cannesShown(current.lastPlayed):'No showings';
+ $('#cannes-shown').textContent=current?(showFavoriteStatus(current)?'★ ':'')+cannesShown(current.lastPlayed):'No showings';
  $('#cannes-position').textContent=current?`${(index+1).toLocaleString()} of ${filtered.length.toLocaleString()}`:'';
  for(const b of document.querySelectorAll('[data-cannes-game]'))b.disabled=!current;
  document.body.classList.toggle('cannes-dark',!current);
  // Search feedback depends on the filtered set, not on which case is selected.
  cannesMarquee();$('#load').hidden=true;$('#empty').hidden=true;if(fresh||query)syncSearchFeedback();resetPresentationScroll();
 }
-function cannesBack(){
- if(document.activeElement===$('#search')){native?.hideKeyboard?.();$('#search').blur();}
- if(query){query='';$('#search').value='';update();cannesFocus();persist();return true;}
- return false;
-}
 function cannesController(action){
  if(['search','menu','apps'].includes(action))return false;
- if(action==='back')return cannesBack();
+ if(action==='back')return galleryBack();
  const active=document.activeElement;
- if(active?.matches('input,textarea,select')){if(['down','activate'].includes(action)){active.blur();native?.hideKeyboard?.();cannesFocus();return true;}return false;}
+ if(active?.matches('input,textarea,select')){if(['down','activate'].includes(action)){active.blur();native?.hideKeyboard?.();galleryFocus();return true;}return false;}
  if(action==='activate'&&active?.matches('button')&&!active.closest('#grid')){active.click();return true;}
  // One row: the vertical axis and the bumpers both change screens.
- if(['genrePrev','genreNext','up','down'].includes(action)){cannesOpen(sectionIndex()+(['genreNext','down'].includes(action)?1:-1));cannesFocus();return true;}
+ if(['genrePrev','genreNext','up','down'].includes(action)){cannesOpen(sectionIndex()+(['genreNext','down'].includes(action)?1:-1));galleryFocus();return true;}
  const index=Math.max(0,filtered.findIndex(g=>g.id===presentationId)),page=cannesVisibleCount();
  const delta={left:-1,right:1,pageUp:-page,pageDown:page}[action];
- if(delta!==undefined){if(filtered.length)cannesSelect(index+delta);else cannesFocus();return true;}
+ if(delta!==undefined){if(filtered.length)cannesSelect(index+delta);else galleryFocus();return true;}
  const game=filtered.find(g=>g.id===presentationId);
- if(['activate','edit','favorite'].includes(action)){if(game){if(action==='activate')play(game.id,$('#grid .presentation-selected'));else if(action==='edit')editGame(game);else{toggleFavorite(game.id);cannesFocus();}}return true;}
+ if(['activate','edit','favorite'].includes(action)){if(game){if(action==='activate')play(game.id,$('#grid .presentation-selected'));else if(action==='edit')editGame(game);else{toggleFavorite(game.id);galleryFocus();}}return true;}
  return false;
 }
 function initCannes(){
@@ -150,21 +199,25 @@ function initCannes(){
  const side=(direction)=>{const b=el('button','cannes-side cannes-'+direction),name=el('span','cannes-side-name'),bumper=el('b','',direction==='prev'?'LB':'RB');name.id='cannes-'+direction+'-name';
   b.setAttribute('aria-label',direction==='prev'?'Previous category':'Next category');if(direction==='prev')b.append(name,bumper);else b.append(bumper,name);
   b.onclick=()=>cannesController(direction==='prev'?'genrePrev':'genreNext');return b;};
- const frame=el('div','cannes-frame'),board=el('div','cannes-board'),kicker=el('p'),letters=el('h1');
+ const frame=el('button','cannes-frame'),board=el('div','cannes-board'),kicker=el('p'),letters=el('h1');
  board.id='cannes-board';kicker.id='cannes-kicker';letters.id='cannes-letters';board.append(kicker,letters);frame.append(board);
+ frame.setAttribute('aria-label','Choose category');frame.onclick=()=>sendaiOverview();
  marquee.append(side('prev'),frame,side('next'));
  const footer=el('nav','cannes-part');footer.id='cannes-footer';footer.setAttribute('aria-label','Game controls');
  const now=el('div','cannes-now'),title=el('h2'),meta=el('p');title.id='cannes-title';meta.id='cannes-meta';now.append(title,meta);
- const ticket=el('div','cannes-ticket'),shown=el('span'),pos=el('small');shown.id='cannes-shown';pos.id='cannes-position';ticket.append(shown,pos);
+ const ticket=el('button','cannes-ticket'),shown=el('span'),pos=el('small');shown.id='cannes-shown';pos.id='cannes-position';const stub=el('span','cannes-stub');
+ stub.append(el('b','','A'),'Play');ticket.append(shown,pos,stub);
+ ticket.dataset.cannesGame='true';ticket.setAttribute('aria-label','Play selected game');
+ ticket.onclick=()=>{galleryFocus();cannesController('activate')};
  const hints=el('span','cannes-hints');
- for(const [key,label,action] of [['A','Play','activate'],['X','Edit','edit'],['Y','Search','search'],['SEL','Favorite','favorite']]){
+ for(const [key,label,action] of [['X','Edit','edit'],['Y','Search','search'],['SEL','Favorite','favorite']]){
   const b=el('button','cannes-hint');b.append(el('b','',key),el('span','',label));
-  b.onclick=()=>{if(action==='search')controller(action);else{cannesFocus();cannesController(action);}};
+  b.onclick=()=>{if(action==='search')controller(action);else{galleryFocus();cannesController(action);}};
   if(action!=='search')b.dataset.cannesGame='true';hints.append(b);
  }
  footer.append(now,ticket,hints);$('#main').append(marquee,footer);
  new ResizeObserver(entries=>{const r=entries[entries.length-1].contentRect,size=Math.round(r.width)+'x'+Math.round(r.height);if(size===cannesBoardSize)return;cannesBoardSize=size;cancelAnimationFrame(cannesMarqueeFrame);cannesMarqueeFrame=requestAnimationFrame(()=>{cannesMarqueeFrame=0;if(presentation==='cannes')cannesMarquee();});}).observe(board);
- document.fonts.ready.then(()=>{if(presentation==='cannes')cannesMarquee(true);});
+ document.fonts.ready.then(()=>{cinemaSizes.clear();if(presentation==='cannes')cannesMarquee(true);});
  const grid=$('#grid');let drag=null,ignoreUntil=0,lastWheel=0,coastFrame=0;
  const indexAt=offset=>{
   if(offset<=0)return 0;

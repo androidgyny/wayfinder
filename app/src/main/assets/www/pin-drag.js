@@ -3,19 +3,26 @@ function canDragPins(){return (drawerView==='pinned'||drawerView==='home')&&!$('
 function startPinDrag(e,pkg){
  if(drawerView==='home'&&!e.target.closest('#app-dock'))return;
  if(!canDragPins()||e.button>0||e.isPrimary===false||pinDrag)return;
- pinDrag={pkg,id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,active:false,ghost:null,hover:null,hoverAt:0};
+ // On a scrollable Pinned grid, reserve vertical touch swipes for browsing.
+ const pan=e.pointerType==='touch'&&drawerView==='pinned'&&$('#apps-drawer').classList.contains('has-pages');
+ pinDrag={pkg,pan,id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,active:false,ghost:null};
 
 }
 function pinTarget(){return document.elementFromPoint(pinDrag.x,pinDrag.y)?.closest(drawerView==='home'?'#app-dock .drawer-app':'#drawer-grid .drawer-app')}
 function pinDragTick(){
  if(!pinDrag?.active)return;
- const d=pinDrag,dialog=$('#apps-drawer'),r=dialog.getBoundingClientRect();
- if(d.y<r.top+50)dialog.scrollTop-=10;else if(d.y>r.bottom-55)dialog.scrollTop+=10;
- const under=document.elementFromPoint(d.x,d.y),page=under?.closest('#drawer-prev,#drawer-next');
- if(page&&!page.disabled){if(d.hover!==page.id){d.hover=page.id;d.hoverAt=performance.now()}else if(performance.now()-d.hoverAt>700){drawerPage+=page.id==='drawer-next'?1:-1;renderDrawer();d.hoverAt=performance.now()}}else d.hover=null;
+ const d=pinDrag,dialog=$('#drawer-grid'),r=dialog.getBoundingClientRect();
+ if(drawerView==='pinned'){const edge=Math.min(48,r.height/4);if(d.y<r.top+edge)dialog.scrollTop-=10;else if(d.y>r.bottom-edge)dialog.scrollTop+=10;}
  d.ghost.style.left=(d.x-50)+'px';d.ghost.style.top=(d.y-45)+'px';
- document.querySelectorAll('.pin-drop-target').forEach(b=>b.classList.remove('pin-drop-target'));
- const target=pinTarget();if(target&&target.dataset.package!==d.pkg)target.classList.add('pin-drop-target');
+ const target=pinTarget();
+ if(target!==d.slot){
+  d.slot?.classList.remove('pin-drop-target');d.slot=target;
+  if(target&&target.dataset.package!==d.pkg){
+   const order=pkg=>appPreference(pkg).order||0;
+   target.dataset.side=order(d.pkg)<order(target.dataset.package)?'after':'before';
+   target.classList.add('pin-drop-target');native?.pinTick?.();
+  }
+ }
  pinDragFrame=requestAnimationFrame(pinDragTick);
 }
 function finishPinDrag(cancel=false){
@@ -33,7 +40,10 @@ function finishPinDrag(cancel=false){
 function initPinDrag(){
  const grid=$('#apps-drawer');
  grid.addEventListener('pointermove',e=>{const d=pinDrag;if(!d||e.pointerId!==d.id)return;d.x=e.clientX;d.y=e.clientY;
-  if(!d.active&&Math.hypot(d.x-d.startX,d.y-d.startY)>10){d.active=true;grid.setPointerCapture(e.pointerId);const source=[...grid.querySelectorAll(drawerView==='home'?'#app-dock .drawer-app':'#drawer-grid .drawer-app')].find(b=>b.dataset.package===d.pkg);if(!source){finishPinDrag(true);return;}d.ghost=source.cloneNode(true);d.ghost.removeAttribute('data-package');d.ghost.className='pin-drag-ghost';d.ghost.setAttribute('aria-hidden','true');$('#apps-drawer').append(d.ghost);document.body.classList.add('pin-dragging');pinIgnoreClickUntil=performance.now()+500;pinDragTick()}
+  if(!d.active&&Math.hypot(d.x-d.startX,d.y-d.startY)>10){
+   cancelAppHold();
+   if(d.pan&&Math.abs(d.y-d.startY)>=Math.abs(d.x-d.startX))return finishPinDrag(true);
+   d.active=true;grid.setPointerCapture(e.pointerId);const source=[...grid.querySelectorAll(drawerView==='home'?'#app-dock .drawer-app':'#drawer-grid .drawer-app')].find(b=>b.dataset.package===d.pkg);if(!source){finishPinDrag(true);return;}d.ghost=source.cloneNode(true);d.ghost.removeAttribute('data-package');d.ghost.className='pin-drag-ghost';d.ghost.setAttribute('aria-hidden','true');$('#apps-drawer').append(d.ghost);document.body.classList.add('pin-dragging');pinIgnoreClickUntil=performance.now()+500;pinDragTick()}
   if(d.active)e.preventDefault();
  });
  document.addEventListener('pointerup',e=>{if(pinDrag?.id===e.pointerId)finishPinDrag()},true);document.addEventListener('pointercancel',e=>{if(pinDrag?.id===e.pointerId)finishPinDrag(true)},true);

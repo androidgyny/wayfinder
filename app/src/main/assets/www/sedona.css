@@ -10,38 +10,17 @@ body[data-presentation=sedona] #settings-button{width:32px;padding:4px;display:g
 body[data-presentation=sedona] .search{min-width:80px;max-width:420px;height:28px;background:var(--field);border:1px solid var(--line);border-radius:0}
 body[data-presentation=sedona] .search input{font-size:14px}
 body[data-presentation=sedona] .shell{display:block;height:calc(100dvh - 40px);padding:6px}
-body[data-presentation=sedona] #main{display:grid;grid-template-columns:minmax(0,61fr) minmax(0,39fr);grid-template-rows:85px 66px 22px 34px minmax(0,1fr) 34px;gap:5px 10px;height:100%;padding:0;min-width:0;min-height:0;background:none;overflow:hidden}
-body[data-presentation=sedona] #main>:not(.sedona-part):not(#grid){display:none!important}
 body[data-presentation=sedona] .sedona-part{display:block;min-width:0;min-height:0}
-body[data-presentation=sedona] #sedona-heading{grid-column:1;grid-row:1;background:var(--field);border:5px ridge var(--line);padding:10px 14px;overflow:hidden;box-shadow:inset 0 0 8px #0009}
-#sedona-title{font:30px/1.15 var(--display-font);font-weight:400;margin:0 0 6px;color:var(--accent);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-shadow:0 0 4px var(--glow)}
-#sedona-category,#sedona-count{display:inline;font:16px/1 var(--display-font);font-weight:400;margin:0;color:var(--accent)}
-#sedona-count::before{content:' · '}
-body[data-presentation=sedona] #sedona-transport{grid-column:1;grid-row:2;display:flex;gap:5px;padding:5px;background:var(--sd-metal),var(--panel);border:2px solid var(--line);box-shadow:var(--sd-rim)}
-#sedona-transport button{flex:1;min-width:0;padding:2px;border:2px solid var(--line);border-radius:0;background:var(--sd-metal),var(--panel);box-shadow:var(--sd-rim);color:var(--text);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;font:12px var(--display-font)}
-#sedona-transport b{font:22px/1 WayfinderClean,sans-serif;color:#e8e2c9}
-#sedona-transport #sedona-favorite b{color:#ffd36b;font-size:29px}
-#sedona-favorite[aria-pressed=false] b{opacity:.5}
-body[data-presentation=sedona] #sedona-library-label{grid-column:1;grid-row:3;padding:2px 9px;color:#f3ce76;background:var(--sd-metal),var(--panel);border:1px solid var(--line);font:16px/1 var(--display-font);letter-spacing:1px}
-body[data-presentation=sedona] #sedona-tabs{grid-column:1;grid-row:4;display:flex;gap:3px;overflow:auto;scrollbar-width:none}
-#sedona-tabs::-webkit-scrollbar{display:none}
-.sedona-tab{flex:0 0 auto;min-width:80px;max-width:190px;padding:4px 12px;background:var(--sd-metal),var(--panel);border:2px solid var(--line);box-shadow:var(--sd-rim);border-radius:0;color:var(--text);font:15px var(--display-font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sedona-tab.current{border-bottom-color:#f3ce76;color:#fff2c0}
-.sedona-tab small{margin-left:8px}
-body[data-presentation=sedona] #grid{grid-column:1;grid-row:5;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(8,minmax(0,1fr));gap:0;padding:5px 7px;background:var(--field);border:4px ridge var(--line);margin:0;min-width:0;min-height:0;height:auto;overflow:hidden;position:static;transform:none;perspective:none;align-items:stretch}
-body[data-presentation=sedona] #grid .sedona-row{display:flex;gap:16px;align-items:center;position:relative;min-width:0;min-height:0;padding:2px 10px;border:1px solid transparent;border-radius:0;background:none;color:var(--accent);box-shadow:none!important;transform:none!important;outline:none;text-align:left}
 body[data-presentation=sedona] #grid .sedona-row::before,body[data-presentation=sedona] #grid .sedona-row::after{display:none}
 body[data-presentation=sedona] #grid .sedona-row.presentation-selected{background:var(--accent-soft);border-color:var(--line)}
 body[data-presentation=sedona] #grid .game-title{position:static;flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin:0;padding:0;color:inherit!important;font:var(--game-title-weight,400) clamp(17px,1.9vw,26px)/1 var(--display-font);text-shadow:none}
 .sedona-number{flex:0 0 2.5em;color:inherit;font:20px/1 var(--display-font)}
 body[data-presentation=sedona] #grid .favorite-badge{position:static;flex:none;background:none;box-shadow:none;color:#ffd36b;padding:0;font:22px/1 WayfinderClean,sans-serif}
-body[data-presentation=sedona] #sedona-art{grid-column:2;grid-row:1/6;display:flex;align-items:center;justify-content:center;position:relative;padding:25px 8px 8px;border:4px ridge var(--line);background:var(--sd-metal),var(--panel)}
-#sedona-art::before{content:'COVER ART';position:absolute;top:4px;left:10px;font:15px/1 var(--display-font);color:#f3ce76;letter-spacing:1px}
 #sedona-print{line-height:0;max-width:100%;max-height:100%}
 #sedona-cover{display:block;object-fit:contain;box-sizing:border-box;background:var(--field);border:1px solid var(--line);border-radius:var(--art-radius,0);max-width:100%;max-height:100%}
 body[data-presentation=sedona][data-art-fit=cover] #sedona-cover{object-fit:cover}
 body[data-presentation=sedona][data-cover-border=none] #sedona-cover{border-width:0}
-body[data-presentation=sedona][data-cover-border=matte] #sedona-cover{border-width:6px}
+body[data-presentation=sedona][data-cover-border=matte] #sedona-cover{border-width:6px 4px}
 body[data-presentation=sedona] #sedona-caption{display:none}
 body[data-presentation=sedona] #sedona-footer{grid-column:1/-1;grid-row:6;display:flex;gap:14px;align-items:center;padding:2px 12px;background:var(--sd-metal),var(--panel);border:2px solid var(--line);box-shadow:var(--sd-rim)}
 .sedona-hint{display:flex;gap:6px;align-items:center;border:0;background:none;color:var(--text);padding:0;font:14px WayfinderClean,sans-serif}
@@ -55,54 +34,113 @@ body[data-presentation=sedona] :is(.sedona-tab,#sedona-transport button):focus-v
 body[data-presentation=sedona] #grid.search-empty-grid{display:flex;flex-direction:column;overflow:auto}
 .sedona-empty{grid-area:1/1/-1/-1;align-self:center;color:var(--muted);font-size:18px}
 body[data-presentation=sedona] #appearance-preview .appearance-sample-space::before{content:'';position:absolute;inset:-12px;background:var(--panel);z-index:-1}
-@media(max-width:850px){.sedona-page-help{display:none}#sedona-position{margin-left:auto}body[data-presentation=sedona] .brand{font-size:20px;letter-spacing:1px}body[data-presentation=sedona] #main{grid-template-columns:minmax(0,60fr) minmax(0,40fr)}#sedona-title{font-size:24px}.sedona-number{font-size:17px}.sedona-tab{font-size:13px;min-width:60px;padding-inline:8px}}
-@media(max-height:480px){body[data-presentation=sedona] #main{grid-template-rows:60px 48px 18px 28px minmax(0,1fr) 30px;gap:3px 7px}#sedona-title{font-size:23px;margin-bottom:3px}#sedona-category,#sedona-count{font-size:13px}#sedona-transport b{font-size:16px}body[data-presentation=sedona] #grid .game-title{font-size:16px}.sedona-number{font-size:16px}}
-body.input-compact[data-presentation=sedona] .shell{height:calc(var(--input-height) - 40px)}
-body.input-compact[data-presentation=sedona] #main{grid-template-columns:1fr;grid-template-rows:50px 28px minmax(50px,1fr)}
-body.input-compact[data-presentation=sedona] :is(#sedona-art,#sedona-transport,#sedona-caption,#sedona-library-label,#sedona-footer){display:none}
-body.input-compact[data-presentation=sedona] #sedona-tabs{grid-row:2}
-body.input-compact[data-presentation=sedona] #grid{grid-row:3}
-
-/* A real dot-matrix face keeps the display crisp without masking ordinary text. */
-@font-face{font-family:WayfinderDoto;src:url('fonts/Doto.ttf') format('truetype');font-weight:100 900;font-display:swap}
-body[data-presentation=sedona] #main #sedona-title{font-family:WayfinderDoto,WayfinderClean,sans-serif;font-size:34px;font-weight:800!important;font-variation-settings:'ROND' 0;line-height:1.1;letter-spacing:1px;text-transform:uppercase;text-shadow:none;font-synthesis:none}
-body[data-presentation=sedona] #sedona-heading{background-image:radial-gradient(#78b5610a .65px,transparent .8px);background-size:3px 3px}
-body[data-presentation=sedona] #sedona-transport{padding:5px;gap:6px}
-body[data-presentation=sedona] #sedona-transport button{padding:0;gap:0;overflow:hidden;border:2px solid #718095;box-shadow:inset 1px 1px #d9e4ed,1px 1px #03060b;display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;justify-items:stretch;grid-template-rows:minmax(0,1fr) 16px;background:#0c111a}
-body[data-presentation=sedona] #sedona-transport b{display:grid;place-items:center;align-self:stretch;width:100%;font:24px/1 WayfinderClean,sans-serif;color:#f5eed9;background:linear-gradient(165deg,#a4adba 0%,#798797 9%,#566477 48%,#3b485c 51%,#657285 100%);border-bottom:1px solid #a1adbe;box-shadow:inset 1px 1px #eff6ff88,inset -1px -1px #101827;filter:none;text-shadow:1px 2px #080c12}
-body[data-presentation=sedona] #sedona-transport span{display:block;align-self:stretch;padding:1px 3px 0;background:linear-gradient(#080c12,#151d2a);box-shadow:inset 0 1px #000;color:#f4ead2;font:12px/14px WayfinderClean,sans-serif;font-weight:500;letter-spacing:1px;text-transform:uppercase}
-body[data-presentation=sedona] #sedona-transport #sedona-favorite b{color:#ffd16a;opacity:1}
-body[data-presentation=sedona] #sedona-transport #sedona-favorite[aria-pressed=false] b{color:#acb5c0}
-body[data-presentation=sedona] #sedona-transport button:active b{background:linear-gradient(#303d50,#68788a);box-shadow:inset 2px 2px 3px #0009}
-body[data-presentation=sedona] #sedona-transport button:disabled{opacity:.5}
-@media(max-width:850px){body[data-presentation=sedona] #main #sedona-title{font-size:28px}body[data-presentation=sedona] #sedona-transport span{font-size:10px;letter-spacing:.4px}}
-@media(max-height:480px){body[data-presentation=sedona] #main #sedona-title{font-size:25px}body[data-presentation=sedona] #sedona-transport button{grid-template-rows:minmax(0,1fr) 13px}body[data-presentation=sedona] #sedona-transport span{font-size:9px;line-height:12px}body[data-presentation=sedona] #sedona-transport b{font-size:17px}}
-
-/* Thin machined lips and recessed wells, rather than broad painted outlines. */
-body[data-presentation=sedona]{--sd-metal:linear-gradient(180deg,#ffffff12,transparent 28%,#00000022 75%,#ffffff08);--sd-rim:inset 1px 1px #b4bdcf66,inset -1px -1px #02040a,0 0 0 1px #03050a}
-body[data-presentation=sedona] :is(.topbar,#sedona-transport,#sedona-footer,#sedona-library-label){background-color:#202535;border-color:#454c5c;box-shadow:inset 0 1px #9299a866,inset 0 2px #303747,inset 0 -1px #05070c,0 1px #000}
-body[data-presentation=sedona] :is(#sedona-heading,#grid,#sedona-art){border:3px solid;border-color:#11151e #596172 #596172 #11151e;box-shadow:inset 1px 1px #020308,inset -1px -1px #303848,0 0 0 1px #080b12,0 1px 0 2px #737d8a44}
-body[data-presentation=sedona] #sedona-art{background:linear-gradient(90deg,#070a10,#10151f 8%,#0b1019 92%,#030508);padding-top:25px}
-#sedona-art::before{right:8px;padding:2px 4px;top:3px;background:linear-gradient(#373f50,#1b202d);border-top:1px solid #6c7483;border-bottom:1px solid #02050b;font-size:13px}
-body[data-presentation=sedona] #sedona-transport button{border:1px solid;border-color:#c1c7ce #1c2330 #080b12 #8993a1;box-shadow:0 0 0 1px #04060b}
-body[data-presentation=sedona] #sedona-transport b{background:repeating-linear-gradient(0deg,#ffffff06 0 1px,transparent 1px 3px),linear-gradient(180deg,#a6aeb9,#737f90 12%,#667284 50%,#586476 90%,#8a95a5);box-shadow:inset 1px 1px #edf2f555,inset -1px -1px #283343;border-bottom-color:#202837}
-body[data-presentation=sedona] .sedona-tab{border-width:1px;border-color:#798292 #0a0e17 #0a0e17 #798292;background:linear-gradient(#353e50,#202737);box-shadow:inset 0 1px #ffffff12}
-body[data-presentation=sedona] .sedona-tab.current{border-bottom:2px solid #e3bf70}
-body[data-presentation=sedona] #grid{padding-right:29px}
-body[data-presentation=sedona] #sedona-scroll{grid-column:1;grid-row:5;justify-self:end;align-self:stretch;width:19px;margin:5px 5px 5px 0;position:relative;z-index:2;background:repeating-linear-gradient(0deg,#151b26 0 2px,#090d16 2px 4px);border:1px solid;border-color:#02040a #667080 #667080 #02040a;box-shadow:inset 1px 0 3px #000;touch-action:none;cursor:pointer}
-body[data-presentation=sedona] #sedona-scroll[hidden]{display:none}
 .sedona-scroll-thumb{position:absolute;left:1px;right:1px;height:var(--thumb-size);top:var(--thumb-position);background:linear-gradient(90deg,#8994a5,#5d6b80 25%,#46546c 80%,#303d52);border:1px solid;border-color:#bac4d0 #111825 #111825 #bac4d0;box-shadow:0 1px 2px #000}
 .sedona-scroll-thumb::after{content:'';position:absolute;left:3px;right:3px;top:50%;height:7px;transform:translateY(-50%);background:repeating-linear-gradient(#151e2e 0 1px,#a4afbd 1px 2px,transparent 2px 3px)}
 #sedona-scroll:focus-visible{outline:1px solid var(--accent);outline-offset:1px}
-body.input-compact[data-presentation=sedona] #sedona-scroll{grid-row:3}
-
-body[data-presentation=sedona] #main #grid{overflow-y:auto;grid-template-rows:repeat(8,minmax(32px,1fr));scrollbar-width:none}
-body[data-presentation=sedona] #main #grid::-webkit-scrollbar{display:none}
-@media(max-height:480px){body[data-presentation=sedona] #sedona-heading{padding:5px 12px}body[data-presentation=sedona] #sedona-title{margin-bottom:2px}body[data-presentation=sedona] :is(#sedona-category,#sedona-count){font-size:13px}}
-/* Keep motion inside the dot-matrix display; never resize the player around it. */
 #sedona-title{min-width:0;max-width:100%;text-overflow:clip}
 .sedona-title-track{display:inline-flex;width:max-content;white-space:nowrap;gap:64px}
 .sedona-title-copy,.sedona-title-repeat{flex:none}
 .sedona-title-repeat{display:none}
 #sedona-title.marquee .sedona-title-repeat{display:block}
 @media(prefers-reduced-motion:reduce){#sedona-title{text-overflow:ellipsis}.sedona-title-track{display:inline}.sedona-title-repeat{display:none!important}}
+body[data-presentation=sedona]{--sd-base:#11111b;--glint:#9093af;--dark:#1d1e2b;--metal:#41415a;--t:#e6e8f0;--paper:#05080c;--ph:#89ff38;--dim:#5fc15d;--gold:#ffbd51;--selection:#163fc5;--key1:#d0d5dd;--key2:#838da2;--ink:#1c2137;--border:#090a10;--led:#70ff282e;--sub:#ced2e4;--stroke:#636379}
+body[data-presentation=sedona][data-sedona-skin=blue]{--sd-base:#061122;--dark:#0b213b;--metal:#23527b;--glint:#85bee7;--paper:#02101d;--ph:#63faff;--dim:#42afce;--gold:#ff9254;--selection:#005c99;--led:#00e2ff32;--key1:#acdafa;--key2:#5593c6;--ink:#0c2441;--stroke:#4784b0}
+body[data-presentation=sedona][data-sedona-skin=silver]{--sd-base:#4c5263;--dark:#828699;--metal:#d1d4df;--glint:white;--paper:#141324;--ph:#ffad55;--dim:#dc9d68;--gold:#55358c;--selection:#86437e;--led:#ff441a43;--key1:white;--key2:#adadbb;--ink:#343045;--stroke:#eae9f4;--t:#171b2a}
+@font-face{font-family:SedonaPanel;src:url(fonts/Oxanium.ttf);font-weight:100 900}
+@font-face{font-family:SedonaTicker;src:url(fonts/PxPlus_IBM_VGA_8x16.ttf)}
+/* Use separate letters for Wine Tahoma's underweight fi/fl combinations,
+   including when the selected layout typeface is not WineTahoma. */
+@font-face{font-family:SedonaList;src:url(fonts/tahomabd.ttf)}
+body[data-presentation=sedona] #main{display:grid;grid-template-columns:minmax(0,1fr) min(39%,calc(66.66dvh - 62px));grid-template-rows:var(--deck) var(--bar) var(--keys) minmax(0,1fr) var(--foot);height:100%;min-width:0;min-height:0;padding:0;gap:4px 6px;overflow:hidden;--deck:clamp(132px,31dvh,218px);--bar:clamp(18px,4.6dvh,31px);--keys:clamp(26px,5.7dvh,40px);--foot:clamp(26px,5.5dvh,38px);--g:clamp(6px,1.35dvh,10px);--rows:8;--edge:inset 2px 2px #000,inset -1px -1px #292934,1px 1px var(--glint),-1px -1px #070912}
+body[data-presentation=sedona][data-sedona-fold=true] #main{--deck:clamp(52px,13dvh,93px);--rows:12}
+body[data-presentation=sedona] #main>:not(.sedona-part):not(#grid){display:none!important}
+body[data-presentation=sedona] :is(#sedona-deck,#sedona-list,#sedona-art){min-width:0;min-height:0;padding:0 var(--g) var(--g);background:linear-gradient(135deg,#ffffff10,transparent 45%),linear-gradient(var(--metal),var(--dark) 116%);border:1px solid #080914;box-shadow:inset 2px 2px var(--glint),inset -2px -2px #0a0a1588,inset 4px 4px var(--stroke),inset -4px -4px #0003;display:flex;flex-direction:column}
+#sedona-list{grid-column:1;grid-row:2/5}
+#sedona-deck{grid-column:1;grid-row:1}
+#sedona-art{grid-column:2;grid-row:1/5;align-items:center;justify-content:center;position:relative;padding-top:var(--bar)!important}
+#sedona-art .sedona-bar{position:absolute;top:0;width:calc(100% - 20px)}
+.sedona-bar{color:var(--t);font:800 clamp(12px,2.55dvh,18px)/1 SedonaPanel;letter-spacing:.16em;display:flex;align-items:center;justify-content:center;gap:9px;height:var(--bar);flex:none}
+.sedona-bar::before,.sedona-bar::after{content:'';height:46%;flex:1;background:repeating-linear-gradient(180deg,#040715 0 1px,var(--gold) 1px 2px,transparent 2px 4px)}
+#sedona-deck .sedona-bar{font-style:italic;letter-spacing:.29em}
+.sedona-bar button{background:none;border:0;color:var(--gold);font:800 clamp(11px,2.2dvh,15px)/1 SedonaPanel;width:52px;padding:0;height:100%;min-height:0}
+#sedona-mix{order:-1}
+#sedona-deck .sedona-bar button{background:none;box-shadow:none;border:0;letter-spacing:1px}
+#sedona-fold{order:2}
+.sedona-lcd{min-height:0;flex:1;display:flex;align-items:stretch;gap:2%;padding:4px 10px;color:var(--ph);background:linear-gradient(155deg,#ffffff0d,transparent 45%),var(--paper);box-shadow:var(--edge)}
+#sedona-counter{width:20%;display:flex;flex-direction:column;border-right:1px solid #7581a566;padding-right:1.6%}
+#sedona-digits{height:60%;display:flex;justify-content:space-between}
+#sedona-digits svg{height:100%;min-width:0;max-width:24%}
+#sedona-scope{width:100%;height:40%;padding-top:3px}
+#sedona-heading{min-width:0;display:flex;flex:1;justify-content:center;flex-direction:column}
+body[data-presentation=sedona] #main #sedona-title{font:clamp(19px,min(3.3vw,5.6dvh),42px)/1.08 SedonaTicker,monospace;overflow:hidden;margin:0;white-space:nowrap;text-transform:uppercase;color:inherit;letter-spacing:0;text-shadow:0 0 4px var(--led)}
+.sedona-info{display:flex;align-items:center;gap:12px;margin-top:3px}
+#sedona-heading #sedona-meta,#sedona-order{font:700 clamp(10px,2.15dvh,16px)/1.2 SedonaPanel;text-transform:uppercase;color:var(--dim);margin:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;letter-spacing:1px}
+#sedona-order{border:1px solid currentColor;flex:none;padding:1px 5px 0;margin-left:auto;color:inherit}
+#sedona-seek{appearance:none;cursor:pointer;width:100%;margin:0;padding:0;border:0;height:clamp(18px,4.5dvh,31px);background:linear-gradient(#07080d,#101020 80%,var(--glint)) center/100% 34% no-repeat;flex:none;min-height:0}
+#sedona-seek::-webkit-slider-thumb{appearance:none;background:repeating-linear-gradient(90deg,#41220b88 0 1px,#fff7 1px 2px,transparent 2px 4px) center/17px 8px no-repeat,linear-gradient(#ffe197,#ff9d14);width:39px;height:clamp(13px,3dvh,20px);border:1px solid #0c0913;box-shadow:inset 1px 1px #ffffa7,inset -2px -2px #945110,1px 2px #0006}
+#sedona-deck #sedona-transport{display:grid;grid-template-columns:1fr 1.25fr 1fr 1.55fr 1.6fr 1.15fr;gap:3px;height:clamp(30px,7.4dvh,53px);flex:none}
+#sedona-transport button,#sedona-selector>button{min-height:0;min-width:0;padding:0;display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid #090a10;color:var(--ink);background:linear-gradient(var(--key1),var(--key2));box-shadow:inset 2px 2px #ffffff9e,inset -2px -2px #10162788,1px 1px #0004;font:800 clamp(12px,1.25vw,17px) SedonaPanel;text-transform:uppercase;text-shadow:0 1px #ffffff70;border-radius:0}
+#sedona-transport b{display:grid;place-items:center;min-width:20px;position:relative;height:100%}
+#sedona-transport svg{fill:currentColor;height:clamp(14px,3.8dvh,25px);width:clamp(14px,3.8dvh,25px)}
+#sedona-transport button:disabled{opacity:.56}
+#sedona-transport button:nth-child(-n+3) span{display:none}
+#sedona-favorite[aria-pressed=true] b{color:#ffbc2b}
+#sedona-favorite[aria-pressed=true] svg{stroke:#59390e;stroke-width:1px}
+body[data-sedona-fold=true] #sedona-deck :is(#sedona-transport,#sedona-seek,.sedona-info,#sedona-scope){display:none}
+body[data-sedona-fold=true] #sedona-digits{height:100%}
+body[data-presentation=sedona] #sedona-selector{display:flex;grid-row:3;grid-column:1;margin:0 var(--g);gap:6px;align-items:stretch;min-width:0}
+#sedona-selector>button{width:10%;font-size:clamp(12px,1.5vw,17px)}
+#sedona-tabs{flex:1;min-width:0;overflow:hidden;background:var(--paper);box-shadow:var(--edge)}
+#sedona-tabs .sedona-tab{display:none}
+#sedona-tabs .current{width:100%;height:100%;display:block;border:0;border-radius:0;background:none;color:var(--ph);min-height:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 12px;font:clamp(13px,2.75dvh,19px) SedonaList;font-variant-ligatures:none;font-feature-settings:"liga" 0,"clig" 0}
+#sedona-tabs .current::after{content:'  ▾'}
+#sedona-tabs .current:focus-visible,body[data-input=controller] #sedona-tabs .current:focus{background:var(--selection);color:white}
+#sedona-count{color:var(--t);font:700 clamp(12px,2.5dvh,17px) SedonaPanel;margin:auto 4px}
+body[data-presentation=sedona] #main #grid{grid-column:1;grid-row:4;position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(var(--sedona-count-rows,var(--rows)),minmax(0,1fr));margin:2px var(--g) var(--g);gap:0;min-height:0;align-self:stretch;overflow:hidden;padding:3px 29px 3px 4px;background:var(--paper);box-shadow:var(--edge);border:0;border-radius:0}
+body[data-presentation=sedona] #grid .sedona-row{display:flex;align-items:center;padding:0 8px;gap:10px;height:100%;min-height:0;min-width:0;border:0;border-radius:0;color:var(--ph);background:none;box-shadow:none;transform:none;outline:none;text-align:left;overflow:hidden}
+body[data-presentation=sedona] #grid .sedona-row::after{display:none}
+body[data-presentation=sedona] #grid .sedona-row.presentation-selected{background:var(--selection);box-shadow:inset 0 1px #ffffff44;color:white}
+body[data-presentation=sedona] #grid .game-title{display:block!important;position:static;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0;padding:0;text-shadow:none;font:clamp(12px,min(3dvh,2.1vw),21px)/1.1 SedonaList;font-variant-ligatures:none;font-feature-settings:"liga" 0,"clig" 0;color:inherit}
+.sedona-number{flex:none;min-width:3em;text-align:right;color:var(--dim);font:650 clamp(12px,2.75dvh,19px)/1 SedonaPanel}
+.presentation-selected .sedona-number{color:inherit}
+body[data-presentation=sedona] #grid .favorite-badge{position:static;flex:none;background:none;box-shadow:none;color:#ffd36b;padding:0;font:clamp(12px,3.3dvh,21px)/1 WayfinderClean}
+body[data-presentation=sedona] #sedona-scroll{display:block;grid-column:1;grid-row:4;justify-self:end;margin:6px calc(var(--g) + 4px) calc(var(--g) + 4px) 0;position:relative;width:21px;background:repeating-linear-gradient(#181827 0 2px,#373747 2px 3px);touch-action:none;cursor:pointer}
+body[data-presentation=sedona] #sedona-scroll[hidden]{display:none}
+body[data-presentation=sedona] #sedona-art::before{display:none}
+#sedona-print{cursor:zoom-in}
+#sedona-footer{color:var(--text)}
+body[data-presentation=sedona] #sedona-footer{grid-row:5;gap:12px;padding:0 10px}
+.sedona-hint b.sedona-key{color:#192039;background:#e1e6f0;border:0;font:800 14px SedonaPanel;height:21px;width:21px;padding-top:2px}
+body[data-presentation=sedona] #sedona-footer .sedona-page-help{font-size:13px}
+/* The silver case still has a dark LCD. Give all three menu surfaces
+   the LCD colors, independent of the frame and system palette. */
+body[data-presentation=sedona][data-sedona-skin] :is(#sendai-side,#sd-overview,#kyoto-index)[open]{
+ --sheet-bg:var(--paper);--sheet-ink:#edf2ff;--sheet-accent:var(--ph);
+ --accent:var(--ph);--accent-ink:var(--paper);--panel:var(--paper);--text:#edf2ff;--muted:#c0c9dc;
+ background:var(--paper);color:var(--text);border-radius:2px;border:3px ridge var(--glint)
+}
+body[data-presentation=sedona] #kyoto-index[open] div button.secondary{color:var(--ph);background:#ffffff0a;border:1px solid #ffffff26;border-radius:1px;text-align:left;font-family:SedonaList;font-variant-ligatures:none;font-feature-settings:"liga" 0,"clig" 0}
+body[data-presentation=sedona][data-sedona-skin] :is(#sendai-side,#sd-overview,#kyoto-index)[open] :is(#sendai-actions,#sd-categories,#option-nav,div) button:is(:focus,:hover):enabled{background:var(--selection);color:white;outline:none!important}
+@media(max-width:850px){
+ .sedona-page-help,#sedona-transport button span{display:none}
+ #sedona-position{margin-left:auto}
+ body[data-presentation=sedona] .brand{font-size:17px}
+ #sedona-deck #sedona-transport{grid-template-columns:repeat(6,1fr)}
+}
+@media(max-height:440px){
+ body[data-presentation=sedona] #main{--deck:108px;--keys:22px;--bar:16px;--foot:24px;gap:2px 4px}
+ #sedona-deck #sedona-transport{height:24px}
+ #sedona-deck .sedona-info{display:none}
+ #sedona-heading #sedona-title{font-size:18px}
+ body[data-presentation=sedona] #grid .game-title,.sedona-number{font-size:12px}
+ body[data-presentation=sedona] .sedona-hint{font-size:11px}
+}
+body.input-compact[data-presentation=sedona] .shell{height:calc(var(--input-height) - 40px)}
+body.input-compact[data-presentation=sedona] #main{grid-template-columns:1fr;grid-template-rows:var(--bar) var(--keys) minmax(0,1fr)}
+body.input-compact[data-presentation=sedona] :is(#sedona-art,#sedona-footer,#sedona-deck){display:none!important}
+body.input-compact[data-presentation=sedona] #sedona-selector{grid-row:2}
+body.input-compact[data-presentation=sedona] #main #grid,body.input-compact[data-presentation=sedona] #sedona-scroll{grid-row:3}
+body.input-compact[data-presentation=sedona] #sedona-list{grid-row:1/4}
+
+
+body[data-presentation=sedona] #main #grid.search-empty-grid{display:flex;flex-direction:column;overflow:auto}

@@ -36,9 +36,20 @@ final class AmbientAudio {
     }
     private File file(){return new File(activity.getFilesDir(),prefs.getString("file","ambient-none"));}
     private String source(){return prefs.getString("source",file().isFile()?"custom":"august");}
-    private boolean available(){return source().equals("august")||source().equals("exploration")||(source().equals("custom")&&file().isFile());}
+    private static int bundledTrack(String source){
+        switch(source){
+            case "august": return R.raw.another_august;
+            case "exploration": return R.raw.chiptune_exploration;
+            case "leaflight": return R.raw.leaflight;
+            default: return 0;
+        }
+    }
+    private boolean available(){
+        String selected=source();
+        return bundledTrack(selected)!=0||("custom".equals(selected)&&file().isFile());
+    }
     void select(String source){
-        if(!source.equals("august")&&!source.equals("exploration")&&!source.equals("custom"))return;
+        if(source==null||(bundledTrack(source)==0&&!"custom".equals(source)))return;
         suspend();release();prefs.edit().putString("source",source).apply();waitForOtherAudio();
     }
     String settings(){try{return new JSONObject().put("enabled",prefs.getBoolean("enabled",false)).put("volume",prefs.getInt("volume",20)).put("name",prefs.getString("name","")).put("custom",file().isFile()).put("source",source()).put("available",available()).toString();}catch(Exception e){return "{}";}}
@@ -66,8 +77,9 @@ final class AmbientAudio {
             MediaPlayer next=new MediaPlayer();player=next;
             try{
                 next.setAudioAttributes(attributes);
-                if(source().equals("august")||source().equals("exploration")){
-                    try(android.content.res.AssetFileDescriptor asset=activity.getResources().openRawResourceFd(source().equals("exploration")?R.raw.chiptune_exploration:R.raw.another_august)){
+                int track=bundledTrack(source());
+                if(track!=0){
+                    try(android.content.res.AssetFileDescriptor asset=activity.getResources().openRawResourceFd(track)){
                         next.setDataSource(asset.getFileDescriptor(),asset.getStartOffset(),asset.getLength());
                     }
                 }else next.setDataSource(file().getAbsolutePath());

@@ -26,10 +26,10 @@ body[data-presentation=paloalto] #paloalto-art{grid-column:1;grid-row:3/7;displa
 body[data-presentation=paloalto][data-art-fit=cover] #paloalto-cover{object-fit:cover;aspect-ratio:2/3;width:auto;max-width:100%}
 body[data-presentation=paloalto] #paloalto-cover{border-radius:var(--art-radius,0px);background:var(--panel)}
 body[data-presentation=paloalto][data-cover-border=hairline] #paloalto-cover{border:1px solid var(--line)}
-body[data-presentation=paloalto][data-cover-border=matte] #paloalto-cover{border:6px solid var(--panel)}
+body[data-presentation=paloalto][data-cover-border=matte] #paloalto-cover{border:6px solid var(--panel);border-inline-width:4px}
 /* Preview the opaque stack beneath the artwork, with the backdrop outside it. */
 body[data-presentation=paloalto] #settings-appearance #appearance-preview{padding:24px 5px 12px}
-body[data-presentation=paloalto] #appearance-preview .appearance-sample-space::before{content:'';position:absolute;inset:-8px -6px;background:var(--panel);border:1px solid var(--text);box-shadow:3px 3px 0 var(--panel),4px 4px 0 var(--text);z-index:-1}
+body[data-presentation=paloalto] #appearance-preview .appearance-sample-space::before{content:'';position:absolute;inset:-8px -6px;background:var(--panel);z-index:-1}
 body[data-presentation=paloalto] #appearance-preview .appearance-sample{border:0;border-radius:0;background:transparent;outline:none;box-shadow:none;overflow:visible}
 body[data-presentation=paloalto] #appearance-preview .appearance-sample::after{display:none}
 body[data-presentation=paloalto] #appearance-preview>p{margin-top:28px}
@@ -54,8 +54,16 @@ body[data-presentation=paloalto] #paloalto-hints{position:absolute;left:0;right:
 #paloalto-hints button{display:flex;align-items:center;gap:8px;background:none;padding:0;font:inherit}
 .paloalto-key{display:grid;place-items:center;width:23px;height:23px;border:2px solid;border-radius:50%;font:bold 13px WayfinderClean,sans-serif;background:var(--panel)}
 .paloalto-key.a{border-color:#35ac42}.paloalto-key.b{border-color:#e84747}.paloalto-key.x{border-color:#3986eb}.paloalto-key.y{border-color:#dba900}#paloalto-hints small{color:var(--muted);font-size:10px}
-@media(max-width:750px){body[data-presentation=paloalto] .shell{padding:10px 14px 46px}body[data-presentation=paloalto] #main{gap:6px 12px;padding:0 12px;grid-template-columns:minmax(0,34%) minmax(0,1fr)}.paloalto-tab{padding-inline:10px;font-size:12px}#paloalto-title{font-size:25px}body[data-presentation=paloalto] #grid .game-title{font-size:13px}#paloalto-hints small{display:none}body[data-presentation=paloalto] .brand{min-width:0}body[data-presentation=paloalto] .brand>span:last-child{display:none}}
-@media(max-height:450px){body[data-presentation=paloalto] .topbar{height:48px}body[data-presentation=paloalto] .shell{height:calc(100dvh - 48px);padding-top:6px;padding-bottom:40px}body[data-presentation=paloalto] #main{grid-template-rows:18px 28px 38px 16px minmax(50px,1fr) 30px 26px;gap:3px 12px}#paloalto-title{font-size:23px;padding-bottom:3px}#paloalto-genre{font-size:10px;margin-top:3px}#paloalto-actions button{min-height:24px;padding:2px 10px}#paloalto-actions #paloalto-play{font-size:16px}body[data-presentation=paloalto] #paloalto-footer{font-size:11px}body[data-presentation=paloalto] #grid .game-title{font-size:12px}}
+@media(max-width:750px){body[data-presentation=paloalto] .shell{padding:10px 14px 46px}body[data-presentation=paloalto] #main{gap:6px 12px;padding:0 12px;grid-template-columns:minmax(0,34%) minmax(0,1fr)}.paloalto-tab{padding-inline:10px;font-size:12px}#paloalto-title{font-size:25px}body[data-presentation=paloalto] #grid .game-title{font-size:13px}#paloalto-hints small{display:none}body[data-presentation=paloalto] .brand{min-width:0}body[data-presentation=paloalto] .brand>.mark+span{display:none}}
+@media(max-height:450px){body[data-presentation=paloalto] #paloalto-hints{top:calc(100% + 7px)}body[data-presentation=paloalto] .topbar{height:48px}body[data-presentation=paloalto] .shell{height:calc(100dvh - 48px);padding-top:6px;padding-bottom:40px}body[data-presentation=paloalto] #main{grid-template-rows:18px 28px 38px 16px minmax(50px,1fr) 30px 26px;gap:3px 12px}#paloalto-title{font-size:23px;padding-bottom:3px}#paloalto-genre{font-size:10px;margin-top:3px}#paloalto-actions button{min-height:24px;padding:2px 10px}#paloalto-actions #paloalto-play{font-size:16px}body[data-presentation=paloalto] #paloalto-footer{font-size:11px}body[data-presentation=paloalto] #grid .game-title{font-size:12px}}
+/* Keep all eight rows readable. The active tab already names the stack. */
+@media(max-height:385px){
+ body[data-presentation=paloalto]:not(.input-compact) #main{grid-template-rows:0 28px 26px 0 minmax(0,1fr) 28px 24px;row-gap:2px}
+ body[data-presentation=paloalto]:not(.input-compact) :is(#paloalto-bar,#paloalto-genre,#paloalto-index-label){display:none}
+ body[data-presentation=paloalto]:not(.input-compact) #paloalto-tabs{grid-row:2}
+ body[data-presentation=paloalto] #paloalto-title{font-size:20px;padding-bottom:1px}
+ body[data-presentation=paloalto] #grid .paloalto-row{padding-block:1px}
+}
 body.input-compact[data-presentation=paloalto] .shell{height:calc(var(--input-height) - 60px);padding:4px 12px 12px}
 body.input-compact[data-presentation=paloalto] #main{grid-template-columns:1fr;grid-template-rows:28px 18px minmax(40px,1fr);gap:3px;padding:4px 8px}
 body.input-compact[data-presentation=paloalto] :is(#paloalto-bar,#paloalto-art,#paloalto-heading,#paloalto-actions,#paloalto-footer,#paloalto-hints){display:none}
@@ -64,5 +72,140 @@ body.input-compact[data-presentation=paloalto] #paloalto-index-label{grid-column
 body.input-compact[data-presentation=paloalto] #grid{grid-column:1;grid-row:3;grid-template-rows:repeat(4,minmax(28px,1fr));overflow-y:auto}
 @media(max-height:200px){body.input-compact[data-presentation=paloalto] #main{grid-template-rows:28px 0 minmax(0,1fr)}body.input-compact[data-presentation=paloalto] #paloalto-index-label{display:none}}
 /* Static one-bit texture; only opacity animates, never layout or artwork pixels. */
-body[data-presentation=paloalto] #paloalto-page-flash{position:absolute;grid-area:1 / 1 / -1 / -1;inset:0;z-index:5;pointer-events:none;opacity:0;background:#fff;mix-blend-mode:difference}
-@media(prefers-reduced-motion:reduce){#paloalto-page-flash{display:none!important}}
+
+/* Card catalogue and desk */
+body[data-presentation=paloalto]:not(.input-compact) .topbar{gap:1vw;padding-inline:2vw}
+body[data-presentation=paloalto]:not(.input-compact) .brand{min-width:0}
+body[data-presentation=paloalto]:not(.input-compact) #stack-menu{display:flex;align-items:center}
+body[data-presentation=paloalto]:not(.input-compact) #stack-menu button{padding:6px .7vw;font-size:clamp(12px,1.6vw,21px)}
+body[data-presentation=paloalto]:not(.input-compact) .pix{display:block;height:1em;max-width:100%;fill:currentColor}
+body[data-presentation=paloalto]:not(.input-compact) #main{grid-template-rows:6vh 0 14vh 5vh 1fr 9vh 7vh;row-gap:.65vh}
+body[data-presentation=paloalto]:not(.input-compact) #paloalto-bar{grid-row:1;display:flex;align-items:center;justify-content:space-between}
+body[data-presentation=paloalto]:not(.input-compact) #paloalto-bar button{background:var(--panel);padding:0 1vw;border-radius:0;color:inherit;font:bold clamp(12px,2.9vh,21px) var(--display-font)}
+body[data-presentation=paloalto]:not(.input-compact) #paloalto-title{font-size:min(4vw,6.4vh);border:none;padding:0}
+body[data-presentation=paloalto]:not(.input-compact) #paloalto-title.long{font-size:min(2.5vw,4.3vh);white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+body[data-presentation=paloalto]:not(.input-compact) #paloalto-genre{display:block;margin-top:.7vh}
+body[data-presentation=paloalto]:not(.input-compact) #paloalto-index-label{display:flex;align-items:center;justify-content:space-between;border-block:1px solid var(--text);font-size:clamp(11px,2.4vh,18px);height:100%}
+#stack-page{background:none;font:inherit;padding:0 4px}
+body[data-presentation=paloalto]:not(.input-compact) #grid.stack-short{grid-template-columns:1fr}
+body[data-presentation=paloalto]:not(.input-compact) #paloalto-play{outline:2px solid var(--text);outline-offset:2px;border-radius:4px;box-shadow:none}
+body[data-presentation=paloalto]:not(.input-compact) #paloalto-actions{gap:1.6vw;padding-right:6px}
+body[data-presentation=paloalto]:not(.input-compact) #paloalto-footer{gap:.7vw;justify-content:center}
+body[data-presentation=paloalto]:not(.input-compact) #paloalto-footer button{font:inherit;padding:0 .6vw;height:5vh;min-height:0;white-space:nowrap;max-width:23%;text-overflow:ellipsis;overflow:hidden}
+body[data-presentation=paloalto]:not(.input-compact) #paloalto-footer :is(#stack-prev-stack,#stack-next-stack){flex:1;border:0;box-shadow:none}
+#stack-marks{display:flex}
+body[data-presentation=paloalto]:not(.input-compact) #stack-marks button{border:0;box-shadow:none;display:grid;place-items:center;padding:0;width:1.75vw;font-size:0}
+#stack-marks button:before{content:"";width:.8vw;height:1.2vw;border:1px solid}
+#stack-marks .ink:before{background:currentColor}
+body[data-presentation=paloalto]:not(.input-compact) #paloalto-tabs{display:none}
+body[data-presentation=paloalto]:not(.input-compact)[data-stack-desk] #paloalto-tabs{display:grid;grid-area:3/1/7/-1;grid-template:repeat(3,minmax(0,1fr))/repeat(4,minmax(0,1fr));gap:1vh 1vw;padding:1vh 0;border:0}
+body[data-presentation=paloalto]:not(.input-compact)[data-stack-desk] :is(#grid,#paloalto-art,#paloalto-heading,#paloalto-actions,#paloalto-index-label){visibility:hidden}
+body[data-presentation=paloalto]:not(.input-compact) #paloalto-tabs .paloalto-tab{display:flex;align-items:center;text-align:left;max-width:none;gap:1vw;padding:.8vw;white-space:normal;border:1px solid;border-radius:0;box-shadow:none;font-size:clamp(11px,1.6vw,21px)}
+body[data-presentation=paloalto]:not(.input-compact) #paloalto-tabs .current{background:var(--accent);color:var(--accent-ink)}
+.stack-copy{min-width:0}
+.stack-copy strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.stack-copy small{display:block;padding:0;margin-top:.6vh}
+.stack-mini{height:90%;aspect-ratio:2/3;flex:none;border:1px solid;box-shadow:2px 2px var(--panel),3px 3px currentColor}
+.stack-mini img,#kyoto-index .stack-visited img{width:100%;height:100%;object-fit:contain}
+.paloalto-tab:not(.current) .stack-mini{filter:grayscale(1)}
+body[data-art-fit=cover] .stack-mini img{object-fit:cover}
+/* A floating HyperCard window. The shared chooser still owns focus and navigation. */
+body[data-presentation=paloalto] #kyoto-index[open][data-cards]{
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+ width:min(82vw,1160px);max-width:94vw;max-height:90dvh;overflow:hidden;
+ margin:max(46px,8vh) auto auto;padding:0;box-sizing:border-box;
+ border:2px solid var(--text);border-radius:0;box-shadow:5px 5px 0 var(--text);background:var(--field)
+}
+body[data-presentation=paloalto] #kyoto-index[data-cards]::backdrop{background:transparent;backdrop-filter:none}
+#kyoto-index[data-cards] header{
+ margin:0;display:flex;align-items:center;justify-content:space-between;padding:0 1.3vw;
+ min-height:clamp(34px,7.6vh,60px);border-bottom:1px solid var(--text)
+}
+#kyoto-index[data-cards] header h2{margin:0;font-size:clamp(16px,1.9vw,26px);letter-spacing:normal}
+#kyoto-index[data-cards] header button{background:none;padding:0;font:bold 26px/1 sans-serif;min-width:32px;height:32px;color:var(--text)}
+#kyoto-index[data-cards]::after{
+ content:'A   Choose        B   Back';white-space:pre;text-align:right;padding:1.5vh 1.5vw;
+ border-top:1px solid var(--line);font:clamp(12px,1.25vw,17px)/1.3 var(--display-font)
+}
+#kyoto-index[data-cards] div{
+ min-height:0;overflow-y:auto;scrollbar-width:thin;gap:clamp(7px,1.1vw,16px);padding:clamp(10px,1.35vw,20px)
+}
+#kyoto-index div .stack-visited{
+ position:relative;display:flex;align-items:center;justify-content:flex-start;min-width:0;
+ gap:clamp(8px,1.1vw,16px);padding:clamp(14px,3.1vh,24px) .9vw clamp(6px,1.45vh,14px);
+ text-align:left;white-space:normal;font:600 clamp(14px,1.45vw,21px)/1.14 var(--display-font);
+ background:var(--field);color:var(--text);border:1px solid var(--text);border-radius:0;
+ box-shadow:2px 2px 0 var(--text)
+}
+#kyoto-index div .stack-visited::before{
+ content:'';position:absolute;inset:4px 4px auto;height:7px;
+ background:repeating-linear-gradient(currentColor 0 1px,transparent 1px 3px)
+}
+#kyoto-index div .stack-visited:focus{
+ background:var(--text);color:var(--field);outline:none!important;
+ box-shadow:inset 0 0 0 1px var(--field),2px 2px 0 var(--text)
+}
+#kyoto-index .stack-visited img{flex:none;width:clamp(36px,8.25vh,74px);height:auto;aspect-ratio:2/3;border:1px solid currentColor;box-shadow:1px 1px 0 currentColor}
+@media(min-width:900px){
+ body[data-presentation=paloalto] #kyoto-index[open][data-cards][data-many-cards]{margin-top:max(44px,7.6vh);max-height:calc(98dvh - max(44px,7.6vh))}
+ #kyoto-index[data-cards][data-many-cards] div{gap:1.45vh;padding:1.8vh 1.3vw}
+ #kyoto-index[data-cards][data-many-cards] div .stack-visited{padding:2.4vh .8vw 1vh}
+}
+@media(max-width:899px){
+ body[data-presentation=paloalto] #kyoto-index[open][data-cards]{width:94vw;margin-top:calc(40px + 1.2vh);max-height:calc(96dvh - 40px)}
+}
+body[data-presentation=paloalto] #kyoto-index[open]:is([data-cards="1"],[data-cards="2"]){width:min(94vw,720px)}
+body[data-presentation=paloalto] #kyoto-index[open][data-cards="1"]{width:min(94vw,440px)}
+body[data-art-fit=cover] #kyoto-index .stack-visited img{object-fit:cover}
+#kyoto-index .stack-visited span{flex:1;min-width:0}
+#kyoto-index .stack-visited strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+#kyoto-index .stack-visited small{display:block;font-size:.8em;font-weight:400;margin-top:.6vh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-presentation=paloalto]:not(.input-compact)[data-stack-desk] #stack-visited{display:block}
+body[data-presentation=paloalto]:not(.input-compact) #paloalto-title .pix.wrapped{font-size:min(2.5vw,4.3vh);height:2.1em}
+body[data-presentation=paloalto][data-stack-desk] #main #paloalto-tabs:not(:focus-within) .paloalto-tab.current{background:var(--panel);color:var(--text);box-shadow:inset 0 0 0 2px var(--text)}
+@media(max-width:750px){
+ body[data-presentation=paloalto][data-stack-desk] #paloalto-hints small{display:block}
+ body[data-presentation=paloalto][data-stack-desk] #paloalto-hints{gap:2vw}
+}
+body.input-compact #stack-menu{display:none}
+@media(max-width:850px){
+
+ body[data-presentation=paloalto]:not(.input-compact) .search{min-width:70px}
+ body[data-presentation=paloalto]:not(.input-compact) #paloalto-play{min-width:76px}
+ body[data-presentation=paloalto]:not(.input-compact) #paloalto-actions button{padding:2px 7px;font-size:13px}
+}
+
+body[data-presentation=paloalto]:not(.input-compact) #stack-menu,body[data-presentation=paloalto]:not(.input-compact) .brand,body[data-presentation=paloalto]:not(.input-compact) #stack-menu button{flex:none;width:auto}
+body[data-presentation=paloalto]:not(.input-compact) .search{flex:1;min-width:60px}
+body[data-presentation=paloalto]:not(.input-compact) #stack-menu button{font-size:clamp(13px,1.8vw,22px)}
+body[data-presentation=paloalto]:not(.input-compact) #paloalto-actions .pix{margin:auto}
+body[data-presentation=paloalto]:not(.input-compact) #paloalto-footer :is(#paloalto-count:empty,#paloalto-position:empty),body[data-presentation=paloalto]:not(.input-compact)[data-stack-desk] :is(#stack-prev-stack,#stack-next-stack),body[data-presentation=paloalto]:not(.input-compact) #paloalto-hints button[hidden]{display:none}
+body[data-presentation=paloalto]:not(.input-compact) #paloalto-count:before{content:none}
+body[data-presentation=paloalto]:not(.input-compact) #stack-next-stack{order:1}
+body[data-presentation=paloalto]:not(.input-compact) #stack-marks button{max-width:none}
+body[data-presentation=paloalto]:not(.input-compact) #paloalto-hints{background:transparent;width:max-content;padding-inline:12px;margin:auto}
+body[data-presentation=paloalto]:not([data-backdrop=flat]) #paloalto-hints :is(button span:last-child,small){text-shadow:0 0 2px var(--panel),0 0 4px var(--panel)}
+@media(max-width:950px){body[data-presentation=paloalto]:not(.input-compact) .brand>.mark+span{display:none}}
+
+
+/* Macintosh menu bar. Find reveals the shared search field in place. */
+body[data-presentation=paloalto]:not(.input-compact) .topbar{--menu-height:clamp(40px,7vh,56px);height:var(--menu-height);background:var(--field);padding:0 1.4vw;gap:.35vw}
+body[data-presentation=paloalto]:not(.input-compact) .shell{height:calc(100dvh - clamp(40px,7vh,56px))}
+body[data-presentation=paloalto]:not(.input-compact) .topbar :where(#menu,.brand>span,.app-actions,.search){display:none}
+body[data-presentation=paloalto]:not(.input-compact) .topbar .brand{display:grid;place-items:center;width:5vw;height:100%;padding:0;min-width:34px}
+body[data-presentation=paloalto]:not(.input-compact) .topbar .brand:before{content:'';width:clamp(22px,2.7vw,36px);aspect-ratio:30/26;background:currentColor;mask:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 26'%3E%3Cpath fill='none' stroke='black' stroke-width='2' d='M2 9h19v15H2z M6 8V5h19v15h-3 M10 4V1h19v15h-3 M6 14h11 M6 18h7'/%3E%3C/svg%3E")}
+body[data-presentation=paloalto]:not(.input-compact) .topbar #stack-menu{display:flex;flex:1;min-width:0;height:100%;gap:0}
+body[data-presentation=paloalto]:not(.input-compact) .topbar #stack-menu button{display:flex;align-items:center;gap:.75vw;height:100%;padding:0 1.3vw;font-size:clamp(14px,1.9vw,25px);color:var(--text)}
+body[data-presentation=paloalto]:not(.input-compact) .topbar #stack-menu #stack-visited{margin-left:auto}
+body[data-presentation=paloalto]:not(.input-compact) #stack-visited:before{content:'';width:1.22em;height:1.1em;background:currentColor;mask:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2' d='M1 1h9v8H1z M15 1h9v8h-9z M1 14h9v8H1z M15 14h9v8h-9z'/%3E%3C/svg%3E")}
+body[data-presentation=paloalto]:not(.input-compact) .topbar #stack-menu button:is(:active,:focus-visible),body[data-presentation=paloalto]:not(.input-compact) .topbar .brand:is(:active,:focus-visible){background:var(--text);color:var(--field)}
+body[data-presentation=paloalto]:not(.input-compact) .topbar:has(#stack-menu.empty-library) .app-actions{display:flex}
+body[data-presentation=paloalto]:not(.input-compact) .topbar:has(#stack-menu.empty-library) .app-actions :is(#open-apps,#settings-button){display:none}
+body[data-presentation=paloalto]:not(.input-compact):is(.search-focused,:has(#search:not(:placeholder-shown))) .topbar .search{display:flex;max-width:none;flex:1;height:32px}
+body[data-presentation=paloalto]:not(.input-compact):is(.search-focused,:has(#search:not(:placeholder-shown))) .topbar #stack-menu{flex:none}
+@media(max-width:800px){
+ body[data-presentation=paloalto]:not(.input-compact):is(.search-focused,:has(#search:not(:placeholder-shown))) .topbar #stack-menu{display:none}
+}
+@media(max-height:360px){
+ body[data-presentation=paloalto]:not(.input-compact) #grid{row-gap:1px}
+}

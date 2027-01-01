@@ -20,21 +20,21 @@ const fixture=Array.from({length:60},(_,i)=>({id:'g'+i,title:i===0?'Monument Val
  await page.evaluate(long=>{applyAppearanceValues(builtinAppearancePresets.find(p=>p.name==='Homage').values);genre=long;update()},long);
  for(const [width,height] of [[1920,1080],[1097,592],[1024,768],[1280,800],[1200,800],[1680,720]]){
  await page.setViewportSize({width,height});await page.waitForTimeout(180);
- const state=await page.evaluate(()=>{const h=$('#showcase-category'),s=h.firstElementChild;return {active:h.classList.contains('milan-marquee'),distance:s.scrollWidth-h.clientWidth,animation:getComputedStyle(s).animationName,count:$('#showcase-count').getBoundingClientRect().right,heading:h.getBoundingClientRect().right}});
- assert.ok(state.active&&state.distance>1,JSON.stringify(state));assert.equal(state.animation,'milan-category-scroll');assert.ok(state.count>state.heading);
+ const state=await page.evaluate(()=>{const h=$('#showcase-category'),s=h.firstElementChild;return {text:s.textContent,width:s.scrollWidth-h.clientWidth,height:s.scrollHeight-$('#showcase-heading').clientHeight,animation:getComputedStyle(s).animationName}});
+ assert.equal(state.text,long);assert.ok(state.width<=1&&state.height<=1,JSON.stringify(state));assert.equal(state.animation,'none');
  }
- await page.evaluate(()=>showDialog('#settings-dialog'));await page.waitForTimeout(60);assert.equal(await page.locator('.milan-category-text').evaluate(n=>getComputedStyle(n).animationPlayState),'paused');await page.evaluate(()=>nativeBack());
+ await page.evaluate(()=>showDialog('#settings-dialog'));await page.waitForTimeout(60);assert.equal(await page.locator('.milan-category-text').evaluate(n=>n.getAnimations().length),0);await page.evaluate(()=>nativeBack());
  await page.emulateMedia({reducedMotion:'reduce'});assert.equal(await page.locator('.milan-category-text').evaluate(n=>getComputedStyle(n).animationName),'none');await page.emulateMedia({reducedMotion:'no-preference'});
- await page.evaluate(()=>{genre='Puzzles';update()});await page.waitForTimeout(100);assert.equal(await page.locator('#showcase-category').evaluate(n=>n.classList.contains('milan-marquee')),false);
+ await page.evaluate(()=>{genre='Puzzles';update()});await page.waitForTimeout(100);assert.equal(await page.locator('#showcase-category').evaluate(n=>n.classList.contains('two-lines')),false);
  await page.evaluate(()=>{genre='A very long user category name that must remain usable';update()});await page.waitForTimeout(100);
  await page.screenshot({path:path.join(out,'milan-category-marquee.png')});
- console.log('PASS Milan overflow, six sizes, short heading, dialog pause, reduced motion');
+ console.log('PASS Milan overflow, six sizes, short heading, static heading in dialogs, reduced motion');
  const report=[];await page.setViewportSize({width:1097,height:592});
  for(const mode of await page.evaluate(()=>[...$('#presentation').options].map(o=>o.value))){
  await page.evaluate(({mode,long})=>{setPresentation(mode);genre=long;favoritesOnly=false;update()},{mode,long});await page.waitForTimeout(240);
  const found=await page.evaluate(long=>[...document.querySelectorAll('h1,h2,button,span')].filter(n=>n.getBoundingClientRect().width>0&&n.getBoundingClientRect().height>0&&n.textContent.includes(long)&&n.scrollWidth>n.clientWidth+2&&getComputedStyle(n).overflowX==='hidden'&&getComputedStyle(n).textOverflow==='ellipsis').map(n=>({id:n.id,cls:n.className,text:n.textContent.slice(0,95)})),long);
  if(found.length)report.push({mode,found});
  }
- fs.writeFileSync(path.join(out,'category-overflow-review.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report));await page.evaluate(long=>{setPresentation('milan');genre=long;update()},long);await page.waitForTimeout(250);assert.equal(await page.locator('#showcase-category').evaluate(n=>n.classList.contains('milan-marquee')),true,'return to Milan');assert.deepEqual(errors,[]);
+ fs.writeFileSync(path.join(out,'category-overflow-review.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report));await page.evaluate(long=>{setPresentation('milan');genre=long;update()},long);await page.waitForTimeout(250);assert.equal(await page.locator('#showcase-category').evaluate(n=>n.classList.contains('two-lines')),true,'return to Milan');assert.deepEqual(errors,[]);
  }finally{await browser.close();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -29,9 +29,13 @@ final class StartupVideo {
     void play(){
         dismiss();if(activity.isFinishing()||activity.isDestroyed())return;
         hideStartupStatusBar();
-        root.getChildAt(0).setVisibility(View.INVISIBLE);overlay=new FrameLayout(activity);overlay.setBackgroundColor(activity.getWindow().getStatusBarColor());overlay.setClickable(true);overlay.setOnTouchListener((v,e)->{if(e.getAction()==android.view.MotionEvent.ACTION_UP)finishPlayback();return true;});
+        root.getChildAt(0).setVisibility(View.INVISIBLE);overlay=new FrameLayout(activity);overlay.setBackgroundColor(activity.getWindow().getStatusBarColor());
+        // MainActivity consumes physical taps through release. Expose the same
+        // action on one accessible node for either type of opening.
+        overlay.setContentDescription(activity.getString(R.string.skip_startup));
+        overlay.setOnClickListener(v->finishPlayback());
         if(!custom().isFile()){playAnimation();return;}
-        video=new VideoView(activity);video.setFocusable(false);video.setOnTouchListener((v,e)->{if(e.getAction()==android.view.MotionEvent.ACTION_UP)finishPlayback();return true;});
+        video=new VideoView(activity);video.setFocusable(false);video.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         overlay.addView(video,new FrameLayout.LayoutParams(-1,-1,Gravity.CENTER));
         root.addView(overlay,new FrameLayout.LayoutParams(-1,-1));
         final VideoView current=video;
@@ -42,6 +46,7 @@ final class StartupVideo {
     }
     private void playAnimation(){
         final WebView current=new WebView(activity);animation=current;
+        current.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         openingColor=activity.getWindow().getStatusBarColor();current.setBackgroundColor(openingColor);current.setFocusable(false);current.setSoundEffectsEnabled(false);
         WebSettings settings=current.getSettings();settings.setJavaScriptEnabled(true);settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setAllowFileAccess(false);settings.setAllowContentAccess(false);settings.setBlockNetworkLoads(true);
@@ -77,8 +82,15 @@ final class StartupVideo {
         hideStatusBar(w);curtain.show();w.setLayout(-1,-1);hideStatusBar(w);
         black.animate().alpha(1).setDuration(200).withEndAction(()->{
             if(token!=transition)return;
+            // Let the library lay out at its final height under the opaque curtain.
+            restoreStatusBar();
+            // The top window also controls fullscreen layout on older Android.
+            if(Build.VERSION.SDK_INT<30&&!wasFullscreen){
+                w.setStatusBarColor(activity.getWindow().getStatusBarColor());
+                w.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+            }
             removeVideo();
-            black.animate().alpha(0).setStartDelay(150).setDuration(350).withEndAction(()->{if(token==transition&&curtain!=null){curtain.dismiss();curtain=null;restoreStatusBar();}}).start();
+            black.animate().alpha(0).setStartDelay(150).setDuration(350).withEndAction(()->{if(token==transition&&curtain!=null){curtain.dismiss();curtain=null;}}).start();
         }).start();
     }
     private void removeVideo(){if(timeout!=null)handler.removeCallbacks(timeout);if(animation!=null){WebView old=animation;animation=null;old.removeJavascriptInterface("StartupHost");old.stopLoading();old.onPause();if(overlay!=null)overlay.removeView(old);old.destroy();}if(video!=null){video.setOnCompletionListener(null);video.setOnErrorListener(null);video.setOnPreparedListener(null);video.stopPlayback();video=null;}if(overlay!=null){root.removeView(overlay);overlay=null;root.getChildAt(0).setVisibility(View.VISIBLE);((MainActivity)activity).focusStartupGame();}}

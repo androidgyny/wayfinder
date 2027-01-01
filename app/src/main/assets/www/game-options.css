@@ -1,0 +1,99 @@
+/* Shared game and category sheet. Keep the tabs and controller hints fixed
+   while the actions scroll independently on short screens. */
+body[data-presentation] :is(#sendai-side,#sd-overview)[open]{
+ --sheet-bg:var(--panel);--sheet-ink:var(--text);--sheet-accent:var(--accent);
+ display:flex;flex-direction:column;overflow:hidden;
+ width:clamp(378px,38vw,560px);max-width:100vw;height:100vh;height:100dvh;
+ padding:clamp(10px,2.5vh,24px) clamp(16px,2vw,30px);
+ color:var(--sheet-ink);background:var(--sheet-bg);
+ font-family:inherit;font-size:clamp(15px,1.52vw,20px);line-height:1.25;letter-spacing:normal;
+ text-align:left;text-transform:none;user-select:none;box-shadow:0 0 34px #0004
+}
+body[data-presentation] #sendai-side.options-left{inset:0 auto 0 0}
+body[data-presentation] #sendai-side::backdrop{background:#06091259;backdrop-filter:none}
+body[data-presentation=dashboard] :is(#sendai-side,#sd-overview)[open]{--sheet-bg:#131a23;--sheet-ink:#f6f8fb;--sheet-accent:var(--bx-accent)}
+body[data-presentation=sendai] :is(#sendai-side,#sd-overview)[open]{--sheet-bg:rgba(12,20,36,.95);--sheet-ink:#fff;--sheet-accent:#b9dcff}
+body[data-presentation] #sd-overview header{
+ padding:0 0 clamp(7px,2vh,16px) 12px;margin:0 0 5px;border-bottom:1px solid var(--line)
+}
+body[data-presentation] #sd-overview #sd-categories button[aria-current=true]:not(:focus,:hover){
+ background:var(--hover);background:color-mix(in srgb,var(--sheet-ink) 11%,transparent);
+ box-shadow:inset 3px 0 var(--sheet-accent);font-weight:700;color:var(--sheet-ink)
+}
+body[data-presentation] :is(#sendai-side,#sd-overview) header{flex:none;gap:6px}
+body[data-presentation] :is(#sendai-side,#sd-overview) button{font:inherit;color:inherit;line-height:1.2;letter-spacing:normal;text-transform:none;white-space:normal}
+body[data-presentation] :is(#sendai-side,#sd-overview) header button{font-size:.93em;padding:8px 13px;min-height:36px}
+body[data-presentation] :is(#sendai-side,#sd-overview) header .sd-dismiss{padding:0;width:38px;min-width:38px;height:38px;font:24px/1 system-ui}
+body[data-presentation] :is(#sendai-side,#sd-overview) header button[aria-pressed=true]{
+ color:inherit;background:transparent;box-shadow:inset 0 -3px var(--sheet-accent);border-radius:0;font-weight:700
+}
+#option-summary{flex:none;display:flex;align-items:center;gap:17px;min-width:0;padding:clamp(9px,2.3vh,22px) 3px;margin-bottom:5px;border-bottom:1px solid var(--line)}
+#option-info{flex:1;min-width:0}
+body[data-presentation] :is(#sendai-side,#sd-overview) :is(#sendai-side-title,#sd-overview-title){
+ color:inherit;font:inherit;font-weight:710;font-size:1.25em;letter-spacing:-.016em;line-height:1.15;
+ border:0;padding:0;margin:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden
+}
+#option-cover{width:clamp(76px,15.5vh,130px);aspect-ratio:2/3;flex:none;border-radius:5px;overflow:hidden;background:var(--field);box-shadow:0 3px 11px #0004}
+#option-cover img:not([hidden]){display:block;width:100%;height:100%;object-fit:cover}
+body[data-art-fit=contain] #option-cover img{object-fit:contain}
+body[data-cover-corners=square] #option-cover{border-radius:0}
+body[data-cover-corners=rounded] #option-cover{border-radius:12px}
+#option-info p{margin:6px 0 0;font-size:.88em;color:inherit;line-height:1.25;overflow-wrap:anywhere}
+#option-info #option-category{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#option-info #option-played{opacity:.82;font-size:.82em}
+#option-nav:not([hidden]){display:flex;align-items:center;gap:8px;font-size:.8em;margin:8px 0 0;font-variant-numeric:tabular-nums}
+body[data-presentation] #option-nav button{padding:0;min-width:38px;height:32px;min-height:0;font:23px/1 system-ui;border:1px solid var(--line);border-radius:6px}
+#sendai-side[data-tab=category] :is(#option-cover,#option-nav,#option-info p){display:none!important}
+body[data-presentation] :is(#sendai-side,#sd-overview) :is(#sendai-actions,#sd-categories){
+ flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
+ scrollbar-color:var(--muted) transparent;padding:10px 4px;scroll-padding:10px;touch-action:pan-y;
+ mask-image:linear-gradient(transparent,#000 11px,#000 calc(100% - 11px),transparent)
+}
+body[data-presentation] :is(#sendai-side,#sd-overview) :is(#sendai-actions,#sd-categories) button{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;padding:.58em .8em;
+ min-height:clamp(38px,7.1vh,56px);margin:2px 0;overflow-wrap:anywhere;text-align:left;
+ border-radius:7px;background:none;border:0;box-shadow:none;color:var(--sheet-ink)
+}
+body[data-presentation] :is(#sendai-side,#sd-overview) :is(#sendai-actions,#sd-categories) small{font-size:.83em;opacity:.8}
+body[data-presentation] :is(#sendai-side,#sd-overview) :is(#sendai-actions,#sd-categories) button:is(:focus,:hover):enabled,
+body[data-presentation] :is(#sendai-side,#sd-overview) header button:is(:focus,:hover):enabled,
+body[data-presentation] :is(#sendai-side,#sd-overview) #option-nav button:is(:focus,:hover):enabled{
+ color:var(--sheet-bg);background:var(--sheet-ink);outline:none!important;box-shadow:none
+}
+body[data-presentation] :is(#sendai-side,#sd-overview) footer{
+ flex:none;display:flex;justify-content:space-evenly;align-items:center;gap:12px;
+ border-top:1px solid var(--line);margin:5px 0 0;padding:12px 0 0;flex-wrap:nowrap;
+ font:inherit;font-size:clamp(13px,1.25vw,16px);color:inherit
+}
+body[data-presentation] :is(#sendai-side,#sd-overview) footer span{gap:9px}
+body[data-presentation] :is(#sendai-side,#sd-overview)[data-hints=filled] footer b{background:var(--sheet-ink);color:var(--sheet-bg)}
+@media(max-height:480px){
+ body[data-presentation] :is(#sendai-side,#sd-overview)[open]{padding:7px 14px;font-size:15px;width:clamp(342px,48vw,440px)}
+ #option-summary{padding:7px 3px;gap:12px;margin-bottom:1px}
+ #option-cover{width:64px}
+ body[data-presentation] :is(#sendai-side,#sd-overview) #sendai-side-title{font-size:17px;-webkit-line-clamp:2}
+ #option-info p{margin-top:3px}
+ #option-info #option-category{-webkit-line-clamp:1}
+ #option-nav:not([hidden]){margin-top:4px}
+ body[data-presentation] #option-nav button{height:27px}
+ body[data-presentation] :is(#sendai-side,#sd-overview) footer{margin-top:3px;padding-top:6px}
+ body[data-presentation] :is(#sendai-side,#sd-overview) :is(#sendai-actions,#sd-categories) button{min-height:35px;padding:7px 10px}
+}
+@media(max-height:325px){
+ #option-cover{width:54px}
+ body[data-presentation] :is(#sendai-side,#sd-overview) #sendai-side-title{-webkit-line-clamp:1}
+ body[data-presentation] :is(#sendai-side,#sd-overview) footer{font-size:12px;gap:6px;padding-top:4px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #sendai-side.options-left[open]{animation-name:option-in-left}
+ @keyframes option-in-left{from{transform:translateX(-100%);opacity:.4}}
+}
+body[data-presentation=library] #lb-bar{gap:clamp(5px,1.1vw,16px)}
+body[data-presentation=library] #lb-bar button{white-space:nowrap}
+@media(max-width:880px){
+ body[data-presentation=library] #lb-bar #lb-position,body[data-presentation=library] #lb-bar #lb-fav{display:none}
+ body[data-presentation=library] #lb-bar button{padding-inline:5px}
+}
+@media(max-width:490px){
+ body[data-presentation=library] #lb-bar #lb-edit{display:none}
+}

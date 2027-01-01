@@ -25,14 +25,76 @@ function selectSettingsSection(key,focus=false){
  if(changed&&content)content.scrollTop=settingsScroll.get(key)||0;
 }
 function enterSettingsSection(){const p=settingsActivePanel(),remembered=settingsFocus.get(settingsSection);controllerFocus(focusableControl(remembered)?remembered:dialogControls(p)[0],true)}
-function settingsOpened(){selectSettingsSection(settingsSection);controllerFocus($('#settings-nav-'+settingsSection),true)}
+function settingsOpened(){if(settingsSection==='appearance')layoutPreview.beginOpening();selectSettingsSection(settingsSection);controllerFocus($('#settings-nav-'+settingsSection),true)}
 function settingsBack(){
  if(topDialog()?.id!=='settings-dialog')return false;
  if(!document.activeElement?.closest('#settings-navigation')){controllerFocus($('#settings-nav-'+settingsSection),true);return true;}
  return false;
 }
+// Build the index on demand. Some layouts move the same control between groups.
+function settingsJumpLabel(node){
+ if(!node)return '';
+ // Text from a wrapping label must exclude every option of its select.
+ if(node.matches('select,input,textarea,button'))return '';
+ return [...node.childNodes].map(n=>n.nodeType===Node.TEXT_NODE?n.textContent:
+  n.nodeType===Node.ELEMENT_NODE?settingsJumpLabel(n):'').join(' ').trim()
+}
+function openSettingsJump(){
+ const panel=settingsActivePanel(),menu=$('#settings-index-dialog'),list=$('#settings-index-list');
+ if(!panel||menu.open)return;
+ const seen=new Set(),last=settingsFocus.get(settingsSection);
+ let current=null;
+ list.replaceChildren();
+ $('#settings-index-dialog-title').textContent=$('#settings-nav-'+settingsSection).textContent+' · Jump to';
+ for(const target of dialogControls(panel)){
+  const item=target.closest('#preset-options')||target.closest('.settings-row')||target;
+  if(seen.has(item))continue;
+  const label=item.id==='preset-options'?'Appearance presets':
+   item.querySelector('h3')?.textContent||target.getAttribute('aria-label')||
+   settingsJumpLabel(target.labels?.[0])||settingsJumpLabel(item.querySelector('label,span'))||
+   (target.matches('select')?target.id.replaceAll('-',' '):target.innerText);
+  if(!label?.trim())continue;
+  seen.add(item);
+  const b=el('button','secondary');
+  b.type='button';
+  b.append(el('span','',label.trim().replace(/\s+/g,' ')));
+  const value=(item.id==='preset-options'?$('#settings-current-look').textContent.replace(/^Current look\s*·\s*/,''):target.selectedOptions?.[0]?.textContent)||(target.type==='checkbox'?(target.checked?'On':'Off'):'');
+  if(value)b.append(el('small','',value));
+  else if(target.type==='range')b.append(el('small','',target.getAttribute('aria-valuetext')||target.parentElement.querySelector('output')?.textContent||target.value));
+  b.onclick=()=>{
+   hideDialog('#settings-index-dialog');
+   if(focusableControl(target))controllerFocus(target,true);
+   else enterSettingsSection()
+  };
+  if(last&&item.contains(last)){current=b;b.setAttribute('aria-current','true')}
+  list.append(b)
+ }
+ if(!list.children.length){enterSettingsSection();return}
+ showDialog('#settings-index-dialog');controllerFocus(current||list.firstElementChild,true)
+}
+function initSettingsJump(dialog){
+ const menu=settingsSubmenu('settings-index-dialog','Jump to');
+ const list=el('div');list.id='settings-index-list';menu.append(list);
+ const jump=settingsButton('settings-jump','Jump to…',openSettingsJump);
+ jump.setAttribute('aria-haspopup','dialog');
+ dialog.append(jump)
+}
+function settingsIndexPage(action){
+ const list=$('#settings-index-list'),items=[...list.children];
+ const stride=items[1]?.offsetTop-items[0]?.offsetTop||44;
+ const page=Math.max(1,Math.floor(list.clientHeight/stride)-1);
+ const step=action==='pageDown'?page:-page;
+ const i=Math.max(0,items.indexOf(document.activeElement));
+ controllerFocus(items[Math.max(0,Math.min(items.length-1,i+step))],true)
+}
 function settingsController(action){
  if(topDialog()?.id!=='settings-dialog')return false;
+ if(action==='search'){openSettingsJump();return true}
+ if(action==='genrePrev'||action==='genreNext'){
+  const keys=[...settingsPanels.keys()],i=keys.indexOf(settingsSection);
+  selectSettingsSection(keys[(i+(action==='genreNext'?1:-1)+keys.length)%keys.length],true);
+  return true
+ }
  const nav=document.activeElement?.closest('#settings-navigation');
  if(nav){
   const buttons=[...nav.children],i=buttons.indexOf(document.activeElement);
@@ -60,6 +122,7 @@ function refreshSettingsSummaries(){
  if(!$('#settings-current-look'))return;
  const snapshot=appearanceSnapshot(),matches=availableAppearancePresets().filter(p=>Object.entries(p.values).every(([k,v])=>k==='preserveOtherSettings'||presetValueMatches(k==='sort'?sort:snapshot[k],v)));
  const chosen=matches.find(p=>p.name===$('#appearance-presets').value)||matches[matches.length-1];
+ $('#settings-current-look').dataset.match=chosen?.name||'';
  $('#settings-current-look').textContent=chosen?'Current look · '+chosen.name:'Current look · Custom';
  $('#settings-ai-summary').textContent=!$('#gemini-remove').disabled?'API key saved on this device':'Optional · No API key saved';
  $('#settings-startup-summary').textContent=($('#startup-enabled').checked?'On · ':'Off · ')+$('#startup-name').textContent;
@@ -90,7 +153,7 @@ function setupSettings(){
  const current=el('p','muted');current.id='settings-current-look';preset.prepend(current);preset.querySelector('.settings-row p').textContent='Choose a look, then preview or apply it.';
  new MutationObserver(()=>{status.textContent=$('#preset-status').textContent;if(manage.open){const selected=$('#appearance-presets').value;saved.replaceChildren(new Option('Choose a saved preset…',''),...appearancePresets.map(p=>new Option(p.name,p.name)));saved.value=selected;}}).observe($('#preset-status'),{childList:true});
  const preview=$('#appearance-preview'),controls=el('div','settings-appearance-controls');preview.remove();while(appearance.children.length>1)controls.append(appearance.children[1]);
- const canvas=el('div','settings-appearance-body');canvas.append(controls,preview);appearance.append(canvas);
+ const canvas=el('div','settings-appearance-body');const rail=el('div','preview-rail'),screen=el('div');screen.id='layout-preview';screen.setAttribute('aria-hidden','true');rail.append(screen,preview);canvas.append(controls,rail);appearance.append(canvas);
  for(const [id,text] of Object.entries({'art-fit':'Fit keeps the whole image; Fill crops to fill the tile.','palette':'Colors for your library.','typography':'Font for titles and headings.','cover-shadow':'Depth beneath covers.','cover-border':'An edge around covers.','cover-corners':'Artwork shape.','interface-contrast':'Definition of labels and separators.','title-weight':'Emphasis of game titles.'})){const p=$('#'+id).closest('.settings-row').querySelector('p');if(p)p.textContent=text;}
  const nav=el('nav');nav.id='settings-navigation';nav.setAttribute('aria-label','Settings sections');const body=el('div');body.id='settings-content';
  for(const [key,title,panel] of [['appearance','Appearance',appearance],['library','Library',library],['apps','Apps',apps],['sound','Sound & startup',sound],['system','System & help',system]]){
@@ -98,7 +161,8 @@ function setupSettings(){
  }
  const shell=el('div');shell.id='settings-shell';shell.append(nav,body);dialog.append(shell);dialog.setAttribute('aria-label','Settings');
  nav.addEventListener('focusin',e=>{const key=e.target.dataset.section;if(key&&key!==settingsSection)selectSettingsSection(key)});
- const hint=el('p','muted','A · Open    B · Back');hint.id='settings-navigation-hint';dialog.append(hint);
+ initSettingsJump(dialog);initPresetTour();
+ const hint=el('p','muted','LB / RB Sections　 Y Jump to　 A Open　 B Back');hint.id='settings-navigation-hint';dialog.append(hint);
  body.addEventListener('focusin',e=>{if(settingsActivePanel()?.contains(e.target))settingsFocus.set(settingsSection,e.target)});
  dialog.addEventListener('cancel',e=>{e.preventDefault();if(!settingsBack())hideDialog('#settings-dialog')});
  dialog.addEventListener('change',refreshSettingsSummaries);dialog.addEventListener('input',refreshSettingsSummaries);dialog.addEventListener('click',refreshSettingsSummaries);for(const d of [manage,ai,startup])d.addEventListener('close',refreshSettingsSummaries);

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 600" preserveAspectRatio="none">
+ <defs>
+  <pattern id="stars" width="293" height="179" patternUnits="userSpaceOnUse">
+   <path fill="none" stroke="#e0f2ff" stroke-width="1.4" stroke-linecap="round" opacity=".68" d="M23 22h.1M61 159h.1M39 68h.1M274 84h.1M252 123h.1M117 137h.1M177 66h.1M155 74h.1M190 7h.1M177 128h.1M255 15h.1M98 64h.1M197 152h.1M30 123h.1"/>
+   <path fill="none" stroke="#d6efff" opacity=".52" stroke-linecap="round" d="M14 47h.1M172 4h.1M80 61h.1M102 36h.1M141 29h.1M147 147h.1M160 75h.1M151 78h.1M16 136h.1M6 157h.1M68 108h.1M39 112h.1M273 171h.1M230 65h.1M222 64h.1M201 103h.1M240 118h.1M283 60h.1M282 57h.1M284 58h.1M85 149h.1M83 8h.1M6 17h.1M259 135h.1M163 164h.1"/>
+  </pattern>
+  <path id="flare" d="M0-5Q.3-.5 4 0Q.3.4 0 5Q-.3.5-4 0Q-.3-.5 0-5" fill="#fff7dd"/>
+  <g id="pine"><path d="m0 0 6 2-2-4 4 1-5-7 3 1-4-8 2 1-4-13-4 13 2-1-4 8 3-1-5 7 4-1-2 4Z"/></g>
+  <g id="grove">
+   <use href="#pine" x="0" y="1"/><use href="#pine" transform="translate(10 1) scale(.7)"/><use href="#pine" transform="translate(22 0) scale(.87 1.5)"/>
+   <use href="#pine" x="30" y="3"/><use href="#pine" transform="translate(39 -1) scale(.65)"/><use href="#pine" transform="translate(46 -1) scale(.6 .84)"/>
+  </g>
+ </defs>
+ <path d="M0 0H1100V480H0Z" fill="url(#stars)"/>
+ <g opacity=".94">
+  <use href="#flare" x="56" y="117"/><use href="#flare" x="299" y="336"/><use href="#flare" x="500" y="80"/><use href="#flare" x="734" y="150"/>
+  <use href="#flare" x="648" y="405"/><use href="#flare" x="1067" y="269"/><use href="#flare" x="440" y="219"/><use href="#flare" x="195" y="169"/>
+ </g>
+ <g fill="none" stroke="#b7d4ff" opacity=".19">
+  <circle cx="365" cy="443" r="361"/><circle cx="365" cy="443" r="355" stroke-dasharray="1 14.49" stroke-width="10"/>
+  <circle cx="365" cy="443" r="350" stroke-dasharray="1 75.35" stroke-width="20"/>
+  <circle cx="365" cy="443" r="270" stroke-dasharray="2 6"/>
+ </g>
+ <path fill="#4c4278" opacity=".58" d="M0 458l50-14 40 14 27-9 29 4 48-17 37 18 42-8 65 21 18-6 10 3 44-18 25 7 32-5 44 12 43-10 19 5 8-3 27 7 67-32 19 6 14-1 25 20 57 10 60-23 58 18 54-8 51 4 45-17 25 11 29-3V600H0Z"/>
+ <path fill="#38356b" d="M0 475l50-9 12 4 26-12 45 2 48 19 15-8 29 5 34-16 23 3 42-16 14 3 50 20 48 5 31-3 58 13 79-22 22 5 56-15 25 9 39-3 47 19 36-4 13 6 84-24 19 3 25-12 25 3 35-11 45 17 37 9V600H0Z"/>
+ <path fill="#202455" d="M0 482Q76 450 148 483T300 480Q379 465 438 488T620 478Q663 463 727 486T866 475T1022 469L1100 449V600H0Z"/>
+ <g fill="#0b1331">
+  <path d="M0 494Q60 490 87 462T200 479Q238 494 307 494T424 513Q510 521 580 498T722 502Q818 515 904 493T1100 481V600H0Z"/>
+  <use href="#grove" transform="translate(0 497) scale(1.25 1.4) rotate(-9)"/><use href="#grove" transform="translate(52 483) scale(.68 .83) rotate(-22)"/>
+  <use href="#grove" transform="translate(165 465) scale(.8 .65) rotate(23)"/><use href="#grove" transform="translate(204 486) scale(.67) rotate(12)"/>
+  <use href="#grove" transform="translate(248 495) scale(.63 .55)"/><use href="#grove" transform="translate(578 502) scale(.86 .68) rotate(-9)"/>
+  <use href="#grove" transform="translate(624 493) scale(1.25 .8)"/><use href="#grove" transform="translate(684 495) rotate(12)"/>
+  <use href="#grove" transform="translate(992 485) scale(1.4 1.1) rotate(-7)"/><use href="#grove" transform="translate(1059 479) scale(1.47 1.6)"/>
+  <g transform="translate(94 405)">
+   <path d="M0 54V26a25 25 0 0 1 50 0V54ZM-4 26h58v5H-4M24 12l31-24 5 7-32 20M53-12l3-2 7 9-3 2M50 39h14l3 3v13H50"/>
+   <path d="M1 25H49M8 36v7m7-7v7m7-7v7m7-7v7m7-7v7m7-7v7" stroke="#ffca87" stroke-width="2"/>
+   <path d="M6 23Q7 8 23 4Q13 10 12 23Z" fill="#32335b"/>
+  </g>
+ </g>
+</svg>

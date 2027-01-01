@@ -8,6 +8,7 @@ function categoryShownGames(){const q=normalize($('#category-game-search').value
 function categoryFollow(from,to){
  if(genre===from)genre=to;
  const old='genre:'+from,next='genre:'+to;
+ if(viennaPositions[old]){viennaPositions[next]??=viennaPositions[old];delete viennaPositions[old]}
  if(viennaKey===old)viennaKey=next;if(pragueKey===old)pragueKey=next;if(ulmSection===old)ulmSection=next;if(ulmCategoryKey===old)ulmCategoryKey=next;if(cambridgeSection===old)cambridgeSection=next;
 }
 function categoryApply(moves,order,label,undo=false,restoreSource,aiProposal){
@@ -18,7 +19,21 @@ function categoryApply(moves,order,label,undo=false,restoreSource,aiProposal){
   else{for(const m of moves)if(!games.some(g=>String(g.id)===m.id&&g.genre===m.from))throw Error('A game changed. Reopen Manage categories and try again.');for(const m of moves)games.find(g=>String(g.id)===m.id).genre=m.to;}
   if((label==='rename'||label==='merge')&&moves.length){
    const from='genre:'+moves[0].from,to='genre:'+moves[0].to;
-   portlandRename(moves[0].from,moves[0].to);
+   portlandRename(moves[0].from,moves[0].to);boxerRename(moves[0].from,moves[0].to);
+   if(label==='rename'){blades.rename(from,to);osaka.rename(from,to);monterey.rename(from,to)}
+   if(label==='rename' && sendaiHidden.delete(moves[0].from)) sendaiHidden.add(moves[0].to);
+   if(label==='rename' && sendaiOrders.has(from)){
+    sendaiOrders.set(to,sendaiOrders.get(from));
+    sendaiOrders.delete(from);
+   }
+   if(label==='rename' && sendaiColors.has(from)){
+    sendaiColors.set(to,sendaiColors.get(from));
+    sendaiColors.delete(from);
+   }
+   if(label==='rename' && sendaiAssignments.has(from)){
+    sendaiAssignments.set(to,sendaiAssignments.get(from));
+    sendaiAssignments.delete(from);
+   }
    if(label==='rename'&&taipeiAssignments.has(from)){taipeiAssignments.set(to,taipeiAssignments.get(from));taipeiAssignments.delete(from);}
    if(taipeiCategory===from)taipeiCategory=to;
   }
@@ -143,6 +158,6 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)finishCateg
 $('#category-manager').addEventListener('close',()=>{if(!$('#category-manager').open)finishCategoryDrag(true);});
 $('#category-members').addEventListener('close',()=>{if(!$('#category-members').open&&topDialog()?.id==='category-manager')document.activeElement?.scrollIntoView({block:'nearest'});});
 const categoryPreviousController=window.controller;
-window.controller=action=>{const dragging=!!categoryDrag;finishCategoryDrag(true);if(dragging&&action==='back')return;return categoryPreviousController(action);};
+window.controller=(action,repeated=false)=>{const dragging=!!categoryDrag;finishCategoryDrag(true);if(dragging&&action==='back')return;return categoryPreviousController(action,repeated);};
 const categoryPreviousBack=window.nativeBack;
 window.nativeBack=()=>{if(categoryDrag){finishCategoryDrag(true);return true;}return categoryPreviousBack();};

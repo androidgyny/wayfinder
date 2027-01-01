@@ -1,5 +1,51 @@
 # Regression checks
 
+Run `minuet.cjs` for Ulm row sizing, endpoint wrapping, cover peek, search restoration and persistence.
+
+Run both `library-actions.cjs` and `category-sidebar.cjs` when changing the shared Hold X and Hold LB/RB menus. Check both on light and dark layouts with long labels and small screens.
+
+## First launch and layout checks
+
+- `alexandria-regressions.cjs` exercises Launchbiz’s densities, optional pane, play history, category pins, search return, per-section order, deep scrolling and preview restoration.
+
+- `mixtape-first-run.cjs` checks a new library, the first save, the empty Favorites shortcut and a saved alternative preset.
+- `first-save-layouts.cjs` opens the picker with the controller in each layout, saves a game and checks focus after reload. `compact-first-game.cjs` also checks touch targets at four sizes.
+- `launchbiz-search.cjs` verifies that the first result stays visible when the keyboard closes. `empty-search-controls.cjs` checks the actions, count and contrast around empty results.
+- `missing-local-covers.cjs` checks icon fallback and replacement artwork in Mixtape and shared cover cards.
+- `itomes-held.cjs` exercises held navigation with delayed artwork and checks the Index view.
+- `text-list-window.cjs` and `vienna-window.cjs` use 5,000 games to check scroll extent, distant selections, resizing and the number of mounted rows or covers.
+
+## Other regression checks
+
+`native-shelf-touch.cjs` uses Chromium touch events to check momentum, repeated swipes, controller handoff and launch targets in 17 native scrolling layouts. It also checks the focus ring after an exact carousel snap in Cognate.
+
+`shelf-positions.cjs` checks search recovery in all layouts, including kept cards in Copenhagen. It checks Dawn’s density controls after resizing and Fresh Ink’s column selection after visiting a short final row.
+
+`navigation-covers.cjs` checks visible covers after rapid navigation across all layouts and additional Hong Kong and Tacoma views. `prague-covers.cjs` uses 1,200 games with distinct, delayed cover requests. It checks that rapid horizontal reversals finish loading the current rows without vertical input and that only nearby rows request artwork.
+
+`large-list-navigation.cjs` covers Oxford and Prague with 1,200 titles at six viewport sizes, including distant jumps, native scroll extents, category memory and focus. The isolated Android performance mode checks the last game in each layout and Palo Alto's preview frame outside the timed section.
+
+`raincheck.cjs` checks Seattle Home, game pages, search, grid focus, persistence, touch flicks, density, direct play and empty libraries. Seattle handles gestures separately from the native shelf scrollers.
+
+`long-shelf-regressions.cjs` checks bounded rendering in Seattle, Hong Kong's list and Ulm with 1,200 games. It covers rapid navigation, distant jumps, scrolling away from a focused game, resizing and category returns. It also checks Seattle's discovery shuffle and pinned apps, and verifies that Vienna keeps unrelated previews mounted.
+
+`preview-frames.cjs` compares rendered artwork and frame treatments, including shadows, selected artwork, aspect ratio and caption clearance at desktop and compact sizes. It also checks Taipei's grid and Abbotsford's text-only settings.
+
+`appearance-isolation.cjs` compares hidden and selectable preferences across every layout, including cold start, custom fonts and artwork toggles. `backdrop-compatibility.cjs` covers image, gradient, custom and flat backgrounds plus Taipei's separate grid. `apps-layout-isolation.cjs` checks the Apps section manager and editor buttons across layouts at four screen sizes. Use `-e mode appearance` in the isolated Android runner to verify the rendered preferences and Apps button hit areas in the device WebView.
+
+`interaction-feedback.cjs` uses 1,200 games to check all layouts for a single visible, held press, stable hit areas and cancellation. It compares settled frames in Bath, Taipei and Sedona and checks favorite feedback, failed saves, reduced motion and persistence.
+
+`keyboard-shelf.cjs` opens library search across every layout, checks the keyboard shelf, and taps a search result to verify the restored selection.
+
+`search-focus-regressions.cjs` checks every layout with matching results, no matches and an empty library. It covers controller and keyboard shortcuts, touch entry, focus after keyboard dismissal and Back. The isolated Android keyboard audit also checks Bath with the real IME.
+
+`mixtape-motion.cjs` checks Tacoma’s bounded 1,200-game list, deep shelf and category returns, search cancellation, jump groups, artwork after fast reversals, restart persistence, and resizing.
+
+`tacoma-artwork-regressions.cjs` checks Fill/Fit in favorites, recently played,
+category previews, title-view artwork, and settings previews at six screen sizes.
+It covers small app icons, square/landscape/portrait images, resolution-independent
+frame sizing, 2:3 cover geometry, and containment within the artwork panel.
+
 `portland-regressions.cjs` checks the category browser and game shelf with 1,200
 synthetic games, all 47 Chicago illustrations, seven viewport sizes, deep-selection
 resizing, 2:3 cover geometry, controller and two-tap touch behavior, favorites,
@@ -19,6 +65,10 @@ and animation cleanup in all four raised-button layouts, restoring its records.
 The isolated Android runner supports `-e mode direction` to check held D-pad
 repeat without new axis events, acceleration, neutral release, direction reversal,
 focus loss, controller removal, startup overlays, and combined button/hat input.
+The isolated runner also supports `-e mode ambient`. It selects all three bundled
+tracks at zero app volume, crosses the Leaflight loop boundary, and verifies
+pause, resume, and disable. Stop other media before running it because Wayfinder
+waits for other playback to finish before requesting audio focus.
 
 `layout-settings-regressions.cjs` audits every offered layout at two
 widths, including artwork on/off and Recent states in Cambridge and Ulm.
@@ -68,6 +118,8 @@ whole-library Reorganize, reordered ID mapping, recovery in bounded groups, Retr
 and malformed responses, credential redaction, and unchanged validation rules.
 Cancellation tests cover key retrieval and disconnecting an active read during
 shutdown, without waiting for the network timeout.
+
+`tokyo.cjs` exercises Duality, both Tokyo arrangements, controller and touch navigation, Discover, category memory, preview rollback, search and reload with 1,200 synthetic games.
 
 ## Responsiveness checks
 
@@ -121,7 +173,7 @@ After the initial audit seeds its synthetic library, the runner also supports
 `-e mode artwork` (fresh cover URL, rendered pixels, reload and SQLite
 persistence), `-e mode smoke` (native controller editing/cancel, touch search,
 launch/return and layout/settings transitions), and `-e mode performance`
-(1,200 synthetic games, 66 layout changes and 264 navigation actions across all 22 layouts).
+(1,200 synthetic games, three rounds of four navigation actions per registered layout).
 The performance mode restores its original audit records in a `finally` block.
 Its timing and app-process PSS values are diagnostic; they exclude renderer
 process memory and do not establish a long-duration leak test. Wake the device
@@ -163,6 +215,16 @@ returning from a startup preview to the nested Startup submenu.
 
 `node tests/abbotsford-regressions.cjs` checks the ANSI directory with 1,200 synthetic games: search across categories, reading positions, favorites, cover details and launch, persistence, settings isolation, empty collections, keyboard space, frame stacking, and responsive sizes. It writes screenshots to `output/abbotsford/`.
 
+`desktop-list-regressions.cjs` exercises Atlantis, Redmond, and San Francisco with a
+5,000-game stress fixture at four viewport sizes. It checks native scroll extent,
+row positions, focus retention, deep taps, launch targets, alternating stripes,
+sidebar boundaries, and ordering after edits. For Android WebView timing, run
+`-e mode desktop-performance` in the isolated audit runner described below.
+It uses 1,200 synthetic games in memory by default. Pass `-e size 300` for a
+smaller collection. Each result reports the mounted row count and median
+JavaScript plus synchronous layout time in milliseconds over 11 samples after
+two warm-up cycles. Compare builds on the same device with the same settings.
+
 `redmond-regressions.cjs`, `atlantis-regressions.cjs`, and `sanfrancisco-regressions.cjs` cover the
 directory layouts with 1,200 games: category focus, selection, search recovery,
 favorites, empty states, reload, scroll restoration, preview controls and keyboard
@@ -201,9 +263,11 @@ It writes screenshots and a geometry report to `output/placement-audit/`.
 320px and 220px available height. It rejects rows shorter than their text and
 verifies that controller selection remains visible in the paged text layouts.
 
+Use `-e mode apps` for the continuous 1,348-app fixture, trigger paging, letter jumps and mixed touch/controller focus recovery. Launch and edit calls are intercepted in the test WebView.
+
 The isolated Android runner accepts `-e mode placement` to repeat search-field,
-empty-message and selected-row placement checks with the real Android IME in all
-22 layouts. Synthetic records stay in the test WebView; the stored library must
+empty-message checks with the real Android IME in all registered layouts, plus
+selected-row placement after dismissing the keyboard on four list layouts. Synthetic records stay in the test WebView; the stored library must
 remain unchanged. Use the isolated build and installation instructions above.
 
 ## Handheld aspect-ratio audit
@@ -213,12 +277,16 @@ remain unchanged. Use the isolated build and installation instructions above.
 - `placement-audit.cjs`: accepts `AUDIT_WIDTH`, `AUDIT_HEIGHT`, `AUDIT_IME_HEIGHT`, and `AUDIT_PROFILE` for empty search, keyboard and dialog checks.
 - `populated-placement-audit.cjs`: accepts the same width/normal-height/profile variables and `AUDIT_HEIGHTS` (comma-separated remaining app heights). Stress coverage includes 160, 180, 220, 260 and 320 pixels. These are test boundaries, not assumed keyboard dimensions.
 - The isolated Android runner's `aspect-seed` mode persistently creates 1,200 synthetic games in 16 categories, with generated portrait covers, favorites, long names and recent-play history. Its package guard prevents seeding the regular app. The isolated app is labeled **Wayfinder Audit**; synthetic entries do not launch real games.
-- `device-aspect-audit.cjs SERIAL` captures every layout in that isolated app; `ADB` may override the adb executable. It does not alter the regular app.
+- `device-aspect-audit.cjs SERIAL` captures a populated category in every layout in that isolated app after `aspect-seed`. Leave the device awake and unlocked. The script allocates and closes its own adb port. `ADB` may override the adb executable. It does not alter the regular app.
 - Native `opening-fit` checks actual animation bounds and saves `opening-fit.png` in the audit app's external files folder. Native `placement` and `settings` exercise the actual Android IME and controller/dialog paths.
 
 Android recommends reading the actual IME insets rather than assuming a keyboard height: [software keyboard guidance](https://developer.android.com/develop/ui/views/layout/sw-keyboard). Keyboard apps can also be resized independently of screen ratio: [Microsoft SwiftKey resizing](https://support.microsoft.com/en-us/swiftkey-keyboard/how-to-resize-microsoft-swiftkey-keyboard). Consequently the simulated matrix covers a range of remaining viewport heights; it does not claim to reproduce every keyboard, floating-keyboard placement, cutout or manufacturer configuration.
 
 ## Collection layouts and controller access
+
+Run `node tests/monterey.cjs` for Indigo. The synthetic library exercises quick launch, side taps, canceling a preset tour, memory cards, the game and category menus, direct search, history fallbacks, paging, directional swipes and saved appearance. On hardware check that the face, title and selected game agree during rapid browsing. Use a dummy launch target for launch tests.
+
+Run `node tests/osaka.cjs` for Channel Surf. It exercises channel order, icon and broadcast choices, pinned artwork across pages, letter jumps, canceled and reversed swipes, partial final pages, Start screen navigation, search restoration and Quick launch with a simulated library. For hardware checks, compare single turns with repeated turns and confirm that a swipe through the Start screen never launches a game.
 
 The Manhattan, Bend, Florence, Brussels, and Rochester audit scripts check their layout geometry, portrait artwork, paging, search, and controller behavior across multiple screen sizes. `new-layout-interactions.cjs` checks dialog return focus, search dismissal, layout switching, and preview fidelity across those five layouts.
 
@@ -229,6 +297,8 @@ The Manhattan, Bend, Florence, Brussels, and Rochester audit scripts check their
 `shortcut-editor-audit.cjs` uses synthetic pin requests to check supplied titles and icons, cancellation, save, category refresh, duplicates, and expired requests. It complements the device check of Android’s shortcut request flow; it does not emulate the Android shortcut service.
 
 ## Apps, navigation, and preview checks
+
+- `flagstaff.cjs` checks the Stargazer preset with 1,200 games, including chart swipes, Wish, controller navigation, both side menus, cover geometry, and sky preferences.
 
 - `app-sections-regressions.cjs` and `apps-spacing-audit.cjs` cover custom sections, built-in colors and ordering, search by Android and library titles, editor interactions, persistent docks, and controller focus at multiple viewport sizes.
 - `category-track-motion.cjs` checks retargeted Vienna/Prague scrolling, reversal, reduced motion, touch cancellation, and coalesced saves. `all-layout-held-navigation.cjs` exercises repeated navigation across every offered layout; reported timings are diagnostic, not device frame-rate measurements.

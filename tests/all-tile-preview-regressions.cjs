@@ -23,14 +23,15 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900"><rec
 
  await page.waitForFunction(()=>!restoring);let checks=0;
  for(const mode of ['dashboard','library','berlin','seattle','vienna','prague','copenhagen','oxford','kyoto','cupertino','venice']){
-  await page.evaluate(mode=>{setPresentation(mode);showDialog('#settings-dialog');selectSettingsSection('appearance')},mode);
+  await page.evaluate(mode=>{setPresentation(mode);if(mode==='dashboard')boxerView(false);showDialog('#settings-dialog');selectSettingsSection('appearance')},mode);
   await page.waitForFunction(()=>document.querySelector('.appearance-sample img').naturalWidth>0);
   for(const aspect of [[600,900],[900,600],[600,600]]){
    await page.evaluate(([w,h])=>{games[0].image='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'"><rect width="100%" height="100%" fill="teal"/><circle cx="50%" cy="50%" r="100" fill="gold"/></svg>');update();updateAppearancePreview()},aspect);
-   await page.waitForFunction(()=>{const a=(presentation==='oxford'?document.querySelector('#catalogue-art'):document.querySelector('#grid .presentation-selected .cover')||document.querySelector('#grid .game .cover')),p=document.querySelector('.appearance-sample img');return p.complete&&p.naturalWidth>0});
+   await page.waitForFunction(()=>{const p=document.querySelector('.appearance-sample img');return p.complete&&p.naturalWidth>0&&p.getAttribute('src')===games[0].image});
   for(const fit of ['cover','contain'])for(const border of ['none','hairline','matte'])for(const corners of ['square','soft','rounded']){
    await page.evaluate(({fit,border,corners})=>{setArtFit(fit);setLightAppearance(border,'soft','regular');setCoverOptions(corners,'even','all');updateAppearancePreview()}, {fit,border,corners});
-   const r=await page.evaluate(()=>{const a=(presentation==='oxford'?document.querySelector('#catalogue-art'):document.querySelector('#grid .presentation-selected .cover')||document.querySelector('#grid .game .cover')),p=document.querySelector('.appearance-sample img'),f=p.parentElement,sa=getComputedStyle(a),sp=getComputedStyle(f),sf=getComputedStyle(f);return {actual:[sa.borderTopWidth,sa.borderRadius,sa.backgroundColor,sa.boxShadow],preview:[sp.borderTopWidth,sp.borderRadius,sp.backgroundColor,sp.boxShadow],frame:[sf.borderTopWidth,sf.outlineStyle,sf.boxShadow],ratio:a.getBoundingClientRect().width/a.getBoundingClientRect().height,previewRatio:f.getBoundingClientRect().width/f.getBoundingClientRect().height}});
+   const r=await page.evaluate(()=>{const a=presentation==='seattle'?document.querySelector('#grid .rc-art.presentation-selected'):(presentation==='oxford'?document.querySelector('#catalogue-art'):document.querySelector('#grid .presentation-selected .cover')||document.querySelector('#grid .game .cover')),p=document.querySelector('.appearance-sample img'),f=p.parentElement,sa=getComputedStyle(a),sp=getComputedStyle(f),sf=getComputedStyle(f);return {fit:presentation==='seattle'?[getComputedStyle(a.querySelector('img')).objectFit,getComputedStyle(p).objectFit]:null,actual:[sa.borderTopWidth,sa.borderRadius,sa.backgroundColor,sa.boxShadow],preview:[sp.borderTopWidth,sp.borderRadius,sp.backgroundColor,sp.boxShadow],frame:[sf.borderTopWidth,sf.outlineStyle,sf.boxShadow],ratio:a.getBoundingClientRect().width/a.getBoundingClientRect().height,previewRatio:f.getBoundingClientRect().width/f.getBoundingClientRect().height}});
+   if(mode==='seattle')assert.deepEqual(r.fit,[fit,fit]);
    assert.deepEqual(r.actual,r.preview,mode+' '+fit+' '+border+' '+corners);assert.ok(Math.abs(r.ratio-r.previewRatio)<.005);checks++;
   }
   }

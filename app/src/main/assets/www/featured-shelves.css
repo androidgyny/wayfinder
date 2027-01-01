@@ -1,0 +1,161 @@
+/* The original inputs stay mounted while Android owns the keyboard. */
+.flow-tools,#flow-panel{display:none}
+body[data-presentation=bath]{
+ --note-ink:var(--text);--note-margin:clamp(42px,5vw,66px)
+}
+body[data-presentation=bath][data-palette=notebook]{--note-ink:#194968}
+body[data-presentation=bath] #bath-art{position:relative}
+#bath-print{touch-action:pan-y;cursor:pointer}
+#note-ribbon{z-index:3;position:absolute;right:2%;top:0;width:clamp(32px,3.4vw,44px);height:clamp(49px,11vh,75px);padding:0 0 12px;border:0;border-radius:0;clip-path:polygon(0 0,100% 0,100% 100%,50% 83%,0 100%);color:#fff;background:linear-gradient(90deg,#8a3527,#b74634 16%,#ac402e 83%,#892f24);font:700 16px WayfinderClean,sans-serif}
+#note-ribbon::after{content:'';position:absolute;inset:0 3px 10px;border-inline:1px dashed #ffe6c875}
+#note-ribbon:is(:focus-visible,.controller-selected){box-shadow:inset 0 0 0 4px #ffeb70!important}
+body[data-presentation=bath] #grid .bath-row{padding-inline:0 6px;gap:clamp(6px,1vw,14px)}
+body[data-presentation=bath] #grid .note-number{position:relative;flex:0 0 var(--note-margin);font:600 clamp(16px,3.65vh,24px)/1 WayfinderHand,cursive;text-align:center;color:var(--note-ink);height:100%;display:grid;place-items:center;border-right:1px solid #b3544770}
+body[data-presentation=bath] #grid .bath-row.presentation-selected::after{display:none}
+body[data-presentation=bath] #grid .bath-row.presentation-selected::before{left:calc(var(--note-margin) + 1px);right:0}
+body[data-presentation=bath] #grid .presentation-selected .note-number::before{content:'';position:absolute;inset:12% 6%;border:2px solid currentColor;border-radius:55% 45% 52% 46%;transform:rotate(-8deg)}
+body[data-presentation=bath][data-bath-pane=tabs] #grid .presentation-selected::before{opacity:.38}
+/* The open tab joins the page. Keep focus distinct from the category colors. */
+body[data-presentation=bath] #bath-tabs .current{
+ background:linear-gradient(105deg,#fffaf0,#f2e9d7);
+ color:#392f23;border-color:#6d543c70;border-bottom:0;
+ box-shadow:inset 0 1px #fff,1px -1px 3px #39291436;
+ margin-top:-4px;padding-top:5px
+}
+body[data-presentation=bath][data-bath-pane=tabs] #bath-tabs .current,
+body[data-presentation=bath] #bath-tabs .current:focus-visible{outline:2px solid #514331;outline-offset:-3px}
+body[data-presentation=bath] :is(#bath-category,#bath-title,#bath-footer){color:var(--note-ink)}
+body[data-presentation=bath] #bath-title{font:700 clamp(18px,4.4vh,30px)/1.08 WayfinderHand,cursive}
+body[data-presentation=bath] #bath-title.long-title{font-size:clamp(16px,3.6vh,24px)}
+body[data-presentation=bath] #bath-position{min-width:max-content;font:600 clamp(16px,3.3vh,23px) WayfinderHand,cursive}
+body[data-presentation=bath] #library-jump-badge.wide{max-width:86vw;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+@media(min-width:800px) and (min-height:480px){
+ body[data-presentation=bath]:not(.input-compact) #main{grid-template-rows:80px minmax(0,1fr) 67px 46px}
+ body[data-presentation=bath]:not(.input-compact) #bath-footer{grid-column:1;gap:7px}
+ body[data-presentation=bath]:not(.input-compact) #bath-caption{grid-row:3/5;align-self:start;padding:6px 10px}
+ body[data-presentation=bath] #bath-title.long-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;overflow-wrap:anywhere}
+ body[data-presentation=bath] #bath-page-help{display:none}
+ body[data-presentation=bath] #bath-footer .bath-page-help{display:none}
+ body[data-presentation=bath] #bath-prev{margin-left:auto}
+ body[data-presentation=bath] #bath-footer .bath-hint{gap:4px}
+ body[data-presentation=bath] #bath-position{margin:0}
+ body[data-presentation=bath] #bath-print{transform:rotate(1deg)}
+}
+@media(max-width:1000px),(max-height:480px){
+ body[data-presentation=bath] .bath-hint span{display:none}
+}
+@media(max-height:450px){body[data-presentation=bath] #bath-title{font-size:17px}body[data-presentation=bath] #bath-type{font-size:15px;margin:0}}
+@media(max-width:600px){body[data-presentation=bath] #grid .note-number{font-size:15px}body[data-presentation=bath] #bath-footer{gap:3px}body[data-presentation=bath] #bath-position{font-size:14px}}
+/* Use one geometry for settled cards, touch movement and the preview. */
+body[data-presentation=cupertino]:not(.input-compact){
+ --flow-bar:clamp(44px,9.8vh,64px);--flow-bottom:clamp(110px,22vh,150px);--flow-list:0px;--flow-caption:clamp(56px,11vh,76px);
+ --flow-rail:min(64vw,850px);--flow-offset:0px
+}
+body[data-presentation=cupertino][data-palette=graphite][data-backdrop=flat]{background:radial-gradient(ellipse at 50% 42%,#20242b,#090b0f 56%,#040507)}
+body[data-presentation=cupertino].flow-index:not(.input-compact){--flow-list:clamp(125px,29vh,220px);--flow-bottom:calc(var(--flow-list) + 87px);--flow-caption:43px}
+body[data-presentation=cupertino]:not(.input-compact) .topbar{height:var(--flow-bar)!important;background:transparent!important;border:0!important;box-shadow:none;backdrop-filter:none;padding:0 2vw;display:flex;align-items:center;gap:12px}
+body[data-presentation=cupertino]:not(.input-compact) .brand{font-size:14px;letter-spacing:2px;min-width:0}
+body[data-presentation=cupertino]:not(.input-compact) .brand :is(.brand-sub,.mark){display:none}
+body[data-presentation=cupertino]:not(.input-compact) .app-actions{margin-left:auto;gap:8px;order:3}
+body[data-presentation=cupertino]:not(.input-compact) .flow-tools{display:flex;gap:6px;order:2}
+body[data-presentation=cupertino]:not(.input-compact) .topbar :is(.app-actions button,.flow-tool){height:36px;min-width:36px;color:var(--text);background:transparent;border:0;padding:0 7px;font-size:14px}
+body[data-presentation=cupertino]:not(.input-compact) #add-game{font-size:0;padding:0}
+body[data-presentation=cupertino]:not(.input-compact) #add-game:after{content:'+';font-size:23px}
+body[data-presentation=cupertino]:not(.input-compact) .search:not(:focus-within){position:absolute;opacity:0;pointer-events:none;width:1px;min-width:0;overflow:hidden}
+body[data-presentation=cupertino]:not(.input-compact) .search:focus-within{position:absolute;inset:5px 2%;width:96%;height:calc(100% - 10px);z-index:10;background:var(--panel)}
+body[data-presentation=cupertino]:not(.input-compact) #main{position:relative;height:calc(100dvh - var(--flow-bar))!important;overflow:visible;padding:0}
+body[data-presentation=cupertino]:not(.input-compact) #category-strip{position:absolute;top:calc(-1 * var(--flow-bar));height:var(--flow-bar);left:27%;width:46%;z-index:12;gap:12px;border:0;padding:0;pointer-events:auto}
+body[data-presentation=cupertino]:not(.input-compact) #category-current{border:0;box-shadow:none;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;min-width:0;padding:0 3px;font-size:clamp(14px,1.6vw,22px)}
+body[data-presentation=cupertino]:not(.input-compact) :is(#category-before,#category-after){font-size:0;flex:none;opacity:.85;min-width:35px;padding:0}
+body[data-presentation=cupertino]:not(.input-compact) :is(#category-before,#category-after):after{content:'LB';font-size:12px;border:1px solid var(--muted);padding:2px 6px;border-radius:6px}
+body[data-presentation=cupertino]:not(.input-compact) #category-after:after{content:'RB'}
+body[data-presentation=cupertino]:not(.input-compact) #grid{top:var(--flow-offset)!important;bottom:calc(var(--flow-bottom) - var(--flow-offset))!important;perspective:none;overflow:hidden}
+body[data-presentation=cupertino]:not(.input-compact) #grid .game{left:calc(50% - var(--tile)/2);top:calc(46% - var(--tile)*.75)!important;width:var(--tile);height:calc(var(--tile)*1.5);opacity:1!important}
+body[data-presentation=cupertino]:not(.input-compact) #grid:not(.fluid-motion) .game{will-change:transform;transform:var(--flow-transform)!important;transition:transform var(--flow-time,150ms) var(--flow-easing,cubic-bezier(.22,.62,.32,1))!important}
+body[data-presentation=cupertino]:not(.input-compact) #grid .game .cover{opacity:1!important;will-change:filter;filter:brightness(var(--flow-light,1));-webkit-box-reflect:initial!important}
+body[data-presentation=cupertino] #grid .game .cover img{-webkit-box-reflect:below 2px linear-gradient(transparent 81%,#ffffff40)}
+body[data-presentation=cupertino][data-cupertino-reflections=subtle] #grid .game .cover img{-webkit-box-reflect:below 2px linear-gradient(transparent 86%,#ffffff22)}
+body[data-presentation=cupertino][data-cupertino-reflections=off] #grid .game .cover img{-webkit-box-reflect:initial}
+body[data-presentation=cupertino] #grid .game .cover{overflow:visible}
+body[data-presentation=cupertino] #grid .card-edit{display:none!important}
+body[data-presentation=cupertino][data-selection-style=underline] #grid .presentation-selected .cover:after{display:none}
+body[data-presentation=cupertino]:not(.input-compact) #presentation-info{position:absolute!important;top:auto!important;left:0;right:0;bottom:calc(var(--flow-bottom) - var(--flow-caption))!important;height:var(--flow-caption)!important;text-align:center;padding:0!important;display:flex!important;align-items:center;justify-content:center;flex-direction:column;gap:3px}
+body[data-presentation=cupertino]:not(.input-compact) #presentation-title{width:65%;max-width:none;font-size:clamp(20px,4.6vh,36px);margin:0;line-height:1.15;text-align:center;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+body[data-presentation=cupertino]:not(.input-compact) #presentation-position{margin:0;font-size:clamp(13px,2.6vh,18px);line-height:1.2}
+body[data-presentation=cupertino].flow-index #presentation-position{display:none}
+body[data-presentation=cupertino]:not(.input-compact) .presentation-actions{position:absolute!important;top:50%!important;right:1.6%!important;transform:translateY(-50%)!important;display:flex;gap:4px}
+body[data-presentation=cupertino]:not(.input-compact) .presentation-actions button{background:transparent;border:0;color:var(--text);padding:0 6px;min-width:34px;height:36px;font-size:14px}
+body[data-presentation=cupertino]:not(.input-compact) #presentation-edit{font-size:0}
+body[data-presentation=cupertino]:not(.input-compact) #presentation-edit:after{content:'•••';font-size:16px}
+body[data-presentation=cupertino]:not(.input-compact) #presentation-favorite{font-size:22px}
+body[data-presentation=cupertino]:not(.input-compact) #presentation-scrub,
+body[data-presentation=cupertino]:not(.input-compact) #presentation-navigation{position:absolute;top:auto;bottom:calc(var(--flow-list) + 8px);left:calc((100% - var(--flow-rail))/2);width:var(--flow-rail);right:auto;height:42px;transform:none;gap:0}
+body[data-presentation=cupertino]:not(.input-compact) #presentation-scrub{padding:0 52px}
+body[data-presentation=cupertino]:not(.input-compact) #presentation-seek{width:100%;margin:0;flex:1}
+body[data-presentation=cupertino]:not(.input-compact) #presentation-seek::-webkit-slider-thumb{width:clamp(22px,5vw,54px);height:13px;background:linear-gradient(#e5e8ec,#949ca8);border-radius:20px;box-shadow:0 1px 4px #000b}
+body[data-presentation=cupertino]:not(.input-compact) #presentation-seek-position{position:absolute;right:calc(100% + 12px);text-align:right;min-width:100px;white-space:nowrap}
+body[data-presentation=cupertino]:not(.input-compact) :is(#presentation-first,#presentation-last){display:none}
+body[data-presentation=cupertino][data-title-placement=above]:not(.flow-index):not(.input-compact){--flow-offset:var(--flow-caption)}
+body[data-presentation=cupertino][data-title-placement=above]:not(.flow-index):not(.input-compact) #presentation-info{top:0!important;bottom:auto!important}
+body[data-presentation=cupertino].flow-index:not(.input-compact) #flow-panel{position:absolute;bottom:0;left:0;right:0;display:grid;height:var(--flow-list);grid-template-rows:18% 82%;background:var(--bg);border-top:1px solid var(--line);z-index:3}
+.flow-columns,.flow-row{display:grid;grid-template-columns:8% minmax(0,1fr) 26%;column-gap:clamp(6px,1vw,16px);text-align:left;align-items:center;padding:0 4%;width:100%;color:var(--text);font-size:clamp(13px,2.75vh,22px);line-height:1.1}
+.flow-columns{background:var(--field);font-size:clamp(12px,2.3vh,18px)}
+.flow-row{height:25%;background:transparent;border:0;border-radius:0}
+.flow-row:nth-child(even){background:var(--hover)}
+body[data-presentation=cupertino] :is(.flow-row span:first-child,#presentation-seek-position){font-variant-numeric:tabular-nums}
+.flow-row span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.flow-row[aria-pressed=true]{background:linear-gradient(#3771ab,#24578b);color:white}
+@media(max-width:950px){
+ body[data-presentation=cupertino]:not(.input-compact) .brand{display:none}
+ body[data-presentation=cupertino]:not(.input-compact) #presentation-title{width:53%}
+ body[data-presentation=cupertino]:not(.input-compact) #category-strip{left:20%;width:54%}
+}
+@media(max-width:680px){
+ body[data-presentation=cupertino]:not(.input-compact) .app-actions #open-apps{font-size:0;padding:0}
+ body[data-presentation=cupertino]:not(.input-compact) .app-actions #open-apps:after{content:'▦';font-size:20px}
+ body[data-presentation=cupertino]:not(.input-compact) #category-strip{left:22%;width:52%}
+ body[data-presentation=cupertino]:not(.input-compact) :is(#category-before,#category-after){display:none}
+ body[data-presentation=cupertino]:not(.input-compact) .flow-tool{font-size:12px;padding:0 3px}
+ body[data-presentation=cupertino]:not(.input-compact) #presentation-title{width:46%;margin-right:20%}
+ body[data-presentation=cupertino]:not(.input-compact) #presentation-seek-position{font-size:11px;right:calc(100% + 6px);min-width:0}
+ .flow-columns,.flow-row{grid-template-columns:9% minmax(0,1fr) 33%;padding:0 2%}
+}
+body[data-presentation=cupertino]:not(.input-compact) #presentation-title{padding:0!important}
+body[data-presentation=cupertino]:not(.input-compact) #category-strip #category-current{max-width:calc(100% - 104px)!important;padding:0 3px!important;border:0!important}
+body[data-presentation=cupertino].search-focused #category-strip{visibility:hidden}
+body[data-presentation=cupertino].search-focused .topbar .search{max-width:none!important}
+body[data-presentation=cupertino][data-selection-style=underline] #main #grid .game .cover:before{display:none!important}
+body[data-presentation=bath] #main #bath-caption #bath-title{font-family:WayfinderHand,cursive!important}
+body[data-presentation=bath] #grid .note-number{border:0}
+body[data-presentation=bath] #grid .note-number:after{content:'';position:absolute;top:-5px;bottom:-5px;right:0;width:1px;background:#b3544770}
+body[data-presentation=bath] #bath-next{order:2}
+body[data-presentation=bath] #bath-position{order:1}
+body[data-presentation=bath] #bath-footer .bath-page:disabled{opacity:.35}
+body[data-presentation=cupertino]:not(.input-compact) #grid .game .cover img{border-radius:inherit}
+body[data-presentation=cupertino]:not(.input-compact) #grid.fluid-motion .game{transition:none!important}
+@media(prefers-reduced-motion:reduce){
+ body[data-presentation=cupertino]:not(.input-compact) #grid:not(.fluid-motion) .game,body[data-presentation=cupertino] #grid .game{transition:none!important}
+}
+@media(max-width:600px){
+ body[data-presentation=bath]:not(.input-compact) #bath-art{display:contents}
+ body[data-presentation=bath] #bath-print{display:none}
+ body[data-presentation=bath] #bath-heading{padding-right:35px}
+ body[data-presentation=bath] #main{grid-template-rows:60px minmax(0,1fr) 40px}
+ body[data-presentation=bath] #note-ribbon{right:9px;height:46px}
+ body[data-presentation=bath] #bath-footer .bath-hint{width:26px;min-width:0}
+ body[data-presentation=bath] .bath-page{width:25px;min-width:0}
+}
+@media(max-width:540px){
+ body[data-presentation=cupertino]:not(.input-compact){--flow-rail:60vw}
+ body[data-presentation=cupertino]:not(.input-compact) #category-strip{left:27%;width:45%}
+ body[data-presentation=cupertino]:not(.input-compact) #category-strip #category-current{max-width:100%!important;font-size:13px!important}
+ body[data-presentation=cupertino]:not(.input-compact) #presentation-title{font-size:16px;margin-right:27%;width:60%}
+ body[data-presentation=cupertino]:not(.input-compact) #presentation-position{font-size:12px;margin-right:27%}
+ body[data-presentation=cupertino]:not(.input-compact) .app-actions{gap:0}
+ body[data-presentation=cupertino]:not(.input-compact) .flow-tools{gap:0}
+}
+/* Avoid a separate filtered and reflected texture per moving cover.
+   Restore the configured effects as soon as the shelf settles. */
+body[data-presentation=cupertino]:not(.input-compact) #grid.flow-repeat:not(.fluid-motion) .game{will-change:auto;transition:none!important}
+body[data-presentation=cupertino]:not(.input-compact) #grid.flow-repeat .game .cover{will-change:auto;filter:none!important;background:#000;box-shadow:none!important;transition:none!important}
+body[data-presentation=cupertino] #grid.flow-repeat .game .cover img{-webkit-box-reflect:initial!important;transition:none!important;filter:none!important;opacity:var(--flow-light,1)}

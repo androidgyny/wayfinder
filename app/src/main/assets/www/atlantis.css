@@ -45,7 +45,7 @@ body[data-presentation=atlantis] #atlantis-preview{grid-column:3;grid-row:1/3;di
 #atlantis-cover{flex:none;object-fit:contain;border-radius:var(--art-radius,0px);background:var(--panel)}
 body[data-presentation=atlantis][data-art-fit=cover] #atlantis-cover{object-fit:cover}
 body[data-presentation=atlantis][data-cover-border=hairline] #atlantis-cover{border:1px solid var(--line)}
-body[data-presentation=atlantis][data-cover-border=matte] #atlantis-cover{border:6px solid var(--panel)}
+body[data-presentation=atlantis][data-cover-border=matte] #atlantis-cover{border:6px solid var(--panel);border-inline-width:4px}
 #atlantis-game-title{font:var(--game-title-weight,500) 25px/1.15 var(--display-font);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:0}
 #atlantis-preview dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;margin:0;font:13px var(--display-font)}
 #atlantis-preview dt{font-weight:600}#atlantis-preview dd{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -91,7 +91,7 @@ body[data-presentation=atlantis][data-palette=pearl]{background-color:#3989c7}
 body[data-presentation=atlantis]{--aqua-chrome:repeating-linear-gradient(0deg,#ffffff18 0px,#ffffff18 1px,#00000003 1px,#00000003 3px);padding:18px 24px 0}
 body[data-presentation=atlantis] :is(#atlantis-titlebar,#atlantis-toolbar,#atlantis-sidebar h2,#atlantis-preview dl){display:none}
 body[data-presentation=atlantis] .topbar{height:68px;border:1px solid var(--line);border-radius:14px 14px 0 0;background:var(--aqua-chrome),linear-gradient(#ffffff90,#00000008),var(--panel);padding:10px 20px;box-shadow:0 -1px 0 #fff9,0 3px 12px #0002;gap:18px}
-body[data-presentation=atlantis] #atlantis-brand{display:block;font:600 23px var(--display-font);letter-spacing:3px;white-space:nowrap;margin-right:auto}
+body[data-presentation=atlantis] #atlantis-brand{display:block;flex:none;font:600 23px var(--display-font);letter-spacing:3px;white-space:nowrap;margin-right:auto}
 body[data-presentation=atlantis] .topbar button{border:1px solid var(--line);border-radius:24px;background:linear-gradient(#ffffff90,#ffffff20 49%,#00000008 51%,#ffffff30),var(--panel);color:var(--text);box-shadow:inset 0 1px #fff9,0 1px 2px #0002}
 body[data-presentation=atlantis] .search{max-width:280px;border-radius:24px;height:36px;box-shadow:inset 0 1px 3px #0002}
 body[data-presentation=atlantis] .shell{height:calc(100dvh - 86px);padding:0;display:block}
@@ -107,7 +107,7 @@ body[data-presentation=atlantis] #atlantis-columns{display:flex;align-items:cent
 #atlantis-columns button:last-child{font-size:11px}
 body[data-presentation=atlantis] #grid{background:var(--panel)}
 body[data-presentation=atlantis] #grid .atlantis-row{display:flex;height:39px;min-height:39px;border:0}
-body[data-presentation=atlantis] #grid .atlantis-row:nth-child(even):not(.presentation-selected){background:var(--hover)}
+body[data-presentation=atlantis] #grid .atlantis-row.atlantis-even:not(.presentation-selected){background:var(--hover)}
 .atlantis-name{width:100%;padding:0 14px}.atlantis-name::after{content:'›';margin-left:auto;font:22px sans-serif;opacity:.65}
 body[data-presentation=atlantis] #grid .game-title{font-size:16px}
 body[data-presentation=atlantis] #grid .presentation-selected{background:linear-gradient(#ffffff40,transparent 48%,#0000000c 51%),var(--accent);color:var(--accent-ink);border-radius:5px;box-shadow:inset 0 1px #ffffff80}
@@ -121,6 +121,11 @@ body[data-presentation=atlantis] #atlantis-shelf{grid-column:1/-1;grid-row:3;dis
 body[data-presentation=atlantis] #atlantis-footer{grid-row:4;justify-content:center;background:transparent;border:0;color:white;text-shadow:0 1px 3px #000,0 0 4px #000;padding:5px;gap:24px}
 #atlantis-position{display:none}
 body[data-presentation=atlantis] #settings-appearance #appearance-preview{background:var(--panel)}
+@media(max-width:600px){
+ body[data-presentation=atlantis]:not(.input-compact) #atlantis-brand{font-size:0;letter-spacing:0;text-align:center;width:32px}
+ body[data-presentation=atlantis] #atlantis-brand::before{content:"W";font-size:20px}
+ body[data-presentation=atlantis] .search input{font-size:12px}
+}
 @media(max-width:850px){body[data-presentation=atlantis]{padding:10px 10px 0}body[data-presentation=atlantis] .topbar{gap:8px;padding:8px;height:60px}body[data-presentation=atlantis] #atlantis-brand{font-size:16px;letter-spacing:1px}body[data-presentation=atlantis] .shell{height:calc(100dvh - 70px)}body[data-presentation=atlantis] #main{grid-template-columns:25% 38% 37%}body[data-presentation=atlantis] #grid .game-title{font-size:13px}.atlantis-category{font-size:12px;padding:8px 3px}#atlantis-actions button{font-size:12px;padding:8px 12px}#atlantis-game-title{font-size:17px}body[data-presentation=atlantis] #atlantis-shelf{padding:8px 12px;gap:10px}}
 body.input-compact[data-presentation=atlantis]{padding:0 8px}
 body.input-compact[data-presentation=atlantis] .shell{height:calc(var(--input-height) - 60px)}
@@ -128,5 +133,79 @@ body.input-compact[data-presentation=atlantis] #main{grid-template-columns:30% 7
 body.input-compact[data-presentation=atlantis] :is(#atlantis-preview,#atlantis-footer,#atlantis-shelf,#atlantis-brand){display:none}
 body.input-compact[data-presentation=atlantis] .topbar{height:60px}
 /* The desktop blue is a surround, not a readable Apps content surface. */
-body[data-palette=pearl] :is(#apps-drawer,#app-appearance,#pack-icon-picker,#artwork-dialog.apps-ui,#controller-choice.apps-ui){--bg:#edf3fa;--panel:#f5f8fc;--field:#ffffff;--hover:#e6eff8;--line:#b8ccdf;--text:#183754;--muted:#526c85;background:var(--bg);color:var(--text);color-scheme:light}
+body[data-palette=pearl] :is(#apps-drawer,#app-appearance,#pack-icon-picker,#artwork-dialog.apps-ui,#controller-choice.apps-ui,#app-section-editor,#app-section-manager){--bg:#edf3fa;--panel:#f5f8fc;--field:#ffffff;--hover:#e6eff8;--line:#b8ccdf;--text:#183754;--muted:#526c85;--accent:#0875df;--accent-ink:#fff;--accent-soft:#c5dff9;--glow:#0876df33;background:var(--bg);color:var(--text);color-scheme:light}
 body[data-palette=pearl] #apps-drawer::backdrop{background:#edf3fa}
+@media(max-width:550px){.atlantis-category{gap:4px}.atlantis-category .atlantis-icon{width:16px;flex-basis:16px}}
+
+/* Finder columns */
+body[data-presentation=atlantis]:not(.input-compact) #atlantis-titlebar,body[data-presentation=atlantis]:not(.input-compact) .topbar{background:var(--aqua-chrome),linear-gradient(#ffffff70,#00000006),var(--panel);color:var(--text);border:1px solid var(--line)}
+body[data-presentation=atlantis]:not(.input-compact) #atlantis-titlebar{display:grid;grid-template-columns:23% 1fr 23%;height:30px;border-radius:12px 12px 0 0;gap:0}
+body[data-presentation=atlantis]:not(.input-compact) #atlantis-titlebar>.folder{display:none}
+body[data-presentation=atlantis]:not(.input-compact) #atlantis-brand{font-size:clamp(14px,1.55vw,20px);letter-spacing:1px}
+body[data-presentation=atlantis]:not(.input-compact) #atlantis-window-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;cursor:pointer}
+body[data-presentation=atlantis]:not(.input-compact) #atlantis-fold{justify-self:end;width:34px;height:16px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(white,#bbb 52%,#f8f8f8);padding:0}
+body[data-presentation=atlantis]:not(.input-compact) .topbar{height:56px;padding:4px 1vw;gap:1vw;border-radius:0;border-top:none}
+body[data-presentation=atlantis]:not(.input-compact) #atlantis-toolbar{display:flex;gap:0}
+body[data-presentation=atlantis]:not(.input-compact) #atlantis-toolbar button{padding:5px .75vw;height:32px}
+body[data-presentation=atlantis]:not(.input-compact) #atlantis-toolbar button:nth-child(-n+3){font-size:18px;border-radius:0}
+body[data-presentation=atlantis]:not(.input-compact) #atlantis-toolbar button:first-child{border-radius:14px 0 0 14px}
+body[data-presentation=atlantis]:not(.input-compact) #atlantis-toolbar button:nth-child(3){border-radius:0 14px 14px 0}
+body[data-presentation=atlantis]:not(.input-compact) #atlantis-toolbar button:nth-child(n+4){margin-left:1vw}
+body[data-presentation=atlantis]:not(.input-compact) #atlantis-toolbar [aria-pressed=true],body[data-presentation=atlantis]:not(.input-compact) #atlantis-actions #atlantis-play{color:var(--accent-ink);background:linear-gradient(#fff9,transparent 49%,#0001 51%,#fff4),var(--accent)}
+body[data-presentation=atlantis]:not(.input-compact) .shell{height:calc(100dvh - 104px)}
+body[data-presentation=atlantis]:not(.input-compact) #main{grid-template-columns:24% 42% 34%;grid-template-rows:34px minmax(0,1fr) 11vh 7vh}
+body[data-presentation=atlantis]:not(.input-compact) #atlantis-sidebar.active-pane .current{background:var(--accent);color:var(--accent-ink)}
+body[data-presentation=atlantis]:not(.input-compact) #atlantis-sidebar.active-pane body[data-presentation=atlantis]:not(.input-compact) #grid .presentation-selected{background:var(--accent-soft);color:var(--text)}
+/* One lightweight Aqua game controller for every game row. */
+.atlantis-name .aqua-pad{flex:none;width:22px;height:20px;filter:drop-shadow(0 1px 1px #0b2a4b40);background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%239beaff'/%3E%3Cstop offset='.48' stop-color='%232481e7'/%3E%3Cstop offset='.64' stop-color='%231057ba'/%3E%3Cstop offset='1' stop-color='%2364cfff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M7 3H17Q20 3 21 7L23 15C23 19 20 19 18 17L15 14H9L6 17C4 19 1 19 1 15L3 7Q4 3 7 3Z' fill='url(%23g)' stroke='%23184e91'/%3E%3Cpath d='M4 7Q5 4 7 4H17Q19 4 20 7Q12 10 4 7' fill='white' opacity='.45'/%3E%3Cpath d='M5 9H11M8 6V12' stroke='%230c3767' stroke-width='2'/%3E%3Cg fill='white' stroke='%23154b83' stroke-width='.55'%3E%3Ccircle cx='15' cy='10' r='1.6'/%3E%3Ccircle cx='18.5' cy='7.5' r='1.6'/%3E%3C/g%3E%3C/svg%3E")}
+.atlantis-row.presentation-selected .aqua-pad{filter:drop-shadow(0 0 1px white) drop-shadow(0 0 1px white)}
+.aqua-caption{flex:1;min-width:0}
+#atlantis-summary{color:var(--muted);font-size:clamp(11px,2vh,15px)}
+body[data-presentation=atlantis]:not(.input-compact) #atlantis-actions button{flex:auto}
+body[data-presentation=atlantis]:not(.input-compact)[data-aqua-fold] .topbar,body[data-presentation=atlantis]:not(.input-compact)[data-aqua-zoom] .topbar{display:none}
+body[data-presentation=atlantis]:not(.input-compact)[data-aqua-fold] .shell,body[data-presentation=atlantis]:not(.input-compact)[data-aqua-zoom] .shell{height:calc(100dvh - 48px)}
+body[data-presentation=atlantis]:not(.input-compact)[data-aqua-zoom] #main{grid-template-columns:0% 48% 52%}
+body[data-presentation=atlantis]:not(.input-compact)[data-aqua-zoom] #atlantis-sidebar{visibility:hidden}
+body[data-presentation=atlantis]:not(.input-compact)[data-aqua-zoom] #atlantis-preview{grid-row:1/4}
+body[data-presentation=atlantis]:not(.input-compact)[data-aqua-zoom] #atlantis-shelf{grid-column:2;gap:6px;padding-inline:1vw}
+body[data-presentation=atlantis]:not(.input-compact)[data-aqua-zoom] :is(#atlantis-favorite,#atlantis-edit){display:none}
+body[data-presentation=atlantis]:not(.input-compact)[data-aqua-zoom] #atlantis-actions button{padding:6px 10px}
+@media(prefers-reduced-motion:no-preference){
+ body[data-presentation=atlantis]:not(.input-compact) #main{transition:grid-template-columns 170ms ease-out}
+}
+@media(max-width:850px){
+ body[data-presentation=atlantis]:not(.input-compact) .shell{height:calc(100dvh - 96px)}
+ body[data-presentation=atlantis]:not(.input-compact)[data-aqua-fold] .shell,body[data-presentation=atlantis]:not(.input-compact)[data-aqua-zoom] .shell{height:calc(100dvh - 40px)}
+ body[data-presentation=atlantis]:not(.input-compact) #atlantis-toolbar button:nth-child(n+4){display:none}
+ body[data-presentation=atlantis]:not(.input-compact) #atlantis-actions button{padding:4px 8px}
+ body[data-presentation=atlantis]:not(.input-compact) #atlantis-actions{gap:4px}
+ body[data-presentation=atlantis]:not(.input-compact) #atlantis-shelf{padding:2px 8px}
+ body[data-presentation=atlantis]:not(.input-compact) #atlantis-game-title{font-size:14px}
+ body[data-presentation=atlantis]:not(.input-compact) .search{min-width:70px}
+}
+
+body[data-presentation=atlantis]:not(.input-compact) #grid .atlantis-date{display:block;min-width:92px;text-align:right}
+body[data-presentation=atlantis]:not(.input-compact) #atlantis-columns button:first-child{font-size:15px}
+body[data-presentation=atlantis]:not(.input-compact) #main:has(.active-pane) #grid .presentation-selected{background:var(--accent-soft);color:var(--text)}
+@media(max-width:850px){
+ body[data-presentation=atlantis]:not(.input-compact) #grid .atlantis-date{min-width:70px}
+ body[data-presentation=atlantis]:not(.input-compact) .atlantis-name{padding:0 5px;gap:4px}
+}
+
+/* Draw the arrow around its centerline independently of the selected font. */
+#atlantis-hint-view>span:first-child{
+ width:16px;height:12px;background:currentColor;filter:drop-shadow(0 1px 1px #0006);
+ clip-path:polygon(0 42%,72% 42%,50% 12%,60% 0,100% 50%,60% 100%,50% 88%,72% 58%,0 58%)
+}
+#atlantis-hint-view.to-toolbar>span:first-child{transform:rotate(180deg)}
+body[data-presentation=atlantis][data-input=controller] :is(#atlantis-titlebar :focus,#atlantis-toolbar :focus,.topbar .app-actions :focus,.topbar .search:focus){
+ outline:2px solid var(--accent);outline-offset:1px
+}
+body[data-presentation=atlantis][data-input=controller]:has(#atlantis-titlebar :focus,#atlantis-toolbar :focus,.topbar .app-actions :focus,.topbar .search:focus) #atlantis-footer :is(.desktop-hint,.desktop-view-hint){display:none}
+body[data-presentation=atlantis][data-input=controller]:has(#atlantis-titlebar :focus,#atlantis-toolbar :focus,.topbar .app-actions :focus,.topbar .search:focus) #atlantis-footer::after{
+ content:"← →  Move       A  Choose       B  Return       Y  Search";white-space:pre
+}
+
+#atlantis-toolbar #atlantis-recent .recent{width:19px;height:19px;filter:drop-shadow(0 1px 1px #10375a33)}
+#atlantis-categories .recent{filter:drop-shadow(0 1px 1px #10375a33)}
+#atlantis-toolbar #atlantis-favorites .star{width:19px;height:19px;font-size:19px}

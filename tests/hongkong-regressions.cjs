@@ -12,13 +12,25 @@ const fixture=Array.from({length:1200},(_,i)=>({id:'g'+i,title:i===0?'Monument V
  await page.addInitScript(g=>{window.auditGames=g;window.Portal={view:()=>localStorage.getItem('view')||'{}',saveView:v=>localStorage.setItem('view',v),library:()=>JSON.stringify(auditGames),sound:()=>{},hideKeyboard:()=>window.keyboardDismissals=(window.keyboardDismissals||0)+1,setThemeColor:c=>window.themeColor=c,appsPreferences:()=>'[]',launch:id=>window.launched=id,favorite:(id,on)=>{auditGames.find(g=>g.id===id).favorite=on;return '{"ok":true}'}}},fixture);
  await page.goto('http://127.0.0.1:'+server.address().port);await page.waitForFunction(()=>typeof restoring!=='undefined'&&!restoring);
  await page.evaluate(()=>{applyAppearanceValues(builtinAppearancePresets.find(p=>p.name==='Cognate').values);hongkongPane='games';hongkongSelect(0)});await page.waitForTimeout(300);await page.evaluate(()=>document.fonts.ready);
+ assert.ok(await page.evaluate(async()=>{
+  setHongKongOptions('list','dark',false);
+  const images=filtered.slice(0,13).map(g=>g.image),sources=new Set();
+  images.forEach((src,i)=>filtered[i].image=src+'?cover='+i);
+  for(let i=1;i<13;i++){
+   hongkongSelect(i);
+   await new Promise(r=>setTimeout(r,42));
+   sources.add($('#hongkong-cover').getAttribute('src'))
+  }
+  images.forEach((src,i)=>filtered[i].image=src);hongkongSelect(0);
+  return sources.size>=4
+ }),'Cognate refreshes artwork while scrolling, before release');
  console.log('STATE',await page.evaluate(()=>({presentation,hongkongView,hongkongTone,typography,errors:0,grid:$('#grid').getBoundingClientRect().toJSON(),art:$('#hongkong-cover').getBoundingClientRect().toJSON()})));
  for(const tone of ['light','dark'])for(const view of ['list','carousel','grid']){await page.evaluate(([v,t])=>setHongKongOptions(v,t),[view,tone]);await page.waitForTimeout(100);await page.screenshot({path:path.join(out,tone+'-'+view+'.png')});}
  assert.equal(await page.evaluate(()=>typography),'gamepocket');
  await page.evaluate(()=>{setHongKongOptions('carousel','dark');hongkongSelect(12)});
- const geometry=await page.evaluate(()=>{const rows=[...$('#grid').children],r=$('#grid .presentation-selected').getBoundingClientRect(),g=$('#grid').getBoundingClientRect();return {width:r.width,other:rows[11].getBoundingClientRect().width,anchor:r.left-g.left,expected:g.width*.28,title:$('#hongkong-title').textContent,meta:$('#hongkong-meta').textContent}});
+ const geometry=await page.evaluate(()=>{const rows=[...$('#grid').children],r=$('#grid .presentation-selected').getBoundingClientRect(),g=$('#grid').getBoundingClientRect();return {width:r.width,other:rows.find(n=>n.matches(".game:not(.presentation-selected)")).getBoundingClientRect().width,anchor:r.left-g.left,expected:(g.width-r.width)/2,title:$('#hongkong-title').textContent,meta:$('#hongkong-meta').textContent}});
  assert.ok(Math.abs(geometry.width-geometry.other)<1,'carousel covers stay equal-sized');
- assert.ok(Math.abs(geometry.anchor-geometry.expected)<2,'selection follows the reading anchor');
+ assert.ok(Math.abs(geometry.anchor-geometry.expected)<2,'selection is centered');
  assert.ok(geometry.title&&geometry.meta,'selected title and existing category appear');
  await page.evaluate(()=>{query='nothing matches';$('#search').value=query;update()});
  assert.equal(await page.locator('#hongkong-title').textContent(),'','empty search clears stale title');

@@ -25,9 +25,12 @@ const fixture=Array.from({length:60},(_,i)=>({id:'g'+i,title:i===0?'Monument Val
   if(mode==='rochester'){const light=await page.evaluate(()=>{const cover=document.querySelector('#grid .presentation-selected .cover'),light=cover.querySelector('.rochester-selection-light');return {transform:getComputedStyle(cover).transform,opacity:Number(getComputedStyle(light).opacity),pointer:getComputedStyle(light).pointerEvents,layers:cover.querySelectorAll('.rochester-selection-light').length}});assert.equal(light.transform,'none');assert.equal(light.layers,1);assert.equal(light.pointer,'none');assert.ok(light.opacity>.9);}
   if(mode==='bend'){
    const sheen=await page.evaluate(()=>{const n=document.querySelector('#grid .presentation-selected .bend-sleeve-reflection'),c=n.parentElement,a=n.getBoundingClientRect(),b=c.getBoundingClientRect();return {width:a.width,coverWidth:b.width,left:a.left-b.left,transform:getComputedStyle(n).transform,pointer:getComputedStyle(n).pointerEvents,count:c.querySelectorAll('.bend-sleeve-reflection').length}});
-   assert.ok(sheen.width<=16.1&&sheen.width<sheen.coverWidth*.10);assert.equal(sheen.transform,'none');assert.equal(sheen.pointer,'none');assert.equal(sheen.count,1);
+   // The remastered sleeve carries one full-width transparent reflection.
+   assert.ok(sheen.coverWidth>0&&Math.abs(sheen.width-sheen.coverWidth)<4&&Math.abs(sheen.left)<2,JSON.stringify(sheen));assert.equal(sheen.transform,'none');assert.equal(sheen.pointer,'none');assert.equal(sheen.count,1);
   }
-  assert.ok(['florence','bend','rochester'].includes(mode)||effect.layers||effect.animations,mode+' effect appears '+JSON.stringify(effect));
+  assert.equal(effect.layers+effect.animations,0,mode+' does not flash a delayed overlay');
+  if(mode==='manhattan')assert.notEqual(await page.locator('#manhattan-category').evaluate(n=>getComputedStyle(n).boxShadow),'none','steady category rule');
+  if(mode==='brussels')assert.notEqual(await page.locator('#grid .presentation-selected').first().evaluate(n=>getComputedStyle(n,'::before').textShadow),'none','steady comic pointer');
   await page.waitForTimeout(350);
   assert.equal(await page.locator('.recent-polish-layer').count(),0,mode+' cleanup');
   await page.evaluate(mode=>{for(let i=0;i<18;i++)if(mode==='manhattan')manhattanOpen(i%3);else window[mode+'Select'](i)},mode);
@@ -36,10 +39,15 @@ const fixture=Array.from({length:60},(_,i)=>({id:'g'+i,title:i===0?'Monument Val
   assert.equal(await page.locator('.recent-polish-layer').count(),0,mode+' dialog cancels');await page.evaluate(()=>nativeBack());
   if(mode==='bend'){await page.evaluate(()=>{window.launched=null;play(presentationId)});assert.equal(await page.evaluate(()=>window.launched),await page.evaluate(()=>presentationId),'Bend launches immediately');}
   if(mode==='brussels'){
-   await page.evaluate(()=>{window.launched=null;play(presentationId);play(presentationId)});await page.waitForTimeout(240);
-   assert.ok(await page.evaluate(()=>window.launched),'launch delivered '+mode);
-   await page.evaluate(()=>{window.launched=null;play(presentationId);showDialog('#settings-dialog')});await page.waitForTimeout(240);
-   assert.equal(await page.evaluate(()=>window.launched),null,'dialog cancels queued launch');await page.evaluate(()=>nativeBack());
+   const dispatch=await page.evaluate(()=>{
+    const calls=[],id=presentationId,old=Portal.launch;
+    Portal.launch=key=>calls.push(key);
+    play(id);play(id);controller('down');
+    const immediate=calls.slice();showDialog('#settings-dialog');nativeBack();
+    Portal.launch=old;return {calls,immediate,id};
+   });
+   assert.deepEqual(dispatch.immediate,[dispatch.id],'Play survives Down and dispatches once');
+   assert.deepEqual(dispatch.calls,[dispatch.id],'opening Settings cannot undo an accepted Play');
   }
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.evaluate(mode=>{if(mode==='manhattan')manhattanOpen(1);else window[mode+'Select'](1)},mode);await page.waitForTimeout(155);

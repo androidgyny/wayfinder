@@ -1,0 +1,33 @@
+body:is([data-presentation=bath],[data-presentation=milan],[data-presentation=bellevue],[data-presentation=brussels],[data-presentation=manhattan],[data-presentation=paloalto],[data-presentation=sedona],[data-presentation=ithaca]) #grid{touch-action:pan-x}
+body[data-presentation=tokyo] #grid.touch-browsing .tk-screen .tk-rail .card{transition:none}
+
+.preview-rail{position:sticky;top:3px;display:grid;justify-items:center;gap:12px;min-width:0}
+#layout-preview{width:100%;position:relative;overflow:hidden;aspect-ratio:16/9;border-radius:6px;box-shadow:0 0 0 1px var(--line);pointer-events:none}
+#layout-preview:not(.scene-ready){opacity:0}
+/* Keep the library visible until Settings and its miniature can paint together. */
+#settings-dialog.scene-pending,#settings-dialog.scene-pending::backdrop{opacity:0;transition:none}
+#settings-dialog.scene-pending{pointer-events:none}
+#layout-preview iframe{position:absolute;left:0;top:0;transform-origin:0 0;border:none;max-width:none;max-height:none}
+#settings-appearance .preview-rail #appearance-preview{position:relative;top:auto;width:132px;max-width:100%}
+@media(min-width:851px){
+ body #settings-appearance .settings-appearance-body{grid-template-columns:minmax(0,1fr) clamp(152px,17vw,270px)}
+}
+/* Keep both previews within the scrollport on short landscape displays. */
+@media(min-width:851px){
+ #layout-preview{max-width:clamp(128px,calc(150dvh - 710px),270px)}
+}
+@media(min-width:851px) and (max-height:579px){
+ #settings-appearance .preview-rail #appearance-preview .appearance-sample-space{transform:scale(.7);transform-origin:top center;margin-bottom:-43px}
+}
+@media(min-width:851px) and (max-height:530px){
+ #settings-appearance .preview-rail #appearance-preview{min-height:0;padding-block:8px}
+ #settings-appearance .preview-rail #appearance-preview>p{margin-top:8px}
+}
+@media(max-width:850px){
+ .preview-rail{position:relative;top:auto;grid-row:1;display:flex;justify-content:center;flex-wrap:wrap}
+ #layout-preview{max-width:48%}
+}
+body.input-compact .preview-rail{display:none}
+
+
+html.shelf-brake,body #main #grid.shelf-brake,#grid :is(.vienna-row,.prague-list,.seattle-shelf).shelf-brake{overflow:hidden!important}

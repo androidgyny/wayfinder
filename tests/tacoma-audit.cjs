@@ -50,6 +50,20 @@ const fixture=Array.from({length:1200},(_,i)=>({id:'g'+i,title:i===0?'Monument V
  console.log(await page.evaluate(()=>({category:tacomaCategory,labels:[...document.querySelectorAll('.tc-label')].map(x=>x.textContent),animations:$('#grid .presentation-selected .tc-label')?.getAnimations().length,rect:$('#grid').getBoundingClientRect().toJSON()})));
  assert.equal(await page.evaluate(()=>$('#grid .presentation-selected .tc-label').getAnimations().length),1);
  await page.evaluate(()=>controller('activate'));assert.ok(await page.evaluate(()=>tacomaInside&&filtered.length));
+ const heading=page.locator('#tacoma-heading .tc-label');
+ const cycle=await heading.evaluate(n=>{
+  const a=n.getAnimations()[0],{delay,duration,iterations}=a.effect.getTiming();
+  const frames=a.effect.getKeyframes();
+  a.pause();
+  const x=t=>{a.currentTime=t;return new DOMMatrix(getComputedStyle(n).transform).m41};
+  return {delay,repeats:iterations===Infinity,rest:Math.round(duration*(1-frames.at(-2).offset)),
+   resting:x(delay+duration-100),again:x(delay+duration+500)};
+ });
+ assert.equal(cycle.delay,1600);assert.ok(cycle.repeats);assert.equal(cycle.rest,8000);
+ assert.equal(cycle.resting,0);assert.ok(cycle.again<0);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.waitForFunction(()=>!$('#tacoma-heading .tc-label').getAnimations().length);
+ await page.emulateMedia({reducedMotion:'no-preference'});
  await page.evaluate(()=>{controller('down');controller('back')});assert.ok(await page.evaluate(()=>tacomaDirectory()));
  await page.reload();await page.waitForFunction(()=>typeof restoring!=='undefined'&&!restoring);assert.equal(await page.evaluate(()=>presentation),'tacoma');
  assert.equal(await page.locator('#search').isVisible(),false);
@@ -61,6 +75,7 @@ const fixture=Array.from({length:1200},(_,i)=>({id:'g'+i,title:i===0?'Monument V
  await page.evaluate(()=>controller('back'));assert.deepEqual(errors,[]);
  await page.evaluate(()=>{games[0].title='An extraordinarily long game title '.repeat(7);tacomaPageTo(2);tacomaOpenCategory('');tacomaSelect(filtered.findIndex(g=>g===games[0]));});
  const label=page.locator('#grid .presentation-selected .tc-label');
+ assert.equal(await label.evaluate(n=>n.getAnimations()[0].effect.getTiming().iterations),1);
  assert.equal(await label.evaluate(n=>n.getAnimations().length),1);
  await page.evaluate(()=>controller('down'));
  assert.equal(await page.locator('#grid .tc-label').evaluateAll(nodes=>nodes.reduce((a,n)=>a+n.getAnimations().length,0)),0);

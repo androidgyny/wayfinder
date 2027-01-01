@@ -16,8 +16,12 @@ const fixture=Array.from({length:60},(_,i)=>({id:'g'+i,title:i===0?'Monument Val
  await page.evaluate(()=>{applyAppearanceValues(builtinAppearancePresets.find(p=>p.name==='Extra! Extra!').values);genre='Puzzles';favoritesOnly=false;query='';update();manhattanSelect(4);});
  await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(250);
  await page.screenshot({path:'output/manhattan-first.png'});
- assert.equal(await page.locator('#manhattan-title,.manhattan-kicker').count(),0,'no repeated selected-game headline');
- assert.equal(await page.locator('#manhattan-type').innerText(),'Android game\ntest.app');
+ assert.equal(await page.locator('.mh-headline').innerText(),await page.evaluate(()=>filtered.find(g=>g.id===presentationId).title));
+ assert.equal(await page.locator('#manhattan-type').getAttribute('title'),'test.app');
+ await page.evaluate(()=>{manhattanPane='games';manhattanFocus();controller('right')});
+ assert.ok(await page.evaluate(()=>document.activeElement.matches('#manhattan-recent button')));
+ await page.evaluate(()=>controller('back'));
+ assert.ok(await page.evaluate(()=>document.activeElement.dataset.id===presentationId));
  assert.ok(await page.locator('#manhattan-recent button:visible').count()>3,'shortlist uses spare height');
  const elsewhere=await page.evaluate(()=>{
   const items=[{id:'self',title:'Selected',lastPlayed:999},{id:'r',title:'Recent',lastPlayed:10},{id:'f',title:'Favorite',favorite:true},{id:'u',title:'Unplayed'}];
@@ -135,7 +139,7 @@ const fixture=Array.from({length:60},(_,i)=>({id:'g'+i,title:i===0?'Monument Val
  assert.equal(await page.locator('#manhattan-play').isEnabled(),false,'empty library disables launch');
  assert.equal(await page.locator('#manhattan-elsewhere-heading').isVisible(),false,'empty library hides suggestions');
  await page.evaluate(g=>{games=g;rebuildGenres();genre='Puzzles';update();const game=filtered[0];game.kind='shortcut';game.intentUri='intent://very-long-shortcut/'+('destination'.repeat(40));manhattanSelect(0);},originalLibrary);
- assert.ok((await page.locator('#manhattan-type').innerText()).startsWith('Shortcut'),'shortcut is identified correctly');
+ assert.ok((await page.locator('.mh-byline').textContent()).startsWith('Shortcut'),'shortcut is identified correctly');
  assert.ok(await page.locator('#manhattan-details').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'long launch target does not widen column');
  await page.evaluate(()=>{applyAppearanceValues({...appearanceSnapshot(),palette:'graphite'});});
  assert.notEqual(await page.locator('#manhattan-elsewhere-heading').evaluate(e=>getComputedStyle(e).color),'rgb(71, 102, 116)','newsprint ink does not leak into other palettes');

@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'../app/src/main/assets/www'),out=path.resolve(__dirname,'../output/hongkong-audit');fs.mkdirSync(out,{recursive:true});
-const fixture=Array.from({length:60},(_,i)=>({id:'g'+i,title:i===0?'Monument Valley':'Title '+String(i).padStart(4,'0'),genre:['Puzzles','Story adventures','Racing','A very long user category name that must remain usable'][i%4],image:'audit.svg',package:'test.app',kind:'app',favorite:i<60,lastPlayed:Date.now()-i*1000}));
+const fixture=Array.from({length:240},(_,i)=>({id:'g'+i,title:i===0?'Monument Valley':'Title '+String(i).padStart(4,'0'),genre:['Puzzles','Story adventures','Racing','A very long user category name that must remain usable'][i%4],image:'audit.svg',package:'test.app',kind:'app',favorite:i<60,lastPlayed:Date.now()-i*1000}));
 (async()=>{
  const server=http.createServer((req,res)=>{const url=new URL(req.url,'http://localhost').pathname;
  if(url==='/audit.svg'){res.setHeader('Content-Type','image/svg+xml');return res.end('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900"><rect width="600" height="900" fill="#367c83"/><circle cx="300" cy="350" r="180" fill="#f4b5c2"/><text x="300" y="750" text-anchor="middle" font-size="50">MONUMENT VALLEY</text></svg>')}
@@ -18,16 +18,39 @@ const fixture=Array.from({length:60},(_,i)=>({id:'g'+i,title:i===0?'Monument Val
  for(const [width,height] of [[1097,592],[800,600],[960,600],[900,600],[1260,540]]){
  await page.setViewportSize({width,height});
  for(const mode of modes){
- await page.evaluate(variant=>{const mode=variant.split('-')[0];document.activeElement?.blur();query='';genre='';favoritesOnly=false;const p=builtinAppearancePresets.find(p=>p.values.presentation===mode);if(p)applyAppearanceValues(p.values);setPresentation(mode);if(variant.startsWith('hongkong-'))setHongKongOptions(variant.slice(9),'dark');if(variant==='tacoma-recent')tacomaPageTo(1);if(mode==='ithaca')ithacaOpen('all');if(mode==='cambridge')cambridgeOpen('all','games');if(mode==='prague')pragueOpen('genre:Puzzles',true);if(mode==='vienna')viennaOpen('genre:Puzzles',true);if(mode==='ulm')ulmOpen('all');if(mode==='seattle')seattleBrowse=true;update();document.body.dataset.input='controller';},mode);
+ await page.evaluate(variant=>{
+ const mode=variant.split('-')[0];
+ document.activeElement?.blur();query='';genre='';favoritesOnly=false;
+ const p=builtinAppearancePresets.find(p=>p.values.presentation===mode);
+ if(p)applyAppearanceValues(p.values);
+ setPresentation(mode);
+ if(variant.startsWith('hongkong-'))setHongKongOptions(variant.slice(9),'dark');
+ update();focusStartupGame();
+ if(variant==='tacoma-recent')tacomaPageTo(1);
+ else{
+  const index=librarySections().list.findIndex(s=>s.genre==='Puzzles'||s.key==='genre:Puzzles'||s.label==='Puzzles');
+  if(index<0)throw Error('Missing category for '+variant);
+  libraryOpenSection(index);
+ }
+ const first=libraryShelf()[0];if(!first)throw Error('Missing shelf for '+variant);
+ librarySelectGame(first);document.body.dataset.input='controller';
+},mode);
+ await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
  for(const phase of ['forward','back']){
- await page.evaluate(phase=>{for(let i=0;i<80;i++)controller(['tacoma','kyoto','cupertino','venice','vienna','seattle'].includes(presentation)?(phase==='forward'?'right':'left'):(phase==='forward'?'down':'up'));},phase);
+ const visited=await page.evaluate(phase=>{
+  const horizontal=presentation==='hongkong'&&hongkongView==='carousel'||['flagstaff','monterey','osaka','kyoto','cupertino','venice','vienna','seattle','tokyo','florence','rochester','cannes','copenhagen'].includes(presentation);
+  const action=horizontal?(phase==='forward'?'right':'left'):(phase==='forward'?'down':'up');
+  const ids=new Set([librarySelectedId()]);
+  for(let i=0;i<80;i++){controller(action);ids.add(librarySelectedId())}
+  return ids.size;
+ },phase);
+ if(visited<2)findings.push({width,height,mode,phase,visited});
  await page.waitForTimeout(350);
  const clipped=await page.evaluate(()=>{const rows=[...document.querySelectorAll('#grid .presentation-selected,#grid .controller-selected,#grid .game:focus')];return rows.flatMap(n=>{const s=getComputedStyle(n),r=n.getBoundingClientRect(),extent=s.outlineStyle==='none'?0:Math.max(0,parseFloat(s.outlineWidth)+parseFloat(s.outlineOffset));if(!extent||!r.width)return [];let a=n.parentElement;const problems=[];while(a&&a!==document.body){const c=getComputedStyle(a),b=a.getBoundingClientRect();if(['auto','scroll','hidden','clip'].includes(c.overflowX)&&(r.left-extent<b.left-.6||r.right+extent>b.right+.6))problems.push({axis:'x',ancestor:a.id||a.className,delta:[r.left-extent-b.left,r.right+extent-b.right]});if(['auto','scroll','hidden','clip'].includes(c.overflowY)&&(r.top-extent<b.top-.6||r.bottom+extent>b.bottom+.6))problems.push({axis:'y',ancestor:a.id||a.className,delta:[r.top-extent-b.top,r.bottom+extent-b.bottom]});a=a.parentElement;}return problems;});});
  if(clipped.length)findings.push({width,height,mode,phase,clipped});
  }
  }
  }
- console.log(JSON.stringify(findings,null,2));assert.deepEqual(findings,[],'Selected outer outlines must remain inside clipping ancestors');assert.deepEqual(errors,[]);console.log('PASS selection boundaries in all 25 layouts plus carousel, grid, and recent shelf');
+ console.log(JSON.stringify(findings,null,2));assert.deepEqual(findings,[],'Navigation must move the selection and keep its outline inside clipping ancestors');assert.deepEqual(errors,[]);console.log('PASS selection boundaries in all '+(modes.length-3)+' layouts plus carousel, grid, and recent shelf');
  }finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});
-

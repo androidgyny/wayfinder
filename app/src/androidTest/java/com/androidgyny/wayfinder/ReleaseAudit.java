@@ -2,9 +2,11 @@ package com.androidgyny.wayfinder;
 
 import android.app.Instrumentation;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.BatteryManager;
 import android.view.KeyEvent;
 import org.json.*;
 import java.io.*;
@@ -141,35 +143,106 @@ public class ReleaseAudit extends Instrumentation {
     private void keyboardAudit() throws Exception {
         for(int i=0;i<100&&(Boolean)call(field("startup"),"active",new Class<?>[]{});i++)Thread.sleep(100);
         String library=records().toString();
-        js("document.activeElement.blur();Portal.hideKeyboard();setPresentation('kyoto');");waitKeyboard(false);
+        // The first-game screen deliberately hides the dock. Exercise a populated
+        // shelf without persisting any synthetic records.
+        js("document.activeElement.blur();Portal.hideKeyboard();if(!games.length){games=[{id:'keyboard-test',title:'Test title',genre:'Test',image:'icon/com.android.settings'}];rebuildGenres()}genre=query='';favoritesOnly=false;setPresentation('kyoto');update();");waitKeyboard(false);
         js("$('#search').focus();Portal.showKeyboard();");waitKeyboard(true);
         check(true,"native IME opening enables compact layout");
         js("$('#category-current').focus();");Thread.sleep(350);
         check("true".equals(js("document.body.classList.contains('input-compact')===Portal.keyboardVisible()")),"focus transfer follows actual IME visibility");
         js("Portal.hideKeyboard();");waitKeyboard(false);
         check("true".equals(js("getComputedStyle($('#kyoto-dock')).display!=='none'")),"keyboard dismissal restores controller dock");
+        for(boolean hold:new boolean[]{false,true}){
+            js("controller('search');Portal.showKeyboard()");waitKeyboard(true);
+            settingsKey(KeyEvent.KEYCODE_DPAD_DOWN);
+            check("true".equals(js("!!keyboardShelf.picked() && (window.auditPicked=keyboardShelf.picked().id)!=null")),"keyboard result highlighted");
+            runOnMainSync(()->activity.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_BUTTON_X)));
+            if(hold)Thread.sleep(650);
+            runOnMainSync(()->activity.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP,KeyEvent.KEYCODE_BUTTON_X)));
+            Thread.sleep(300);
+            check("true".equals(js(hold?"$('#sendai-side').open && $('#sendai-side')._game.id===window.auditPicked && !$('#editor').open":"$('#editor').open && draft.id===window.auditPicked")),"keyboard result "+(hold?"hold X options":"X edit"));
+            js("hideDialog('#editor');hideDialog('#sendai-side');Portal.hideKeyboard()");waitKeyboard(false);
+        }
         js("showDialog('#settings-dialog');selectSettingsSection('appearance');$('#settings-save-look').click();$('#preset-name').focus();Portal.showKeyboard();");waitKeyboard(true);Thread.sleep(200);
         check("true".equals(js("(()=>{const r=$('#preset-name').getBoundingClientRect(),d=$('#settings-presets-dialog').getBoundingClientRect();return r.top>=d.top&&r.bottom<=d.bottom&&d.top>=0&&d.bottom<=innerHeight})()")),"real keyboard leaves settings field inside visible dialog");
         js("Portal.hideKeyboard();");waitKeyboard(false);
         js("hideDialog('#settings-presets-dialog');hideDialog('#settings-dialog');");
+        js("setPresentation('bath');controller('search');");waitKeyboard(true);
+        check("true".equals(js("document.activeElement.id==='search'")),"Bath retains search focus with the IME open");
+        js("$('#search').value='NoSuchAuditGame';$('#search').dispatchEvent(new Event('input'));controller('down');");waitKeyboard(false);
+        check("true".equals(js("document.activeElement.id==='grid'&&!document.body.classList.contains('search-focused')&&getComputedStyle($('.search')).opacity==='0'")),"Bath dismisses the IME and keeps empty results focused");
+        js("controller('search');");waitKeyboard(true);
+        js("nativeBack();");waitKeyboard(false);
+        check("true".equals(js("!query&&document.activeElement.id!=='search'&&document.activeElement!==document.body")),"Back clears Bath search and returns focus");
+        js("games=['One','Two'].map((genre,i)=>({id:'search-'+i,title:'Shelf '+genre,genre,image:'icon/com.android.settings'}));rebuildGenres();setPresentation('kyoto');setGenre('One',false);controller('search');Portal.showKeyboard()");
+        waitKeyboard(true);
+        js("$('#search').value='Shelf';$('#search').dispatchEvent(new Event('input',{bubbles:true}))");
+        for(int i=0;i<60&&!"true".equals(js("query==='Shelf'&&!!$('#keyboard-shelf #search-all-games:not([hidden])')"));i++)Thread.sleep(50);
+        check("true".equals(js("filtered.length===1&&searchSummary?.all===2")),"keyboard shows scoped matches with other matches elsewhere");
+        settingsKey(KeyEvent.KEYCODE_DPAD_UP);
+        check("true".equals(js("$('#search-all-games').classList.contains('ks-picked')")),"Up selects the library-wide search prompt");
+        settingsKey(KeyEvent.KEYCODE_BUTTON_X);
+        check("true".equals(js("!topDialog()&&librarySearchFocused()")),"X cannot edit a game underneath the prompt");
+        settingsKey(KeyEvent.KEYCODE_BUTTON_A);waitKeyboard(false);
+        check("true".equals(js("query==='Shelf'&&filtered.length===2&&!genre&&!favoritesOnly")),"A expands the search without losing the query");
         check(library.equals(records().toString()),"keyboard transitions do not mutate library");
+    }
+    private void appsGridAudit() throws Exception {
+        String original=records().toString();
+        runOnMainSync(()->{try{call(field("startup"),"dismiss",new Class<?>[]{});}catch(Exception e){throw new RuntimeException(e);}});
+        // Only in-memory fixtures. Never request the device catalog or launch a package.
+        js("window.auditAppActions=[];openDrawerApp=a=>auditAppActions.push(a.package);editDrawerApp=p=>auditAppActions.push(p);drawerImage=()=> 'icon/com.android.settings';" +
+           "drawerCatalog=Array.from({length:1348},(_,i)=>({package:'audit.app.'+i,title:String.fromCharCode(65+Math.floor(i*26/1348))+' Utility '+String(i).padStart(4,'0')}));" +
+           "drawerPreferences=[];drawerView='all';drawerSection='';showDialog('#apps-drawer');renderDrawer();controllerFocus(drawerCards[0])");
+        check("1348".equals(js("drawerCards.length")),"continuous Apps grid includes all 1,348 synthetic entries");
+        js("window.auditVisible=()=>{const b=document.activeElement,r=b.getBoundingClientRect(),v=$('#drawer-grid').getBoundingClientRect();return b.matches('#drawer-grid .drawer-app')&&r.top>=v.top-1&&r.bottom<=v.bottom+1};");
+        check("true".equals(js("(()=>{const {cols,rows}=drawerMetrics();controller('pageDown');return document.activeElement===drawerCards[cols*rows]&&auditVisible()})()")),"Apps trigger advances one visible page");
+        js("controllerFocus(drawerCards[0]);drawerJumpStep(1,{})");
+        check("true".equals(js("document.activeElement===drawerCards[52]&&auditVisible()")),"Apps letter jump reaches the first B");
+        for(String action:new String[]{"activate","edit"}){
+            js("controllerFocus(drawerCards[0]);$('#drawer-grid').scrollTop=$('#drawer-grid').scrollHeight;controller('"+action+"')");
+            check("true".equals(js("auditAppActions.length===0&&document.activeElement!==drawerCards[0]&&auditVisible()")),action+" after touch scroll focuses a visible app without opening the old one");
+            check("true".equals(js("(()=>{const p=document.activeElement.dataset.package;controller('"+action+"');return auditAppActions.length===1&&auditAppActions.pop()===p})()")),action+" on second press uses the visible app");
+        }
+        js("controller('pageUp');controller('up')");
+        check("true".equals(js("auditVisible()&&topDialog().id==='apps-drawer'")),"Apps Up stays in the populated grid");
+        js("window.auditPackage=document.activeElement.dataset.package;controller('genreNext');controller('genrePrev')");
+        check("true".equals(js("document.activeElement.dataset.package===auditPackage&&auditVisible()")),"Apps remembers the selected package across a tab round trip");
+        js("controller('genreNext');controllerFocus($('#app-sections button'));controller('up');controller('right');controller('right');controller('down')");
+        check("true".equals(js("drawerView==='recent'&&document.activeElement.dataset.drawerView==='recent'")),"Down activates focused empty Recent tab");
+        js("hideDialog('#apps-drawer')");
+        check(original.equals(records().toString()),"Apps gestures leave stored games unchanged");
+    }
+    private String[] registeredLayouts() throws Exception {
+        JSONArray options=new JSONArray(js("[...$('#presentation').options].map(o=>o.value)"));
+        String[] layouts=new String[options.length()];
+        java.util.Set<String> ids=new java.util.HashSet<>();
+        for(int i=0;i<layouts.length;i++){
+            String id=options.getString(i);
+            if(!id.matches("[a-z0-9-]+")||!ids.add(id))throw new AssertionError("Invalid layout: "+id);
+            layouts[i]=id;
+        }
+        check(ids.contains("library"),"testing all "+layouts.length+" registered layouts");
+        return layouts;
     }
     private void placementAudit() throws Exception {
         for(int i=0;i<100&&(Boolean)call(field("startup"),"active",new Class<?>[]{});i++)Thread.sleep(100);
         for(int i=0;i<100&&!"true".equals(js("innerHeight>100&&innerWidth>100"));i++)Thread.sleep(100);
         check("true".equals(js("innerHeight>100&&innerWidth>100")),"placement test window is visible");
         String library=records().toString();
-        String[] layouts={"abbotsford","library","bath","bellevue","milan","berlin","cambridge","copenhagen","cupertino","dashboard","kyoto","oxford","paloalto","redmond","atlantis","prague","sanfrancisco","sedona","seattle","ulm","venice","vienna"};
+        String[] layouts=registeredLayouts();
         for(String layout:layouts){
             js("while(topDialog())nativeBack();document.activeElement.blur();Portal.hideKeyboard()");waitKeyboard(false);
-            js("query='';games=Array.from({length:40},(_,i)=>({id:'placement'+i,title:'Audit '+i,genre:'Alpha',image:'icon/com.android.settings'}));rebuildGenres();setPresentation('"+layout+"');genre='';favoritesOnly=false;if(presentation==='ulm')ulmOpen('all');if(presentation==='cambridge')cambridgeOpen('all');query='absent-title';$('#search').value=query;update();var placementField=presentation==='ulm'?$('#ulm-search'):$('#search');placementField.hidden=false;placementField.focus();Portal.showKeyboard()");
+            js("query='';games=Array.from({length:40},(_,i)=>({id:'placement'+i,title:'Audit '+i,genre:'Alpha',image:'icon/com.android.settings'}));rebuildGenres();setPresentation('"+layout+"');genre='';favoritesOnly=false;if(presentation==='ulm')ulmOpen('all');if(presentation==='cambridge')cambridgeOpen('all');update();focusStartupGame();controller('search');var placementField=document.activeElement;placementField.value='absent-title';placementField.dispatchEvent(new Event('input',{bubbles:true}));Portal.showKeyboard()");
             waitKeyboard(true);Thread.sleep(250);
             log.append("IME viewport ").append(layout).append(' ').append(js("JSON.stringify({width:innerWidth,height:innerHeight})")).append('\n');
             check("true".equals(js("(()=>{const f=(presentation==='ulm'?$('#ulm-search'):$('#search')).getBoundingClientRect();return f.top>=0&&f.bottom<=innerHeight&&f.width>40})()")),layout+" real IME search field stays visible");
-            check("true".equals(js("(()=>{const p=$('.search-empty');if(!p)return false;const r=p.getBoundingClientRect(),g=p.parentElement.getBoundingClientRect(),first=p.firstElementChild.getBoundingClientRect();return r.height>0&&r.left>=g.left-1&&r.right<=g.right+1&&first.top>=r.top-1})()")),layout+" real IME empty message remains in its panel");
+            check("true".equals(js("(()=>{const p=$(document.body.classList.contains('ks-active')?'.ks-empty':'#grid .search-empty');if(!p||p.hidden)return false;const r=p.getBoundingClientRect(),g=p.parentElement.getBoundingClientRect(),first=p.firstElementChild.getBoundingClientRect();return r.height>0&&r.top>=-1&&r.bottom<=innerHeight+1&&r.left>=g.left-1&&r.right<=g.right+1&&first.top>=r.top-1})()")),layout+" real IME empty message remains in its panel");
             if(layout.equals("bath")||layout.equals("sedona")||layout.equals("milan")||layout.equals("bellevue")){
-                js("query='Audit';$('#search').value=query;update();controller('down');for(let i=0;i<7;i++)controller('down')");Thread.sleep(100);
-                check("true".equals(js("(()=>{const a=$('#grid .presentation-selected').getBoundingClientRect(),b=$('#grid').getBoundingClientRect();return a.height>=20&&a.top>=b.top-1&&a.bottom<=Math.min(b.bottom,innerHeight)+1})()")),layout+" real IME selected row stays visible");
+                js("placementField.value='Audit';placementField.dispatchEvent(new Event('input',{bubbles:true}))");Thread.sleep(250);
+                js("controller('down');controller('activate')");waitKeyboard(false);Thread.sleep(250);
+                js("for(let i=0;i<7;i++)controller('down')");Thread.sleep(300);
+                check("true".equals(js("(()=>{const a=$('#grid .presentation-selected').getBoundingClientRect(),b=$('#grid').getBoundingClientRect();return a.height>=20&&a.top>=b.top-1&&a.bottom<=Math.min(b.bottom,innerHeight)+1})()")),layout+" selected row stays visible after real IME handoff");
             }
         }
         js("document.activeElement.blur();Portal.hideKeyboard()");waitKeyboard(false);
@@ -199,10 +272,10 @@ public class ReleaseAudit extends Instrumentation {
         runOnMainSync(()->activity.startActivity(new Intent().setClassName(getTargetContext().getPackageName(),MainActivity.class.getName()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)));
         Thread.sleep(500);
         check("true".equals(js("backgroundActive&&!topDialog()")),"return from launched app resumes browsing cleanly");
-        String[] layouts={"library","berlin","cambridge","copenhagen","cupertino","kyoto","oxford","prague","seattle","ulm","venice","vienna","abbotsford","paloalto","redmond","sanfrancisco","atlantis","dashboard","bath","bellevue","milan","sedona"};
+        String[] layouts=registeredLayouts();
         js("window.auditErrors=[];addEventListener('error',e=>auditErrors.push(e.message))");
         for(int round=0;round<3;round++)for(String layout:layouts)js("setPresentation('"+layout+"');showDialog('#settings-dialog');refreshApplicableAppearanceControls();nativeBack()");
-        check("0".equals(js("auditErrors.length")),"51 native layout/settings transitions complete without JavaScript errors");
+        check("0".equals(js("auditErrors.length")),(layouts.length*3)+" native layout/settings transitions complete without JavaScript errors");
         check(records().length()==1&&records().getJSONObject(0).getBoolean("favorite"),"native smoke preserves synthetic record and favorite");
     }
     private void artworkAudit() throws Exception {
@@ -219,7 +292,13 @@ public class ReleaseAudit extends Instrumentation {
             for(int i=0;i<100&&"null".equals(js("window.auditPixel"));i++)Thread.sleep(50);
             JSONArray pixel=new JSONArray(js("window.auditPixel"));
             check(pixel.length()==4&&pixel.getInt(2)>200&&pixel.getInt(0)<70,"new cover renders correct pixels "+(phase==0?"after save":"after WebView reload"));
-            if(phase==0){runOnMainSync(web::reload);Thread.sleep(700);}
+            if(phase==0){
+                js("window.auditReloadPending=true");
+                runOnMainSync(web::reload);
+                String loaded="!window.auditReloadPending&&document.readyState==='complete'&&typeof restoring!=='undefined'&&!restoring";
+                for(int i=0;i<150&&!"true".equals(js(loaded));i++)Thread.sleep(100);
+                check("true".equals(js(loaded)),"new document restored before sampling cover pixels");
+            }
         }
         check(records().getJSONObject(0).getString("image").equals(image),"new artwork reference persists in SQLite");
     }
@@ -238,11 +317,72 @@ public class ReleaseAudit extends Instrumentation {
         try{sendPointerSync(down);sendPointerSync(up);}finally{down.recycle();up.recycle();}
         Thread.sleep(200);
     }
+    private void appearanceAudit() throws Exception {
+        runOnMainSync(()->{try{call(field("startup"),"dismiss",new Class<?>[]{});}catch(Exception e){throw new RuntimeException(e);}});
+        waitForIdleSync();
+        JSONArray choices=new JSONArray(js("Array.from($('#presentation').options,o=>o.value)"));
+        js("window.auditAppearanceBefore=appearanceSnapshot();window.auditRestoringBefore=restoring;restoring=true");
+        try{
+            for(int i=0;i<choices.length();i++){
+                String layout=choices.getString(i);
+                js("setPresentation('library');setPalette('daylight');setTypography('caslon');"+
+                   "setLightAppearance('matte','crisp','bold');setCoverOptions('rounded','dimmed','selected');"+
+                   "setCoverGlow(true);setCoverShadow('crisp');setAtmosphere('tidal','underline');"+
+                   "setPresentation("+JSONObject.quote(layout)+")");
+                waitForIdleSync();
+                check("true".equals(js("(()=>{const saved=appearanceSnapshot(),data=document.body.dataset;"+
+                    "const keys=['palette','typography','coverBrightness','interfaceContrast','coverGlow','coverBorder','coverCorners','coverShadow','selectionStyle','menuButtons','backdrop'];"+
+                    "const expected=['daylight','caslon','dimmed','crisp','true','matte','rounded','crisp','underline','selected','tidal'];"+
+                    "return keys.every((k,i)=>{if(String(saved[k])!==expected[i])return false;"+
+                    "if(k==='backdrop'&&presentation==='taipei'&&taipeiShelf)return true;"+
+                    "const row=$('#'+k.replace(/[A-Z]/g,c=>'-'+c.toLowerCase())).closest('.settings-row');"+
+                    "if(row.hidden&&k==='palette'&&presentation==='osaka')return data.palette===(osaka.prefs().sky==='evening'?'midnight':'daylight');"+
+                    "return row.hidden?data[k]!==expected[i]:data[k]===expected[i]})&&"+
+                    "(data.backdrop!=='flat'||!$('#custom-backdrop').hasAttribute('src'))})()")),layout+" respects appearance controls and retains preferences");
+                js("openApps();$('#manage-app-sections').click()");
+                for(String selector:new String[]{"#add-app-section","#app-section-editor button[type=submit]"}){
+                    check("true".equals(js("(()=>{const b=$("+JSONObject.quote(selector)+"),r=b.getBoundingClientRect();"+
+                        "return r.width>0&&b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))})()")),layout+" Apps button reachable "+selector);
+                    if(selector.equals("#add-app-section"))js("$('#add-app-section').click()");
+                }
+                js("hideDialog('#app-section-editor');hideDialog('#app-section-manager');hideDialog('#apps-drawer')");
+            }
+        }finally{
+            js("applyAppearanceValues(window.auditAppearanceBefore);restoring=window.auditRestoringBefore");
+        }
+    }
+
     private void buttonAudit() throws Exception {
         JSONArray original=records();
         runOnMainSync(()->{try{call(field("startup"),"dismiss",new Class<?>[]{});}catch(Exception e){throw new RuntimeException(e);}});
         waitForIdleSync();
         try{
+            check("true".equals(js("typeof Portal.confirmTouch==='undefined'&&!document.querySelector('#pilot-touch')")),"no vibration option or feedback bridge");
+            JSONArray choices=new JSONArray(js("Array.from($('#presentation').options,o=>o.value)"));
+            for(int i=0;i<choices.length();i++){
+                String mode=choices.getString(i);
+                js("document.activeElement.blur();query='';genre='';favoritesOnly=false;window.modeForTest="+JSONObject.quote(mode)+";"+
+                    "applyAppearanceValues(builtinAppearancePresets.find(p=>p.values.presentation===modeForTest)?.values||appearanceSnapshot());setPresentation(modeForTest);"+
+                    "if(presentation==='portland')portlandOpen(null);if(presentation==='taipei')taipeiOpen('all');"+
+                    "if(presentation==='cambridge')cambridgeOpen('all','games');if(presentation==='ulm')ulmOpen('all');"+
+                    "if(presentation==='prague')pragueOpen('genre:Adventure',true);if(presentation==='vienna')viennaOpen('genre:Adventure',true);"+
+                    "if(presentation==='ithaca')ithacaOpen('all');if(presentation==='tacoma'){tacomaPageTo(2);tacomaOpenCategory('Adventure')}"+
+                    "if(presentation==='osaka'||presentation==='monterey')libraryOpenSection(0);"+
+                    "if(presentation==='dashboard'&&boxer.home)boxerView(false);"+
+                    "if(presentation==='seattle')seattleBrowse=true;update();");
+                check("true".equals(js("(()=>{const row=$('#grid .game.presentation-selected')||$('#grid .game');if(!row)return false;"+
+                    "const r=row.getBoundingClientRect();row.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,isPrimary:true,pointerId:7}));"+
+                    "const a=row.getAnimations({subtree:true}).filter(x=>x.id==='layout-press'),face=a[0]?.effect.target;"+
+                    "const ok=a.length===1&&a[0].playState==='paused'&&face!==row&&face.offsetWidth>0&&face.offsetHeight>0&&JSON.stringify(r)===JSON.stringify(row.getBoundingClientRect());"+
+                    "row.dispatchEvent(new PointerEvent('pointercancel',{bubbles:true,pointerId:7}));return ok&&!row.getAnimations({subtree:true}).some(x=>x.id==='layout-press')})()")),mode+" held face and stable bounds");
+            }
+            for(String layout:new String[]{"sedona","bath","taipei"}){
+                js("query='';genre='';favoritesOnly=false;applyAppearanceValues(builtinAppearancePresets.find(p=>p.values.presentation==='"+layout+"').values);if(presentation==='taipei')taipeiOpen('all');update();window['"+layout+"Select'](0,true)");
+                Thread.sleep(350);
+                js("window.auditMarks=[];window.markWatcher=new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.classList?.contains('arrival-mark'))auditMarks.push(n.closest('.game').dataset.id)});markWatcher.observe($('#grid'),{subtree:true,childList:true});window['"+layout+"Select'](1,true);window['"+layout+"Select'](2,true)");
+                Thread.sleep(500);
+                check("true".equals(js("markWatcher.disconnect();auditMarks.length===0&&!$('.arrival-mark')&&$('#grid .presentation-selected')?.dataset.id===presentationId&&document.body.classList.contains('interaction-feedback')")),layout+" keeps the selection steady without a delayed highlight");
+            }
             for(String layout:new String[]{"sedona","atlantis","redmond","paloalto"}){
                 js("while(topDialog())nativeBack();query='';genre='';favoritesOnly=false;applyAppearanceValues(builtinAppearancePresets.find(p=>p.values.presentation==='"+layout+"').values);update()");
                 Thread.sleep(250);
@@ -265,12 +405,18 @@ public class ReleaseAudit extends Instrumentation {
                         sendKeyDownUpSync(KeyEvent.KEYCODE_BUTTON_A);Thread.sleep(200);
                     }
                 }
-                tapControl("#settings-button");
-                check("true".equals(js("$('#settings-dialog').open&&$('#settings-button').getAnimations().length===0")),layout+" settings opens without lingering button animation");
+                String settingsTarget=layout.equals("paloalto")?"#stack-options":"#settings-button";
+                tapControl(settingsTarget);
+                if(layout.equals("paloalto")){
+                    check("true".equals(js("$('#kyoto-index').open")),"Options opens the Wayfinder menu");
+                    js("for(const b of document.querySelectorAll('#kyoto-index button'))if(b.textContent.trim()==='Library settings')b.id='audit-library-settings'");
+                    tapControl("#audit-library-settings");
+                }
+                check("true".equals(js("$('#settings-dialog').open&&$('"+settingsTarget+"').getAnimations().length===0")),layout+" settings opens without lingering button animation");
                 sendKeyDownUpSync(KeyEvent.KEYCODE_BUTTON_B);Thread.sleep(200);
-                check("true".equals(js("!topDialog()&&document.activeElement===$('#settings-button')")),layout+" B closes settings and returns focus");
+                check("true".equals(js("!topDialog()&&document.activeElement===$('"+settingsTarget+"')")),layout+" B closes settings and returns focus");
                 js("controllerFocus($('#grid .presentation-selected')||$('#grid .game'),true);openGame(presentationId,document.activeElement)");
-                check("true".equals(js("$('#detail').open")),layout+" Details opens");
+                check("true".equals(js("$('#sendai-side').open&&$('#sendai-side').dataset.tab==='game'")),layout+" Game options opens");
                 sendKeyDownUpSync(KeyEvent.KEYCODE_BUTTON_B);Thread.sleep(200);
                 js("editGame(games.find(g=>g.id===presentationId))");
                 check("true".equals(js("$('#editor').open")),layout+" Edit opens");
@@ -280,24 +426,103 @@ public class ReleaseAudit extends Instrumentation {
             check(records().toString().equals(original.toString()),"button audit leaves library unchanged");
         }finally{replace(original,null,null);js("while(topDialog())nativeBack();reloadLibrary()");}
     }
+    // Measure a complete input plus synchronous style/layout in the device WebView.
+    // Use only in-memory fixtures. No commands launch an external application.
+    private void desktopPerformanceAudit() throws Exception {
+        int count=1200;
+        if(args.containsKey("size"))count=Integer.parseInt(args.getString("size"));
+        check(count>=100&&count<=10000,"desktop fixture size in range");
+        js("window.auditErrors=[];addEventListener('error',e=>auditErrors.push(e.message));"+
+           "games=Array.from({length:"+count+"},(_,i)=>({id:'test'+i,title:'Game '+(i*499%"+count+"),genre:'Category '+(i%18),favorite:i%5===0,lastPlayed:i%9?0:i,"+
+           "image:'data:image/svg+xml,'+encodeURIComponent('<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200\" height=\"300\"></svg>')}));"+
+           "rebuildGenres();sort='az';query='';genre='';favoritesOnly=false;window.desktopSamples={};");
+        String[] layouts={"atlantis","redmond","sanfrancisco"};
+        for(String layout:layouts){
+            js("setPresentation('"+layout+"');libraryOpenSection(0);librarySelectGame(filtered[0]);controller('left');window.desktopSamples={};");
+            Thread.sleep(500);
+            check("true".equals(js("filtered.length==="+count+"&&sectionIndex()===0")),"all games in "+layout);
+            String[] keys={"pageUp","pageDown","down","up","pageUp","right","down","left"};
+            String[] labels={"boundary","category","next","previous","all","games","row","sidebar"};
+            for(int round=0;round<13;round++){
+                for(int i=0;i<keys.length;i++){
+                    String measurement=js("(()=>{const t=performance.now();controller('"+keys[i]+"');void document.body.offsetHeight;"+
+                      "const elapsed=performance.now()-t;const key='"+labels[i]+"';if("+round+">=2)(desktopSamples[key]??=[]).push(elapsed);return librarySections().active})()");
+                    boolean all=i==0||i>=4;
+                    if(measurement==null||all!=("0".equals(measurement))||Integer.parseInt(measurement)<0){
+                        String details=js("(()=>{const n=$('#'+presentation+'-categories');return [presentation,document.activeElement.id||document.activeElement.className,topDialog()?.id,n?.clientHeight,n?.firstElementChild?.offsetHeight,librarySections().active]})()");
+                        throw new AssertionError(layout+" expected "+(all?"All games":"another category")+" at "+labels[i]+" round "+round+" (index "+measurement+", state "+details+", held "+field("heldDirection")+")");
+                    }
+                    Thread.sleep(65);
+                }
+            }
+            String summary=js("(()=>{const result={rows:document.querySelectorAll('#grid .game').length};"+
+                "for(const [key,list] of Object.entries(desktopSamples)){list.sort((a,b)=>a-b);result[key]=Math.round(list[5]*10)/10}return result})()");
+            log.append("DESKTOP ").append(layout).append(" ").append(count).append(" ").append(summary).append("\n");
+            check("true".equals(js("(()=>{controller('right');librarySelectGame(filtered[filtered.length-1]);const row=$('#grid .presentation-selected');"+
+               "const b=row.getBoundingClientRect(),g=$('#grid').getBoundingClientRect();return document.activeElement===row&&row.dataset.id===filtered[filtered.length-1].id&&b.bottom<=g.bottom+1&&b.top>=g.top-1})()")),
+               layout+" final game visible and focused");
+        }
+        check("0".equals(js("auditErrors.length")),"desktop navigation without WebView errors");
+    }
     private void performanceAudit() throws Exception {
         JSONArray original=records(),order=new JSONArray((String)call(field("db"),"order",new Class<?>[]{}));
         JSONArray many=new JSONArray();
         for(int i=0;i<1200;i++)many.put(new JSONObject(original.getJSONObject(0).toString()).put("id","stress_"+i).put("title","Synthetic game "+i).put("genre","Category "+(i/40)).put("favorite",i%10==0).put("lastPlayed",i));
         try{
             replace(many,null,new JSONArray());js("reloadLibrary();window.auditErrors=[];addEventListener('error',e=>auditErrors.push(e.message))");
-            String[] layouts={"library","berlin","cambridge","copenhagen","cupertino","kyoto","oxford","prague","seattle","ulm","venice","vienna","abbotsford","paloalto","redmond","sanfrancisco","atlantis","dashboard","bath","bellevue","milan","sedona"};
+            String[] layouts=registeredLayouts();
             long before=android.os.Debug.getPss();JSONArray timings=new JSONArray();
             for(int round=0;round<3;round++)for(String layout:layouts){
                 String elapsed=js("(()=>{const start=performance.now();setPresentation('"+layout+"');for(const a of ['right','down','left','up'])controller(a);return performance.now()-start})()");
                 timings.put(new JSONObject().put("round",round).put("layout",layout).put("updateMs",Double.parseDouble(elapsed)));
             }
-            check("0".equals(js("auditErrors.length")),"1,200-game native library survives 66 layout changes and 264 navigation actions");
+            check("0".equals(js("auditErrors.length")),"1,200-game native library survives "+(layouts.length*3)+" layout changes and "+(layouts.length*12)+" navigation actions");
             check(records().length()==1200,"native performance navigation does not remove records");
+            // Outside the timed section, check real WebView scrolling and the
+            // appearance sample with the same synthetic library.
+            js("setPresentation('oxford');selectPresentation(filtered[1199].id)");
+            check("true".equals(js("(()=>{const grid=$('#grid'),row=grid.querySelector('.presentation-selected');"+
+                "return grid.querySelectorAll('.game').length<80&&row.dataset.id===filtered[1199].id&&"+
+                "row.getBoundingClientRect().bottom<=grid.getBoundingClientRect().bottom+1})()")),"Oxford jumps to the last title without mounting all rows");
+            js("setPresentation('prague');pragueOpen('genre:Category 29',true);pragueSelect(pragueCurrent().items[39].id,false,true)");
+            check("true".equals(js("(()=>{const list=$('.expanded .prague-list'),row=list.querySelector('.presentation-selected');"+
+                "return $('#grid').querySelectorAll('.game').length<300&&row.dataset.id===pragueCurrent().items[39].id&&"+
+                "row.getBoundingClientRect().bottom<=list.getBoundingClientRect().bottom+1})()")),"Prague reveals a distant category and its last game");
+            js("setPresentation('paloalto');setLightAppearance('matte','soft','regular');showDialog('#settings-dialog');selectSettingsSection('appearance');updateAppearancePreview()");
+            for(int i=0;i<50&&!"true".equals(js("$('.appearance-sample img').naturalWidth>0"));i++)Thread.sleep(100);
+            check("true".equals(js("(()=>{updateAppearancePreview();const img=$('.appearance-sample img'),actual=$('#paloalto-cover'),"+
+                "outer=getComputedStyle($('.appearance-sample-space'),'::before');return img.naturalWidth>0&&img.src===actual.src&&"+
+                "outer.boxShadow==='none'&&outer.borderTopWidth==='0px'&&getComputedStyle(img).borderTopWidth===getComputedStyle(actual).borderTopWidth&&"+
+                "getComputedStyle(img).boxShadow===getComputedStyle(actual).boxShadow})()")),"Palo Alto preview matches the cover without an extra frame");
+            js("hideDialog('#settings-dialog')");
             log.append("METRIC native app PSS KB before=").append(before).append(" after=").append(android.os.Debug.getPss()).append('\n');
             log.append("METRIC native synchronous layout/navigation timings ").append(timings).append('\n');
         }finally{replace(original,null,order);js("reloadLibrary()");}
         check(records().toString().equals(original.toString()),"native performance fixture restores original audit records");
+    }
+    private void pngAudit() throws Exception {
+        check(records().length()==0,"PNG test uses an empty isolated library");
+        File dir=(File)field("covers"),png=new File(dir,"png-test.png");
+        Bitmap b=Bitmap.createBitmap(600,900,Bitmap.Config.ARGB_8888);
+        b.eraseColor(0x80553b7a);
+        try(FileOutputStream out=new FileOutputStream(png)){b.compress(Bitmap.CompressFormat.PNG,100,out);}finally{b.recycle();}
+        JSONObject game=new JSONObject().put("id","png-test").put("title","PNG fixture").put("genre","Puzzles").put("kind","app")
+            .put("package","com.android.settings").put("image","user/png-test.png");
+        replace(new JSONArray().put(game),null,null);
+        js("reloadLibrary();setPresentation('library');setArtFit('cover');update();window.pngMini=new Image();pngMini.src=listArtwork(games[0].image)");
+        for(int i=0;i<70&&!"true".equals(js("pngMini.complete&&$('#grid .game img')?.complete"));i++)Thread.sleep(100);
+        check("true".equals(js("$('#grid .game img').naturalWidth===600&&$('#grid .game img').naturalHeight===900")),"PNG cover loads without icon fallback");
+        check("true".equals(js("pngMini.naturalWidth===128&&pngMini.naturalHeight===192")),"PNG thumbnail decodes at list size");
+        File backup=new File(activity.getCacheDir(),"png-export.zip");
+        call(activity,"exportZip",new Class<?>[]{Uri.class},Uri.fromFile(backup));
+        byte[] expected=Files.readAllBytes(png.toPath());
+        replace(new JSONArray(),null,null);
+        check(png.delete(),"clear isolated fixture before restoring");
+        stage(backup);check(field("pendingImport")!=null,"PNG export accepted by restore");
+        call(activity,"completeRestore",new Class<?>[]{});cancel();
+        String restored=records().getJSONObject(0).getString("image");
+        check(restored.endsWith(".png")&&java.util.Arrays.equals(expected,Files.readAllBytes(new File(dir,restored.substring(5)).toPath())),"PNG backup retains extension and bytes");
+        replace(new JSONArray(),null,null);
     }
     private void coverResetAudit() throws Exception {
         JSONArray original=records();
@@ -363,6 +588,15 @@ public class ReleaseAudit extends Instrumentation {
                 if(android.os.Build.VERSION.SDK_INT<30)check((activity.getWindow().getAttributes().flags&android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN)!=0,"startup hides status bar");
                 final boolean finish=cycle%2==0;
                 runOnMainSync(()->{try{call(opening,finish?"finishPlayback":"dismiss",new Class<?>[]{});}catch(Exception e){throw new RuntimeException(e);}});
+                if(finish&&android.os.Build.VERSION.SDK_INT<30){
+                    android.webkit.WebView library=(android.webkit.WebView)field("web");
+                    for(int n=0;n<80&&library.getVisibility()!=android.view.View.VISIBLE;n++)Thread.sleep(10);
+                    check(((activity.getWindow().getAttributes().flags&android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN)!=0)==fullscreen,"startup restores library geometry before the reveal");
+                    Field curtain=opening.getClass().getDeclaredField("curtain");
+                    curtain.setAccessible(true);
+                    android.app.Dialog fade=(android.app.Dialog)curtain.get(opening);
+                    if(fade!=null)check(((fade.getWindow().getAttributes().flags&android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN)!=0)==fullscreen,"fade window matches library geometry");
+                }
                 for(int n=0;n<40&&(Boolean)call(opening,"active",new Class<?>[]{});n++)Thread.sleep(50);
                 check(!(Boolean)call(opening,"active",new Class<?>[]{}),"startup transition clears overlay");
                 check(((android.webkit.WebView)field("web")).getVisibility()==android.view.View.VISIBLE,"library visible after startup transition");
@@ -397,10 +631,10 @@ public class ReleaseAudit extends Instrumentation {
             tapControl("#grid [data-id=cinema201]");check("1".equals(js("cannesLaunches")),"Cannes second tap launches exactly once");
             js("cannesLaunches=0;cannesSelect(200)");Thread.sleep(500);
             for(int direction:new int[]{1,-1}){
-                int before=Integer.parseInt(js("filtered.findIndex(g=>g.id===presentationId)")),count=Integer.parseInt(js("cannesVisibleCount()"));
-                swipeCannes(direction);Thread.sleep(600);
+                int before=Integer.parseInt(js("filtered.findIndex(g=>g.id===presentationId)")),count=Integer.parseInt(js("Math.max(1,Math.min(2,Math.floor($('#grid').clientWidth*.7/cannesPitch)))"));
+                swipeCannes(direction,count);Thread.sleep(600);
                 int after=Integer.parseInt(js("filtered.findIndex(g=>g.id===presentationId)"));
-                check(after-before==direction*count,"Cannes touchscreen swipe moves exactly one page: "+direction+" / "+before+" to "+after+" expected step "+count);
+                check(after-before==direction*count,"Cannes slow drag snaps to the requested number of covers: "+direction+" / "+before+" to "+after+" expected step "+count);
                 check("0".equals(js("cannesLaunches")),"Cannes swipe does not launch a game");
             }
             for(String index:new String[]{"0","filtered.length-1"}){
@@ -424,16 +658,16 @@ public class ReleaseAudit extends Instrumentation {
     private void saveAuditScreenshot(String name) throws Exception {
         Bitmap image=getUiAutomation().takeScreenshot();if(image!=null){try(FileOutputStream out=new FileOutputStream(new File(activity.getExternalFilesDir(null),name))){image.compress(Bitmap.CompressFormat.PNG,100,out);}image.recycle();}
     }
-    private void swipeCannes(int direction) throws Exception {
+    private void swipeCannes(int direction,int count) throws Exception {
         android.webkit.WebView web=(android.webkit.WebView)field("web");
-        JSONObject rect=new JSONObject(js("(()=>{const r=$('#grid').getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,width:innerWidth}})()"));
+        JSONObject rect=new JSONObject(js("(()=>{const r=$('#grid').getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,width:innerWidth,pitch:cannesPitch}})()"));
         int[] location=new int[2];runOnMainSync(()->web.getLocationOnScreen(location));float scale=web.getWidth()/(float)rect.getDouble("width");
         long start=android.os.SystemClock.uptimeMillis();
         for(int i=0;i<=12;i++){
             android.view.MotionEvent.PointerProperties finger=new android.view.MotionEvent.PointerProperties();finger.id=0;finger.toolType=android.view.MotionEvent.TOOL_TYPE_FINGER;
-            android.view.MotionEvent.PointerCoords point=new android.view.MotionEvent.PointerCoords();point.x=location[0]+scale*(float)(rect.getDouble("x")+rect.getDouble("w")*(direction>0?.75-.5*i/12:.25+.5*i/12));point.y=location[1]+scale*(float)(rect.getDouble("y")+rect.getDouble("h")*.5);point.pressure=1;point.size=1;
+            android.view.MotionEvent.PointerCoords point=new android.view.MotionEvent.PointerCoords();point.x=location[0]+scale*(float)(rect.getDouble("x")+rect.getDouble("w")*.5+direction*count*rect.getDouble("pitch")*(.5-Math.min(i,11)/11.0));point.y=location[1]+scale*(float)(rect.getDouble("y")+rect.getDouble("h")*.5);point.pressure=1;point.size=1;
             android.view.MotionEvent event=android.view.MotionEvent.obtain(start,android.os.SystemClock.uptimeMillis(),i==0?android.view.MotionEvent.ACTION_DOWN:i==12?android.view.MotionEvent.ACTION_UP:android.view.MotionEvent.ACTION_MOVE,1,new android.view.MotionEvent.PointerProperties[]{finger},new android.view.MotionEvent.PointerCoords[]{point},0,0,1,1,0,0,android.view.InputDevice.SOURCE_TOUCHSCREEN,0);
-            try{sendPointerSync(event);}finally{event.recycle();}Thread.sleep(20);
+            try{sendPointerSync(event);}finally{event.recycle();}Thread.sleep(i==11?160:20);
         }
     }
     private void sustainedDirectionAudit() throws Exception {
@@ -442,13 +676,13 @@ public class ReleaseAudit extends Instrumentation {
         runOnMainSync(()->{try{call(field("startup"),"dismiss",new Class<?>[]{});}catch(Exception e){throw new RuntimeException(e);}});
         try{
             replace(many,null,new JSONArray());
-            js("reloadLibrary();query='';genre='';favoritesOnly=false;sort='az';applyAppearanceValues(builtinAppearancePresets.find(p=>p.name==='Smitchish Dark').values);update();selectPresentation(filtered[300].id);window.holdErrors=[];addEventListener('error',e=>holdErrors.push(e.message));");
+            js("reloadLibrary();query='';genre='';favoritesOnly=false;sort='az';applyAppearanceValues(builtinAppearancePresets.find(p=>p.name==='Smitchish').values);if(palette!=='graphite')kyotoTheme();update();selectPresentation(filtered[300].id);window.holdErrors=[];addEventListener('error',e=>holdErrors.push(e.message));");
             for(String layout:new String[]{"kyoto","redmond","sanfrancisco","atlantis"}){
             js("setPresentation('"+layout+"');selectPresentation(filtered[300].id)");
             for(int round=0;round<4;round++){
                 int before=Integer.parseInt(js("filtered.findIndex(g=>g.id===presentationId)"));directionAxis(layout.equals("kyoto")?(round%2==0?1:-1):0,layout.equals("kyoto")?0:(round%2==0?1:-1));Thread.sleep(4000);directionAxis(0,0);Thread.sleep(250);
                 int after=Integer.parseInt(js("filtered.findIndex(g=>g.id===presentationId)"));
-                check((round%2==0?after-before:before-after)>30,layout+" sustained hold advances repeatedly through large library, round "+round);
+                check((round%2==0?after-before:before-after)>30,layout+" sustained hold advances repeatedly through large library, round "+round+" from "+before+" to "+after);
                 Thread.sleep(250);check(Integer.parseInt(js("filtered.findIndex(g=>g.id===presentationId)"))==after,layout+" stops after release, round "+round);
                 check("true".equals(js("$('#grid .presentation-selected')?.dataset.id===presentationId&&document.activeElement?.closest('.game')?.dataset.id===presentationId")),layout+" visual selection and focus agree");
             }
@@ -465,6 +699,47 @@ public class ReleaseAudit extends Instrumentation {
             android.view.MotionEvent event=android.view.MotionEvent.obtain(now,now,android.view.MotionEvent.ACTION_MOVE,1,new android.view.MotionEvent.PointerProperties[]{prop},new android.view.MotionEvent.PointerCoords[]{coords},0,0,1,1,-7,0,android.view.InputDevice.SOURCE_JOYSTICK,0);
             activity.onGenericMotionEvent(event);event.recycle();
         });
+    }
+    private void triggerAudit() throws Exception {
+        runOnMainSync(()->{try{call(field("startup"),"dismiss",new Class<?>[]{});}catch(Exception e){throw new RuntimeException(e);}});
+        Thread.sleep(500);
+        js("games=Array.from({length:1200},(_,i)=>({id:'g'+i,title:String.fromCharCode(65+Math.floor(i/50))+' Game '+i,genre:'Test'}));sort='az';genre=query='';favoritesOnly=false;setPresentation('sendai');setSendaiOptions({...sendaiDefaults,immersive:'on'});sendaiOpen(0);presentationId=filtered[0].id;sendaiRows();galleryFocus()");
+        Thread.sleep(650);
+        check("true".equals(js("!document.querySelector('#sendai-battery').hidden && !!document.querySelector('#sendai-time').textContent")),"Sendai clock and battery");
+        Intent power=activity.registerReceiver(null,new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+        int status=power==null?BatteryManager.BATTERY_STATUS_UNKNOWN:power.getIntExtra(BatteryManager.EXTRA_STATUS,BatteryManager.BATTERY_STATUS_UNKNOWN);
+        if(status==BatteryManager.BATTERY_STATUS_CHARGING || status==BatteryManager.BATTERY_STATUS_DISCHARGING || status==BatteryManager.BATTERY_STATUS_NOT_CHARGING){
+            boolean charging=status==BatteryManager.BATTERY_STATUS_CHARGING;
+            check(Boolean.toString(charging).equals(js("$('#sendai-battery').classList.contains('charging')")),"charging indicator matches Android status "+status);
+        }
+        check("true".equals(js("$('#battery-level').textContent===Portal.batteryPercent()+'%'")),"default percentage matches Android");
+        check(Boolean.TRUE.equals(field("sendaiFullscreen")),"immersive enabled");
+        sendKeyDownUpSync(KeyEvent.KEYCODE_BUTTON_R2);waitForIdleSync();
+        String tapped=js("filtered.findIndex(g=>g.id===presentationId)");
+        check("7".equals(tapped),"single trigger tap pages once, got index "+tapped);
+        sendKeySync(new KeyEvent(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_BUTTON_R2));
+        Thread.sleep(600);
+        sendKeySync(new KeyEvent(KeyEvent.ACTION_UP,KeyEvent.KEYCODE_BUTTON_R2));
+        int position=Integer.parseInt(js("filtered.findIndex(g=>g.id===presentationId)"));
+        check(position>=50 && position%50==0,"letter jump on hold");
+        Thread.sleep(450);
+        check(Integer.parseInt(js("filtered.findIndex(g=>g.id===presentationId)"))==position,"release stops navigation");
+        js("setPresentation('library');focusStartupGame()");
+        Thread.sleep(450);
+        check(Boolean.FALSE.equals(field("sendaiFullscreen")),"immersive exits on layout change");
+        // Alexandria uses the same hold-to-jump behavior as Sendai. Start in
+        // section E so a repeated backward jump can cross multiple letters.
+        js("librarySelectGame(filtered[200])");
+        check("true".equals(js("librarySelectedId()===filtered[200].id && libraryOrder()==='az'")),"Alexandria starts at E");
+        sendKeySync(new KeyEvent(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_BUTTON_L2));
+        // First jump at 420 ms, then a longer pause for a deliberate single step.
+        for(int i=0;i<30&&!"true".equals(js("filtered.findIndex(g=>g.id===librarySelectedId())<=100"));i++)Thread.sleep(50);
+        boolean badge="true".equals(js("!!$('#library-jump-badge').textContent"));
+        sendKeySync(new KeyEvent(KeyEvent.ACTION_UP,KeyEvent.KEYCODE_BUTTON_L2));
+        int jumped=Integer.parseInt(js("filtered.findIndex(g=>g.id===librarySelectedId())"));
+        check(badge && jumped>=0 && jumped<=100 && jumped%50==0,"held L2 repeats alphabetical jumps outside Sendai");
+        Thread.sleep(400);
+        check("true".equals(js("!triggerHold && !$('#library-jump-badge').textContent && librarySelectedId()===filtered["+jumped+"].id")),"release stops jumps and clears the badge");
     }
     private void directionAudit() throws Exception {
         runOnMainSync(()->{try{call(field("startup"),"dismiss",new Class<?>[]{});}catch(Exception e){throw new RuntimeException(e);}});
@@ -486,9 +761,9 @@ public class ReleaseAudit extends Instrumentation {
             check(Integer.parseInt(js("directionEvents.length"))==stopped,"focus loss cancels repeats");
             runOnMainSync(()->activity.onWindowFocusChanged(true));
             js("directionEvents=[]");
-            runOnMainSync(()->activity.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_DPAD_RIGHT)));
-            directionAxis(1,0);Thread.sleep(420);
-            runOnMainSync(()->activity.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP,KeyEvent.KEYCODE_DPAD_RIGHT)));
+            runOnMainSync(()->activity.dispatchKeyEvent(new KeyEvent(0,0,KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_DPAD_RIGHT,0,0,-7,0)));
+            directionAxis(1,0);directionAxis(0,0);Thread.sleep(420);
+            runOnMainSync(()->activity.dispatchKeyEvent(new KeyEvent(0,0,KeyEvent.ACTION_UP,KeyEvent.KEYCODE_DPAD_RIGHT,0,0,-7,0)));
             int keys=Integer.parseInt(js("directionEvents.length"));check(keys>=2&&keys<=4,"button plus hat input shares one repeat stream");
             Thread.sleep(200);check(Integer.parseInt(js("directionEvents.length"))==keys,"button release stops repeats");
             js("directionEvents=[]");directionAxis(1,0);
@@ -501,20 +776,94 @@ public class ReleaseAudit extends Instrumentation {
 
         }finally{directionAxis(0,0);runOnMainSync(()->activity.onWindowFocusChanged(false));js("window.controller=window.originalController");}
     }
+    // Exercise the WebView setting and Android decoder together without changing system volume.
+    private void ambientAudit() throws Exception {
+        Object audio=field("ambient");
+        Field playerField=audio.getClass().getDeclaredField("player");
+        playerField.setAccessible(true);
+        android.content.SharedPreferences prefs=activity.getSharedPreferences("ambient",0);
+        String original=prefs.getString("source","august");
+        boolean enabled=prefs.getBoolean("enabled",false);
+        int volume=prefs.getInt("volume",20);
+        try {
+            js("$('#ambient-volume').value='0';$('#ambient-enabled').checked=true;configureAmbient()");
+            for(String source:new String[]{"august","exploration","leaflight"}){
+                js("$('#ambient-source').value='"+source+"';$('#ambient-source').dispatchEvent(new Event('change'))");
+                final int[] status=new int[3];
+                for(int attempt=0;attempt<50;attempt++){
+                    Thread.sleep(180);
+                    runOnMainSync(()->{
+                        try{
+                            android.media.MediaPlayer mp=(android.media.MediaPlayer)playerField.get(audio);
+                            if(source.equals(prefs.getString("source",""))&&mp!=null&&mp.isPlaying()){
+                                status[0]=mp.getCurrentPosition();
+                                status[1]=mp.getDuration();
+                                status[2]=mp.isLooping()?1:0;
+                            }
+                        }catch(Exception e){throw new RuntimeException(e);}
+                    });
+                    if(status[0]>100)break;
+                }
+                check(status[0]>100&&status[1]>1000&&status[2]==1&&prefs.getInt("volume",-1)==0,source+" plays on loop at zero volume");
+            }
+            android.media.MediaPlayer track=(android.media.MediaPlayer)playerField.get(audio);
+            runOnMainSync(()->track.seekTo(track.getDuration()-1800,android.media.MediaPlayer.SEEK_CLOSEST));
+            Thread.sleep(600);
+            int nearEnd=track.getCurrentPosition();
+            check(nearEnd>track.getDuration()-3500,"Leaflight reaches the last seconds");
+            Thread.sleep(2700);
+            check(track.isPlaying()&&track.getCurrentPosition()<5000,"Leaflight wraps to the beginning");
+            runOnMainSync(()->{
+                try{call(audio,"leave",new Class<?>[]{});}catch(Exception e){throw new RuntimeException(e);}
+            });
+            Thread.sleep(500);
+            check(!track.isPlaying(),"leaving Wayfinder pauses background audio");
+            runOnMainSync(()->{
+                try{call(audio,"resume",new Class<?>[]{});}catch(Exception e){throw new RuntimeException(e);}
+            });
+            for(int i=0;i<40&&!track.isPlaying();i++)Thread.sleep(200);
+            check(track.isPlaying(),"returning resumes Leaflight");
+            js("$('#ambient-enabled').checked=false;configureAmbient()");
+            Thread.sleep(450);
+            check(!track.isPlaying(),"disabling music stops playback");
+        }finally{
+            runOnMainSync(()->{
+                try{
+                    call(audio,"select",new Class<?>[]{String.class},original);
+                    call(audio,"configure",new Class<?>[]{boolean.class,int.class},enabled,volume);
+                }catch(Exception e){throw new RuntimeException(e);}
+            });
+        }
+    }
     private void openingFitAudit() throws Exception {
         Object opening=field("startup");
         runOnMainSync(()->{try{call(opening,"play",new Class<?>[]{});}catch(Exception e){throw new RuntimeException(e);}});
         try{
-            Thread.sleep(2500);
             Field f=opening.getClass().getDeclaredField("animation");f.setAccessible(true);
             android.webkit.WebView animation=(android.webkit.WebView)f.get(opening);
             check(animation!=null,"built-in opening animation is active");
+            // The console grows during the final push. Sample the settled canvas
+            // on its own playback clock, even when audio preparation takes longer.
+            boolean settled=false;
+            for(int i=0;i<100&&!settled;i++){
+                java.util.concurrent.CountDownLatch frame=new java.util.concurrent.CountDownLatch(1);
+                String[] state={null};
+                runOnMainSync(()->animation.evaluateJavascript("typeof lastTime==='number'&&lastTime>=4.2",v->{state[0]=v;frame.countDown();}));
+                if(!frame.await(1,java.util.concurrent.TimeUnit.SECONDS))break;
+                settled="true".equals(state[0]);
+                if(!settled)Thread.sleep(75);
+            }
+            check(settled,"opening reaches its final framing");
             java.util.concurrent.CountDownLatch done=new java.util.concurrent.CountDownLatch(1);String[] value={null};
-            runOnMainSync(()->animation.evaluateJavascript("(()=>{const r=document.querySelector('.console').getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:innerWidth,height:innerHeight}})()",v->{value[0]=v;done.countDown();}));
+            runOnMainSync(()->animation.evaluateJavascript("(()=>{const w=can.width,h=can.height,p=ctx.getImageData(0,0,w,h).data;"+
+                    "let left=w,top=h,right=0,bottom=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++){"+
+                    "if(p[(y*w+x)*4]<155)continue;left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x+1);bottom=Math.max(bottom,y+1)}"+
+                    "return {left,top,right,bottom,width:w,height:h}})()",v->{value[0]=v;done.countDown();}));
             check(done.await(5,java.util.concurrent.TimeUnit.SECONDS),"opening geometry responds");
             JSONObject r=new JSONObject(value[0]);
-            check(r.getDouble("left")>=0&&r.getDouble("top")>=0&&r.getDouble("right")<=r.getDouble("width")&&r.getDouble("bottom")<=r.getDouble("height"),"entire opening console fits actual device viewport "+r);
-            check(Math.abs(r.getDouble("left")+r.getDouble("right")-r.getDouble("width"))<2,"opening console is horizontally centered");
+            check(r.getDouble("right")-r.getDouble("left")>.88*Math.min(r.getDouble("width"),r.getDouble("height")*16/9),"opening console renders at full size "+r);
+            check(r.getDouble("left")>0&&r.getDouble("top")>0&&r.getDouble("right")<r.getDouble("width")&&r.getDouble("bottom")<r.getDouble("height"),"entire opening console fits actual device viewport "+r);
+            check(Math.abs(r.getDouble("left")+r.getDouble("right")-r.getDouble("width"))<4,"opening console is horizontally centered");
             Bitmap screenshot=getUiAutomation().takeScreenshot();
             if(screenshot!=null){try(FileOutputStream out=new FileOutputStream(new File(activity.getExternalFilesDir(null),"opening-fit.png"))){screenshot.compress(Bitmap.CompressFormat.PNG,100,out);}screenshot.recycle();}
         }finally{runOnMainSync(()->{try{call(opening,"dismiss",new Class<?>[]{});}catch(Exception e){throw new RuntimeException(e);}});}
@@ -552,19 +901,34 @@ public class ReleaseAudit extends Instrumentation {
             check(Boolean.TRUE.equals(field("ready")),"native first launch completes");
             for(int i=0;i<100&&!"true".equals(js("typeof restoring !== 'undefined' && !restoring"));i++)Thread.sleep(100);
             check("true".equals(js("!restoring")),"initial settings restoration completes");
+            // The WebView can restore before the activity receives focus. The opening
+            // also hides the status bar, temporarily changing the number of rows per page.
+            String mode=args.getString("mode","");
+            if(java.util.Arrays.asList("desktop-performance","keyboard","direction","triggers","smoke","apps","buttons","settings","placement","sustained","cannes","ambient").contains(mode)){
+                Object opening=field("startup");
+                for(int i=0;i<150&&((Boolean)call(opening,"active",new Class<?>[]{})||!activity.hasWindowFocus());i++)Thread.sleep(100);
+                waitForIdleSync();
+                check(activity.hasWindowFocus()&&!(Boolean)call(opening,"active",new Class<?>[]{}),"library has window focus after opening");
+            }
+            if("desktop-performance".equals(args.getString("mode"))){desktopPerformanceAudit();result.putString("stream",log.toString());finish(0,result);return;}
             if("cannes".equals(args.getString("mode"))){cannesAudit();result.putString("stream",log.toString());finish(0,result);return;}
             if("opening-fit".equals(args.getString("mode"))){openingFitAudit();result.putString("stream",log.toString());finish(0,result);return;}
+            if("apps".equals(args.getString("mode"))){appsGridAudit();result.putString("stream",log.toString());finish(0,result);return;}
             if("aspect-seed".equals(args.getString("mode"))){aspectSeed();result.putString("stream",log.toString());finish(0,result);return;}
             if("settings".equals(args.getString("mode"))){settingsAudit();result.putString("stream",log.toString());finish(0,result);return;}
             if("startup".equals(args.getString("mode"))){startupAudit();result.putString("stream",log.toString());finish(0,result);return;}
             if("sustained".equals(args.getString("mode"))){sustainedDirectionAudit();result.putString("stream",log.toString());finish(0,result);return;}
+            if("png".equals(args.getString("mode"))){pngAudit();result.putString("stream",log.toString());finish(0,result);return;}
             if("cover-reset".equals(args.getString("mode"))){coverResetAudit();result.putString("stream",log.toString());finish(0,result);return;}
+            if("triggers".equals(args.getString("mode"))){triggerAudit();result.putString("stream",log.toString());finish(0,result);return;}
+            if("ambient".equals(args.getString("mode"))){ambientAudit();result.putString("stream",log.toString());finish(0,result);return;}
             if("direction".equals(args.getString("mode"))){directionAudit();result.putString("stream",log.toString());finish(0,result);return;}
             if("placement".equals(args.getString("mode"))){placementAudit();result.putString("stream",log.toString());finish(0,result);return;}
             if("keyboard".equals(args.getString("mode"))){keyboardAudit();result.putString("stream",log.toString());finish(0,result);return;}
             if("artwork".equals(args.getString("mode"))){artworkAudit();result.putString("stream",log.toString());finish(0,result);return;}
             if("smoke".equals(args.getString("mode"))){smokeAudit();result.putString("stream",log.toString());finish(0,result);return;}
             if("performance".equals(args.getString("mode"))){performanceAudit();result.putString("stream",log.toString());finish(0,result);return;}
+            if("appearance".equals(args.getString("mode"))){appearanceAudit();result.putString("stream",log.toString());finish(0,result);return;}
             if("buttons".equals(args.getString("mode"))){buttonAudit();result.putString("stream",log.toString());finish(0,result);return;}
             js("window.auditFallback=null;Promise.all(['icon/com.android.settings','app-icon/com.android.settings?pack=missing.pack&drawable=missing'].map(src=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);resolve(c.toDataURL())};im.onerror=reject;im.src=src}))).then(v=>window.auditFallback=v[0]===v[1]).catch(()=>window.auditFallback=false)");
             for(int i=0;i<100&&"null".equals(js("window.auditFallback"));i++)Thread.sleep(100);

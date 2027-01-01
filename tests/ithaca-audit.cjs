@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'../app/src/main/assets/www'),out=path.resolve(__dirname,'../output/hongkong-audit');fs.mkdirSync(out,{recursive:true});
-const fixture=Array.from({length:1200},(_,i)=>({id:'g'+i,title:i===0?'Monument Valley':'Title '+String(i).padStart(4,'0'),genre:['Puzzles','Story adventures','Racing','A very long user category name that must remain usable'][i%4],image:'audit.svg',package:'test.app',kind:'app',favorite:i<3}));
+const fixture=Array.from({length:1200},(_,i)=>({id:'g'+i,title:i===0?'Monument Valley':String.fromCharCode(65+i%26)+' Title '+String(i).padStart(4,'0'),genre:['Puzzles','Story adventures','Racing','A very long user category name that must remain usable'][i%4],image:'audit.svg',package:'test.app',kind:'app',favorite:i<3}));
 (async()=>{
  const server=http.createServer((req,res)=>{const url=new URL(req.url,'http://localhost').pathname;
  if(url==='/audit.svg'){res.setHeader('Content-Type','image/svg+xml');return res.end('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900"><rect width="600" height="900" fill="#367c83"/><circle cx="300" cy="350" r="180" fill="#f4b5c2"/><text x="300" y="750" text-anchor="middle" font-size="50">MONUMENT VALLEY</text></svg>')}
@@ -17,12 +17,53 @@ const fixture=Array.from({length:1200},(_,i)=>({id:'g'+i,title:i===0?'Monument V
  assert.equal(await page.locator('#grid .ithaca-row').count(),5);
  await page.locator('#ithaca-play').click();
  assert.equal(await page.evaluate(()=>ithacaLevel),'games');
- assert.equal(await page.locator('#grid .ithaca-row').count(),5);
+ assert.equal(await page.locator('#grid .ithaca-row').count(),8);
  await page.evaluate(()=>controller('down'));assert.equal(await page.evaluate(()=>ithacaIndex),1);
  const r=await page.locator('.ithaca-ring').boundingBox();const cx=r.x+r.width/2,cy=r.y+r.height/2,rr=r.width*.4;
  await page.mouse.move(cx+rr*Math.cos(.7),cy+rr*Math.sin(.7));const before=await page.evaluate(()=>ithacaIndex);await page.mouse.down();assert.equal(await page.evaluate(()=>ithacaIndex),before);
  for(let i=1;i<35;i++)await page.mouse.move(cx+rr*Math.cos(.7+i*.08),cy+rr*Math.sin(.7+i*.08));await page.mouse.up();
  const after=await page.evaluate(()=>ithacaIndex);assert.ok(after>before);await page.waitForTimeout(250);assert.equal(await page.evaluate(()=>ithacaIndex),after);
+ // Start a turn on the printed Next symbol. Drive a reproducible 10 rad/s
+ // trace independent of host refresh rate, then lift without an extra click.
+ await page.mouse.move(cx+rr,cy);await page.mouse.down();
+ const spin=await page.evaluate(()=>{
+  const g=ithacaGesture,wheel=$('#ithaca-wheel'),initial=g.time;
+  for(let i=1;i<=34;i++){
+   const a=i*.15,r=g.r;
+   wheel.onpointermove({pointerId:g.id,clientX:r.left+r.width*(.5+.4*Math.cos(a)),clientY:r.top+r.height*(.5+.4*Math.sin(a)),timeStamp:initial+i*15});
+  }
+  ithacaFlush();
+  return [ithacaIndex,$('#ithaca-index').textContent,sendaiLetter(filtered[ithacaIndex])];
+ });
+ assert.ok(spin[0]>300);assert.equal(spin[1],spin[2]);await page.mouse.up();
+ assert.deepEqual(await page.evaluate(()=>[ithacaIndex,$('#ithaca-index').textContent,window.launched]),[spin[0],'',undefined]);
+ await page.locator('#ithaca-prev').click();assert.equal(await page.evaluate(()=>ithacaIndex),spin[0]-1);
+ await page.evaluate(()=>{ithacaOpen('genre:Puzzles');ithacaSelect(31,true);ithacaBack();ithacaActivate()});
+ assert.equal(await page.evaluate(()=>ithacaIndex),31);
+ await page.evaluate(()=>{ithacaRoot(2);window.expectedPreview=ithacaArtwork().id;$('.ithaca-art').click()});
+ assert.ok(await page.evaluate(()=>ithacaScope==='favorites'&&presentationId===expectedPreview&&!$('#grid .favorite-badge')));
+ // Artwork changes on revisit, stays put during redraws, and respects each shelf.
+ await page.evaluate(()=>{
+  ithacaRoot(0);
+  for(const i of [0,1,2]){
+   ithacaSelect(i);const id=ithacaArtwork().id;
+   update();if(ithacaArtwork().id!==id)throw Error('Preview changed on redraw');
+   ithacaSelect(4);ithacaSelect(i);
+   if(ithacaArtwork().id===id)throw Error('Repeated directory pick');
+   if(i===2&&!ithacaArtwork().favorite)throw Error('Non-favorite cover');
+  }
+  ithacaSelect(3);if(ithacaArtwork())throw Error('Empty history has a cover');
+  ithacaSelect(1);ithacaActivate();ithacaSelect(0);
+  const first=ithacaArtwork().id;
+  ithacaSelect(1);ithacaSelect(0);
+  if(ithacaArtwork().id===first||ithacaArtwork().genre!==genres[0])throw Error('Category cover');
+ });
+ const draws=await page.evaluate(()=>{
+  ithacaRoot(4);const ids=[];
+  for(let i=0;i<5;i++){const id=ithacaArtwork().id;ithacaActivate();if(id!==presentationId)throw Error('Incorrect pick');ids.push(id);ithacaBack();}
+  return [ithacaLevel,ithacaIndex,new Set(ids).size];
+ });
+ assert.deepEqual(draws,['home',4,5]);await page.evaluate(()=>ithacaOpen('all'));
  // Cancellation must discard queued wheel steps, including on dialog/resize interruption.
  await page.evaluate(()=>{ithacaGesture={id:9};ithacaPending=5;ithacaFrame=requestAnimationFrame(()=>ithacaMove(5));window.dispatchEvent(new Event('blur'));});
  const cancelled=await page.evaluate(()=>ithacaIndex);await page.waitForTimeout(60);assert.equal(await page.evaluate(()=>ithacaIndex),cancelled);assert.equal(await page.evaluate(()=>ithacaGesture),null);
@@ -42,6 +83,16 @@ const fixture=Array.from({length:1200},(_,i)=>({id:'g'+i,title:i===0?'Monument V
  for(const [w,h] of [[1097,592],[800,600],[960,600],[900,600],[1260,540],[1097,320],[800,220]]){
   await page.setViewportSize({width:w,height:h});await page.waitForTimeout(100);
   const info=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:innerWidth,rows:[...document.querySelectorAll('#grid .ithaca-row')].map(n=>n.getBoundingClientRect().height),art:$('#ithaca-cover').getBoundingClientRect().toJSON()}));
+  assert.ok(await page.evaluate(()=>{
+   const wheel=$('#ithaca-wheel').getBoundingClientRect();
+   return wheel.width>100&&wheel.bottom<=innerHeight&&Math.abs(wheel.height-wheel.width)<1&&
+    [...document.querySelectorAll('#ithaca-wheel button')].every(b=>{
+     const r=b.getBoundingClientRect(),s=b.querySelector('svg')?.getBoundingClientRect();
+     return r.left>=wheel.left&&r.right<=wheel.right&&r.top>=wheel.top&&r.bottom<=wheel.bottom&&
+      (!s||s.width>0&&s.left>r.left&&s.right<r.right&&s.top>r.top&&s.bottom<r.bottom);
+    });
+  }),'All wheel controls fit at '+w+'x'+h);
+  assert.ok(Math.abs(info.art.width*1.5-info.art.height)<1);
   assert.ok(info.scroll<=w);assert.ok(info.rows.every(n=>n>=20),JSON.stringify(info));assert.ok(info.art.right<=w&&info.art.bottom<=h+1,JSON.stringify(info));
  }
  await page.setViewportSize({width:1097,height:592});await page.screenshot({path:'output/ithaca-browser.png'});

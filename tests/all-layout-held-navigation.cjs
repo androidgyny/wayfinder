@@ -15,8 +15,25 @@ const fixture=Array.from({length:1200},(_,i)=>({id:'g'+i,title:i===0?'Monument V
 
  const layouts=await page.locator('#presentation option').evaluateAll(ns=>ns.map(n=>n.value));
  for(const layout of layouts){
- await page.evaluate(layout=>{query='';genre='';favoritesOnly=false;setPresentation(layout);update();if(layout==='portland')portlandOpen(null);else if(layout==='taipei')taipeiOpen('all');else if(layout==='vienna')viennaOpen('genre:Puzzles',true);else if(layout==='prague')pragueOpen('genre:Puzzles',true);else if(layout==='ulm')ulmOpen('all',true);else if(layout==='cambridge')cambridgeOpen('all','games');else focusStartupGame()},layout);
+ await page.evaluate(layout=>{query='';genre='';favoritesOnly=false;setPresentation(layout);update();if(layout==='portland')portlandOpen(null);else if(layout==='taipei')taipeiOpen('all');else if(layout==='osaka'||layout==='monterey')libraryOpenSection(0);else if(layout==='vienna')viennaOpen('genre:Puzzles',true);else if(layout==='prague')pragueOpen('genre:Puzzles',true);else if(layout==='ulm')ulmOpen('all',true);else if(layout==='cambridge')cambridgeOpen('all','games');else focusStartupGame()},layout);
  await page.waitForTimeout(100);
+ const triggers=await page.evaluate(async()=>{
+  const original=window.controller,events=[];
+  window.controller=action=>{events.push(action);return original(action)};
+  try{
+   pageTrigger(1,true);pageTrigger(1,true);pageTrigger(1,false);
+   const taps=events.slice();events.length=0;
+   const jumping=libraryHoldsEnabled()&&libraryShelf().length>0;
+   pageTrigger(-1,true);
+   await new Promise(resolve=>setTimeout(resolve,650));
+   const held=jumping?!!$(presentation==='sendai'?'#sendai-letter':presentation==='kyoto'?'#kyoto-letter':'#library-jump-badge').textContent:events.filter(a=>a==='pageUp').length>=2;
+   pageTrigger(-1,false);
+   const count=events.length;
+   await new Promise(resolve=>setTimeout(resolve,240));
+   return {taps,held,stopped:events.length===count&&!triggerHold};
+  }finally{cancelPageTrigger();window.controller=original;}
+ });
+ assert.deepEqual(triggers,{taps:['pageDown'],held:true,stopped:true},layout+' trigger edges');
  const result=await page.evaluate(async()=>{let saves=0;const original=native.saveView;native.saveView=()=>saves++;const durations=[];for(const action of ['right','down','left','up','pageDown','pageUp'])for(let i=0;i<8;i++){const t=performance.now();controller(action);durations.push(performance.now()-t);await new Promise(r=>setTimeout(r,65))}await new Promise(r=>setTimeout(r,250));native.saveView=original;return {saves,max:Math.max(...durations),average:durations.reduce((a,b)=>a+b)/durations.length}});
  assert.ok(result.saves<12,layout+' navigation saves coalesced '+result.saves);assert.deepEqual(errors,[],layout);console.log(layout,JSON.stringify(result));
  }

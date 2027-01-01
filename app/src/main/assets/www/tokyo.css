@@ -1,0 +1,173 @@
+body[data-presentation=tokyo]{overflow:hidden}
+body[data-presentation=tokyo] .shell{display:block;position:relative;width:100%;height:var(--input-height,100dvh);margin:0;padding:0;background:none}
+body[data-presentation=tokyo] :is(.shell>aside,#main>:not(#grid),.topbar>:not(.search)){display:none!important}
+body[data-presentation=tokyo] .topbar{display:flex;opacity:0;pointer-events:none;position:fixed;inset:0 0 auto;z-index:10;background:#090f1bea;padding:5px 5vw;height:54px;min-height:0}
+body[data-presentation=tokyo]:is(.search-focused,.search-active) .topbar{display:flex;opacity:1;pointer-events:auto}
+body[data-presentation=tokyo] .topbar .search{display:flex;position:relative;inset:auto;margin:0 auto;width:min(70vw,710px);max-width:none;color:white;background:#142235;border:1px solid #ffffff66}
+body[data-presentation=tokyo] .topbar .search :is(input,svg){color:white}
+body[data-presentation=tokyo] .topbar input::placeholder{color:#c9d5ed}
+body[data-presentation=tokyo] #main,body[data-presentation=tokyo] #main #grid{
+ position:relative;display:block;overflow:hidden;width:100%;height:100%;padding:0;margin:0;min-height:0;max-height:none;max-width:none;background:none;touch-action:none
+}
+body[data-presentation=tokyo] #main #grid.search-empty-grid{display:block!important}
+body[data-presentation=tokyo] #grid .search-empty{position:absolute;inset:max(57px,25%) 0 auto;color:white;z-index:4}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen{position:absolute;left:50%;top:50%;width:1440px;height:810px;transform:translate(-50%,-50%) scale(var(--tk-scale,1));transform-origin:center;isolation:isolate;color:white;font:500 21px/1.35 var(--display-font);user-select:none}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen button{display:block;border:0;padding:0;margin:0;min-width:0;min-height:0;height:auto;box-shadow:none;background:none;transform:none;color:inherit;font:inherit;cursor:pointer;text-shadow:none}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen svg{display:block;width:1.22em;height:1.22em;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-status #sendai-status{display:flex;align-items:center;gap:26px;white-space:nowrap;color:white;font:440 23px/1.2 WayfinderClean,sans-serif}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen #sendai-battery{font-size:19px}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-status:has(time[hidden]) :is(#sendai-status,.line){display:none}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-nav{min-width:0;max-width:62%}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-nav>*{flex:none}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-nav .tk-shelf{flex:0 1 auto;min-width:0}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-shelf span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-shelf svg{flex:none}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen [hidden]{display:none!important}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .card .cover{position:absolute;inset:0;display:block;border:0;box-shadow:none!important;border-radius:inherit;overflow:hidden;width:100%;height:100%;background:none;filter:none;transform:none}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .card .cover::before,body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .card .cover::after{display:none!important}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .card.game{padding:0;overflow:visible;outline:none!important;max-width:none;transform:none!important;min-height:0;transition-property:left,width,opacity;transition-duration:var(--tk-speed,.22s)}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen button:not(.card):focus{outline:2px solid white!important;outline-offset:5px}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-empty{position:absolute;inset:42% 10% auto;text-align:center;font-size:30px}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-genre{max-width:100%;white-space:nowrap;overflow:hidden}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-genre span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-actions button{flex:none}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen header,body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen footer{margin:0;padding:0;border:none;background:none}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-cards button span{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-cards img{flex:none;object-fit:contain}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-info h1{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:white;text-transform:none;padding-bottom:.075em}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-info .facts{white-space:nowrap}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-deck h3{color:white;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-cluster{transition:opacity .25s}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen.quiet .tk-cluster{opacity:0;pointer-events:none}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .card.sel:after{pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen.pulse .card.sel:after{animation:tk-ring 2.6s ease-in-out infinite}
+ @keyframes tk-ring{50%{outline-color:#bcdeff;box-shadow:0 0 24px #b1e5ffa3}}
+}
+@media(prefers-reduced-motion:reduce){body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen *{transition:none!important}}
+
+/* Typography and geometry of the 1440 x 810 design stage. */
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen header,
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen footer,
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-status,
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-nav,
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-cluster,
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-actions,
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .facts,
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .indicator,
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .hint{display:flex;align-items:center}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen header,
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen footer{position:absolute;left:80px;right:80px;justify-content:space-between}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen header{top:44px;height:50px}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-nav{gap:24px}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .w{width:42px;height:42px;border-radius:50%;background:#f8fcff;color:#102031;font-size:25px;font-weight:850;letter-spacing:-1.5px;padding-right:1px}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .line{height:26px;width:1px;background:#fff3}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-shelf{display:flex;gap:14px;align-items:center;letter-spacing:-.7px;font-size:28px;font-weight:560}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-shelf svg{width:20px;opacity:.75;stroke-width:2.5}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-sort{color:#e0edffac;font-size:19px;font-weight:430;display:flex;align-items:center;gap:10px}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-status{gap:28px;font-weight:440;font-size:23px}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-status button{padding:6px}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .card{position:absolute;top:0;aspect-ratio:2/3;transition:left .22s cubic-bezier(.2,.8,.2,1),width .22s cubic-bezier(.2,.8,.2,1),opacity .22s;isolation:isolate;outline:none;background:#132230;border-radius:10px;box-shadow:0 12px 28px #02050f50}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .card img{width:100%;height:100%;border-radius:inherit;display:block;object-fit:contain;-webkit-user-drag:none}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .card:before{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px #ffffff23;border-radius:inherit}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .card.sel{border-radius:17px;box-shadow:0 28px 58px -15px #020716d9,0 0 65px -15px #c7f0ff31;z-index:1}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .card.sel:after{content:"";position:absolute;inset:-7px;border-radius:inherit;outline:2px solid white;box-shadow:0 0 13px #e7f5ff47}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .card.sel:after{border-radius:23px}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .card.sel img{border-radius:16px}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-genre:empty{display:none}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-genre:empty+h1{margin-top:0}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-rail{position:absolute;inset:125px 0 auto;mask-image:linear-gradient(to right,#0006,#000 8%,#000 95%,#0003);height:558px;pointer-events:none}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .card{top:35px;pointer-events:auto}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-info{pointer-events:none}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-actions button{pointer-events:auto}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-info{position:absolute;left:var(--tk-start);top:346px;width:calc(1360px - var(--tk-start));height:283px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-genre{display:flex;gap:12px;align-items:center;color:#d6e5fa;font-size:21px;font-weight:520;letter-spacing:.12px}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-genre svg{width:20px;fill:#fff;stroke:none}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen h1{font-size:72px;font-weight:410;line-height:1.06;letter-spacing:-.041em;margin:13px 0 16px;max-width:100%;text-wrap:balance;overflow-wrap:anywhere}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .facts{font-size:19px;color:#c5cddd;font-weight:410}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-actions{gap:16px;margin-top:36px}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-actions button{height:63px;border-radius:60px;background:#edf5ff24;display:flex;align-items:center;justify-content:center;gap:13px;font-size:22px}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-actions .tk-play{background:#f5f8fc;color:#101620;width:232px;font-weight:640;box-shadow:0 8px 24px #05071326}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-play svg{width:21px;fill:currentColor;stroke:none}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-more{width:63px;border:1px solid #ffffff29}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-more svg{fill:currentColor;stroke:none;width:30px;height:30px}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen.compact .tk-info{left:142px;top:404px;width:1070px}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen.compact .tk-genre{font-size:20px}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen.compact .tk-actions{margin-top:28px}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen.compact h1{margin:9px 0 12px}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen footer{bottom:42px;height:45px;color:#e7edf8;font-size:18px;font-weight:440}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-cluster{gap:34px}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .hint{gap:11px}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen kbd{font:700 15px WayfinderClean,sans-serif;display:inline-flex;justify-content:center;align-items:center;color:#101727;background:#f1f5fc;border-radius:6px;min-width:34px;height:23px}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen kbd+kbd{margin-left:-6px}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen kbd.round{height:24px;min-width:24px;border-radius:50%}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .indicator{font-size:17px;gap:15px;font-variant-numeric:tabular-nums}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .indicator span:last-child{color:#b0bbd2}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .track{width:142px;height:3px;background:#ffffff2b;border-radius:10px}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-position{background:#eef6ff;height:3px;border-radius:10px}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen.discover .tk-rail{top:122px;height:284px}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen.discover .card:not(.sel){display:none}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen.discover .card.sel{left:88px!important;width:158px!important}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen.discover .card.sel:after{opacity:0}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen.discover .tk-info{left:295px;top:130px;height:280px;width:1050px}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen.discover h1{font-size:48px!important;margin:10px 0 12px}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen.discover .tk-actions{margin-top:22px}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen.discover .tk-actions button{height:53px}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen.discover .tk-actions .tk-play{width:200px}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen.discover .tk-actions .tk-more{width:53px}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-deck{position:absolute;top:455px;left:86px;right:86px}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-deck h3{margin:0 0 22px;font-weight:520;font-size:27px;letter-spacing:-.6px}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-cards{display:grid;grid-auto-columns:1fr;grid-auto-flow:column;gap:24px}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-cards button{display:flex;align-items:center;text-align:left;border-radius:19px;height:187px;gap:21px;padding:18px;background:linear-gradient(125deg,#ffffff20,#ffffff0c);box-shadow:inset 0 0 0 1px #fff2}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-cards img{width:100px;height:150px;border-radius:7px}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-cards small{display:block;color:#c2ccde;font-weight:450;font-size:18px;margin-bottom:10px}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-cards span{font-size:23px;font-weight:540;letter-spacing:-.4px;line-height:1.23}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-cards button.active,
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-cards button:hover{outline:2px solid white;outline-offset:5px;background-color:#ffffff0e}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-down{position:absolute;left:50%;bottom:46px;color:#ccd4e3;transform:translateX(-50%);padding:4px 22px;font-size:17px;display:flex;align-items:center;gap:10px}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-down svg{width:19px;height:19px}
+
+
+
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen.discover .tk-down svg{transform:rotate(180deg)}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .card.sel img{object-fit:contain}
+body[data-presentation=tokyo][data-art-fit=cover] :is(#grid,#appearance-preview) .tk-screen :is(.card,.tk-cards) img{object-fit:cover}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen.paused .card.sel:after{animation-play-state:paused!important}
+body[data-presentation=tokyo] #appearance-preview{height:clamp(170px,29vh,320px);padding:0;text-align:left}
+body[data-presentation=tokyo] #appearance-preview>.tk-screen{z-index:2;pointer-events:none}
+body[data-presentation=tokyo] #appearance-preview>:is(.appearance-sample,p){display:none!important}
+body[data-presentation=tokyo] #grid .tk-screen .tk-status #sendai-battery{order:-1}
+body[data-presentation=tokyo] #grid .tk-screen.tk-control-focus .sel:after{opacity:.32}
+body[data-presentation=tokyo] #main:before{content:'';position:absolute;inset:0;background:#03091c85;pointer-events:none}
+body[data-presentation=tokyo][data-backdrop=afterglow] #main:before{background:none}
+body[data-presentation=tokyo]:is(.search-focused,.search-active) .tk-screen header{visibility:hidden}
+.afterglow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1;background:#060c18}
+.afterglow div,.afterglow canvas,.afterglow:after{position:absolute;inset:0;width:100%;height:100%}
+.afterglow div{opacity:0;transition:opacity var(--fade,500ms) ease-in-out}
+.afterglow div.on{opacity:1}
+.afterglow canvas{opacity:.72}
+.afterglow div:before,.afterglow div:after{content:'';position:absolute;inset:-23% -20%;transform:rotate(-21deg);background:radial-gradient(ellipse 68% 38% at 70% 87%,transparent 84%,#addbff12 98.9%,#fff3 99.6%,#fff1 100%,transparent 100.3%)}
+.afterglow div:after{transform:rotate(-15deg) translateY(2%);filter:blur(8px);opacity:.8}
+.afterglow:after{content:'';background:linear-gradient(#02051363,transparent 27%,#0309201a 55%,#020510ba),radial-gradient(ellipse at 53% 57%,#0c0e21a8,transparent 62%)}
+body[data-backdrop=afterglow] :is(#appearance-preview,#cupertino-preview),body[data-presentation=taipei] .tk-afterglow{background:linear-gradient(#02051333,#02051088),var(--afterglow-preview)!important}
+@media(prefers-reduced-motion:reduce){.afterglow div{transition:none}}
+
+
+body[data-presentation=tokyo] #settings-appearance #appearance-preview{width:100%;height:auto;min-height:0;aspect-ratio:16/9;padding:0;max-height:none}
+body[data-presentation=tokyo] #settings-appearance #appearance-preview>.appearance-sample-space{display:none!important}
+@media(min-width:930px){
+ body[data-presentation=tokyo] .settings-appearance-body{grid-template-columns:minmax(0,1fr) min(19vw,290px)}
+}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-info h1{font-weight:var(--game-title-weight,410)}
+body[data-presentation=tokyo] #grid .tk-screen .tk-rail .card img{opacity:1;filter:none}
+body[data-presentation=tokyo] #grid .tk-screen .tk-rail .card .tk-missing{display:grid;place-items:center;padding:8%;text-align:center;width:100%;height:100%;font-size:14px;overflow-wrap:anywhere}
+body[data-presentation=tokyo] #grid .tk-screen .tk-rail .card.sel .tk-missing{font-size:22px}
+body[data-presentation=tokyo] #grid .tk-screen .tk-rail .card:not(.sel) .tk-missing{font-size:12px}
+body[data-presentation=tokyo] .topbar .search input{display:block}
+body[data-presentation=tokyo] #grid .search-empty p{color:white}
+body[data-presentation=tokyo] #grid .tk-screen .tk-cluster .hint{white-space:nowrap}
+body[data-presentation=tokyo] #grid .tk-screen .tk-down{z-index:2}
+body[data-presentation=tokyo] :is(#grid,#appearance-preview) .tk-screen .tk-status .tk-static-clock{font:440 23px WayfinderClean,sans-serif}
+body[data-presentation=tokyo] #grid .tk-screen header .tk-sort:disabled{opacity:.8}
+body[data-presentation=tokyo] #grid .tk-screen :is(.tk-more,.tk-play):focus{outline:2px solid #fff!important;outline-offset:5px}
+body[data-presentation=tokyo] #grid .tk-screen .tk-rail .card:hover:not(.sel){opacity:.98!important}
