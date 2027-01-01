@@ -106,11 +106,18 @@ Some layouts adapt a particular screen. Others borrow a browsing idea, such as h
 | **Seattle · Raincheck** | David Griggs’s [Playnite Deck](https://github.com/davidkgriggs/Playnite-Deck) informed the design of a controller-friendly library with portrait covers. |
 | **Vienna · Folio Nova** | Independent shelves draw on felixkmh’s [StartPage for Playnite](https://github.com/felixkmh/StartPage-for-Playnite). RobZombie9043’s [Horizon for ES-DE](https://github.com/RobZombie9043/horizon-es-de) helped shape the compact view for games with little metadata. |
 
+**Visual parallels.** Two other layouts resemble familiar launchers, though their original design notes don’t establish a direct influence.
+
+| Layout · preset | Shared design features |
+| --- | --- |
+| **Berlin · Playrite** | The blue cover wall and bottom action bar recall [Playnite](https://playnite.link/) in Fullscreen mode. |
+| **Oxford · Niagaramond** | The spare title list and alphabet index recall [Niagara Launcher](https://niagaralauncher.app/). |
+
 ### Platform and interface tributes
 
 | Layout · preset | Interface reference |
 | --- | --- |
-| **Durango · Boxer** | Microsoft’s modern Xbox dashboard. |
+| **Durango · Boxer** | Microsoft’s modern Xbox dashboard, plus the Xbox app’s library and recent-games sidebar. |
 | **Bellevue · Blades** | The original Xbox 360 dashboard with sliding blades. |
 | **Sendai · Crossfade** | Sony’s PSP XrossMediaBar. |
 | **Tokyo · Duality** | The PlayStation 5 home screen. |
@@ -118,14 +125,32 @@ Some layouts adapt a particular screen. Others borrow a browsing idea, such as h
 | **Osaka · Channel Surf** | The Wii Menu’s wall of channels. |
 | **Kyoto · Smitchish** | The Nintendo Switch HOME Menu. |
 | **Seattle · Raincheck** | Valve’s [Steam Deck Gaming Mode](https://www.steamdeck.com/en/software), especially its recent games and collections. |
-| **Palo Alto · Hyperstack** | Apple’s HyperCard stacks and classic Macintosh menus. |
-| **Atlantis · Droplet** | Apple’s Mac OS X Aqua interface. |
-| **Redmond · Experience** | Windows Explorer in Microsoft Windows XP. |
+| **Palo Alto · Hyperstack** | The cards and stacks of Apple’s [HyperCard, created by Bill Atkinson](https://www.computerhistory.org/timeline/1987/), and classic Macintosh menus. |
+| **Atlantis · Droplet** | Apple’s Finder and the Aqua interface of Mac OS X. |
+| **Redmond · Experience** | Windows Explorer and the Luna visual style of Microsoft Windows XP. |
+| **San Francisco · Final Frontier** | The curved panels, color blocks and typography of [Michael Okuda’s LCARS interface](https://assets.adg.org/media/submissions/2022-10-11_21-31-57/STAR_TREK_PICARD_S2_ADG_AWARDS.pdf#page=8) for *Star Trek: The Next Generation*. |
+| **aBBotSford · MyNameIsMUD** | Dial-up bulletin board systems (BBSes) and the DOS-era ANSI art scene, from the block-character skyline to the text menus. |
 | **Cambridge · Title Commander** | The two-pane file browsers and keyboard shortcuts of Norton Commander and Total Commander. |
 | **Tacoma · Mixtape** | Microsoft’s Zune music browser and the typography of Metro. |
 | **Ithaca · Scroll Wheel** | Apple’s iPod click wheel and list menus. |
 | **Cupertino · iTomes** | Cover Flow in Apple’s iTunes. |
 | **Sedona · Amped Up** | Winamp’s classic player, transport buttons and playlist. |
+
+### Print, physical media and other design traditions
+
+| Layout · preset | Design tradition |
+| --- | --- |
+| **Oxford · After Hours** | An alphabetical catalog with a letter index for jumping between sections. |
+| **Prague · Cross Reference** | Multi-column indexes and Kanban boards, with neighboring categories visible side by side. |
+| **Manhattan · Extra! Extra!** | Broadsheet newspapers, with a blackletter masthead, front-page columns and a lead story. |
+| **Brussels · Graphic Content** | Golden and Silver Age comic books, with bold mastheads, halftone dots and illustrated panels. |
+| **Florence · Private Collection** | Salon-style picture galleries, gilded frames and museum labels. |
+| **Rochester · Exposure** | Photographic contact sheets, slide mounts and carousel projectors. The pencil marks draw on the Morgan Library & Museum’s [look at Peter Hujar’s contact sheets](https://www.youtube.com/watch?v=kynVlvL6FTg). |
+| **Cannes · Now Playing** | Cinema marquees, illuminated poster cases and admission tickets. |
+| **Bend · Be Kind, Rewind** | Video rental stores of the 1980s and 1990s, from numbered VHS cases and shelf labels to the rental counter. |
+| **Copenhagen · Full House** | Green felt card tables and the draw-poker ritual of keeping some cards and replacing the rest. |
+| **Venice · Fan Favorite** | A hand of playing cards fanned out to reveal the selected cover. |
+| **Flagstaff · Stargazer** | Celestial charts, constellation diagrams and rotating star maps called planispheres. |
 
 Wayfinder is an independent project. These acknowledgments do not imply affiliation or endorsement.
 
